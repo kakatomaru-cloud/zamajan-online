@@ -152,7 +152,7 @@ if(typeof document!=='undefined'){
  let paused=false;
  const format=new Intl.NumberFormat('ja-JP');
  let profileName='',profile,session;
- let current,goal,credited=0,previous='',composing=false,draft=false;
+ let current,goal,credited=0,previous='',composing=false,draft=false,imeEndedAt=-Infinity;
  function readProfile(name,fallback){
   try{
    const saved=JSON.parse(localStorage.getItem(profilePrefix+name));
@@ -249,6 +249,7 @@ if(typeof document!=='undefined'){
   try{localStorage.setItem(recentKey,JSON.stringify(session.recent));}catch{}
   goal=E.normalize(current.text);
   draft=current.kind===4&&!current.drill;
+  imeEndedAt=-Infinity;
   credited=0;
   previous='';
   answer.value='';
@@ -299,14 +300,18 @@ if(typeof document!=='undefined'){
   answer.focus();
  }
  answer.addEventListener('compositionstart',()=>{composing=true;draft=true;});
- answer.addEventListener('compositionend',()=>{composing=false;});
+ answer.addEventListener('compositionend',()=>{
+  composing=false;
+  imeEndedAt=performance.now();
+ });
  answer.addEventListener('input',event=>{
   if(!draft&&!composing&&!event.isComposing)checkInput();
  });
  answer.addEventListener('keydown',event=>{
   if(event.key!=='Enter'||composing||event.isComposing||event.keyCode===229)return;
   event.preventDefault();
-  if(event.ctrlKey)submitPracticeInput();
+  // Some IMEs fire compositionend before the Enter keydown that confirmed it.
+  if(!event.repeat&&performance.now()-imeEndedAt>=30)submitPracticeInput();
  });
  byId('sendPractice').addEventListener('click',submitPracticeInput);
  byId('profileForm').addEventListener('submit',event=>{

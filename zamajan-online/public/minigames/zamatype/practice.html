@@ -69,9 +69,9 @@ progress{width:min(300px,100%);height:12px;accent-color:#dbb36e}
 <p id="prompt"><span id="done"></span><span id="next"></span><span id="remaining"></span></p>
 <p id="reading" class="muted" hidden></p>
 <label for="answer" class="muted">お題を入力</label>
-<input id="answer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="kind prompt reading">
+<input id="answer" enterkeyhint="send" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="kind prompt reading">
 <button type="button" id="sendPractice">送信</button>
-<p class="muted">日本語は変換を確定してから［送信］または Ctrl＋Enter。</p>
+<p class="muted">日本語は Enter で変換を確定し、もう一度 Enter で送信します。</p>
 <p id="feedback" role="status"></p>
 </section>
 </div>
