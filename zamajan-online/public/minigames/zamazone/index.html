@@ -5276,7 +5276,7 @@ const flashing=o=>(o?.zfxRedUntil&&performance.now()<o.zfxRedUntil&&Math.floor(p
 
 // High-definition Stage 1 redraw, faithful to the seven named designs on the
 // supplied concept board. Vector paths avoid enlarging 20px-wide thumbnails.
-function grassVector(index,w,h,t){
+function boardVector(index,w,h,t,id){
  ctx.save();ctx.scale(w/120,h/120);
  const outline='#24204c',gold='#f9b728',shine='#fff9b1';
  function ellipse(x,y,rx,ry,c,stroke=outline,lw=3){
@@ -5370,6 +5370,28 @@ function grassVector(index,w,h,t){
   for(let i=0;i<9;i++){const a=i*6.28/9;ellipse(Math.cos(a)*27,Math.sin(a)*27,3,3,'#fff3a0',null);}
   eye(0,0,19);
   ctx.restore();
+ }else if(id===3&&index===5){
+  // Dolphin ship with a gold-rimmed forward cannon.
+  poly([[-32,3],[-55,-19],[-53,3],[-58,19],[-29,12]],grad('#b6f7ff','#488ac5'),outline,3);
+  poly([[-28,-8],[-3,-34],[11,-12],[30,-4]],grad('#a8e7ff','#5194d0'),outline,3);
+  ellipse(2,4,44,25,grad('#b0f8ff','#467ebf'),outline,4);
+  ellipse(35,10,21,9,grad('#d6ffff','#579fce'),outline,3);
+  poly([[-9,19],[16,22],[-13,35],[-29,31]],grad('#a5eaff','#5283c4'),outline,3);
+  eye(21,-5,9);
+  jewel(-16,4,5);jewel(-29,5,4);
+  cannon(5,24,15);
+ }else if(id===3&&index===6){
+  // Scallop-shell dome and its grounded machinery.
+  ellipse(0,39,52,10,grad('#ffde81','#a16237'),outline,4);
+  for(let i=-3;i<=3;i++){
+   ctx.save();ctx.translate(i*8,18);ctx.rotate(i*.19);
+   ellipse(0,-24,11,28-Math.abs(i)*2,grad('#fff3ff','#cb83c1'),outline,3);
+   ctx.restore();
+  }
+  ellipse(0,13,35,20,grad('#84e9fc','#3f679e'),outline,4);
+  eye(0,6,15);
+  cannon(0,25,14);
+  jewel(-31,30,5);jewel(31,30,5);
  }else if(index===5){
   // FLOWER FLYER: pastel airborne flower/cannon fortress.
   for(let i=0;i<6;i++){
@@ -5412,19 +5434,19 @@ function grassVector(index,w,h,t){
 }
 
 function paint(index,x,y,w,h,opts={}){
- const id=current();if(!loaded(id))return false;
+ const id=current(),vector=(id===1&&(index>=5||!grassReady()))||(id===3&&index>=5);
+ if(!vector&&!loaded(id))return false;
  const img=atlas[id],time=opts.time??performance.now()/1000;
  ctx.save();ctx.translate(x,y);
  if(opts.flip)ctx.scale(-1,1);
  if(opts.rotation)ctx.rotate(opts.rotation);
  if(opts.alpha!==undefined)ctx.globalAlpha=opts.alpha;
  if(opts.red)ctx.filter=redFilter;
- if(id===1){
-  // Keep the approved board sprites; redraw the clipped ground base at full size.
+ if(vector||id===1){
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-  if(index===6||!grassReady())grassVector(index,w,h,time);
+  if(vector)boardVector(index,w,h,time,id);
   else ctx.drawImage(grassHQ,index*160,0,160,160,-w/2,-h/2,w,h);
-  markArt(opts.kind||'enemy',id,index,index===6||!grassReady()?'grassVector#'+index:'grass_hq.webp#'+index);
+  markArt(opts.kind||'enemy',id,index,vector?'boardVector#'+id+':'+index:'grass_hq.webp#'+index);
   ctx.restore();return true;
  }
  ctx.imageSmoothingEnabled=true;
@@ -5437,14 +5459,16 @@ function paint(index,x,y,w,h,opts={}){
 }
 function animate(id,obj){return (obj?.phase||0)+((obj?.x||0)%13)*.02;}
 function spawnDeath(index,x,y,size,kind,pose){
- if(!enabled()||!loaded(current()))return;
+ if(!enabled())return;
  const id=current();
- if(id===1&&kind==='base'){
+ if(id===1&&kind==='enemy')return;
+ if((id===1||id===3)&&kind==='base'){
   deaths.push({id,index,x,y,size,kind,time:0,pose:pose||{rotation:0,time:0}});
   if(deaths.length>36)deaths.shift();
   counters.baseDefeats++;
   return;
  }
+ if(!loaded(id))return;
  const count=kind==='base'?22:12;
  const seed=((Math.floor(x)*11+Math.floor(y)*37+index*1999)>>>0);
  const parts=Array.from({length:count},(_,i)=>{
@@ -5591,12 +5615,17 @@ drawScenery=function(){
  }
 }; 
 function boardBasePose(b){
- const isAir=!!(b.flying||b.air),size=baseScale[current()],t=animate(current(),b);
+ const id=current(),isAir=!!(b.flying||b.air),size=baseScale[id],t=animate(id,b);
+ // The desert base has a visible footprint of about 191 × 157 pixels.
+ const w=id===1&&!isAir?210:size;
+ const h=id===1&&!isAir?166:id===3?190:size;
  const cyc=Math.floor((t%2.4)/.6);
  const ang=isAir?Math.sin(t*2.1)*.045:(cyc===2?.018:cyc===3?-.018:0);
  const pulse=cyc===2?1.035:cyc===3?.985:1;
- const y=isAir?b.y+Math.sin(t*2.5)*7:ground-size*.48+5;
- return {isAir,size,y,cyc,ang,pulse,t};
+ const vectorGround=id===1||id===3;
+ const anchor=vectorGround?h*(id===1?55:51)/120:size*.48-5;
+ const y=isAir?b.y+Math.sin(t*2.5)*7:ground-anchor;
+ return {isAir,size,w,h,anchor:isAir?0:anchor,y,cyc,ang,pulse,t};
 }
 const originalBase=drawBase;
 drawBase=function(b){
@@ -5604,10 +5633,9 @@ drawBase=function(b){
  if(!b?.alive)return;
  const x=screenX(b.x);
  if(x<-190||x>W+190)return;
- const {isAir,size,y,cyc,ang,pulse,t}=boardBasePose(b);
- if(!loaded(current())){pendingArt(x,y,isAir?'air':'ground',current());return;}
+ const {isAir,size,w,h,y,cyc,ang,pulse,t}=boardBasePose(b);
  const index=isAir?5:6;
- if(!paint(index,x,y,size*pulse,size*pulse,{rotation:ang,time:t,red:flashing(b),kind:isAir?'air':'ground'})){
+ if(!paint(index,x,y,w*pulse,h*pulse,{rotation:ang,time:t,red:flashing(b),kind:isAir?'air':'ground'})){
   pendingArt(x,y,isAir?'air':'ground',current());return;
  }
  if((cyc===2||cyc===3)&&!flashing(b)){
@@ -5657,17 +5685,21 @@ drawEnemy=function(e){
 const originalHitBase=hitBase;
 hitBase=function(b,damageAmount){
  if(!enabled()||!b?.alive)return originalHitBase(b,damageAmount);
- const {isAir,y,size,ang,pulse,t}=boardBasePose(b);
+ const {isAir,y,size,w,h,anchor,ang,pulse,t}=boardBasePose(b);
  const result=originalHitBase(b,damageAmount);
  if(!b.alive){
-  if(current()===1)spawnDeath(isAir?5:6,b.x,y,size*pulse,'base',{rotation:ang,time:t});
+  if(current()===1||current()===3)
+   spawnDeath(isAir?5:6,b.x,y,w*pulse,'base',{rotation:ang,time:t,height:h*pulse,anchor:anchor*pulse});
   else spawnDeath(isAir?5:6,b.x,isAir?b.y:y,size,'base');
  }
  return result;
 };
+const boardInitial=initial;
+initial=function(){deaths.length=0;return boardInitial();};
 const previousUpdate=update;
 update=function(dt){
- const id=current(),before=(enabled()&&mode==='play')?enemies.slice():null;
+ // Grassland enemies use the same shared defeat particles as desert enemies.
+ const id=current(),before=(id!==1&&enabled()&&mode==='play')?enemies.slice():null;
  previousUpdate(dt);
  const d=Math.min(.05,Math.max(0,dt));
  deaths.forEach(a=>a.time+=d);
@@ -5695,20 +5727,20 @@ drawProjectiles=function(){
  if(!enabled())return;
  // Reuse tiles from the actual attached sprite, never generic geometric stickers.
  for(const d of deaths){
-  if(d.id!==current()||!loaded(d.id))continue;
+  if(d.id!==current())continue;
   const x=screenX(d.x),t=d.time,progress=Math.min(1,t/1.3);
   if(x<-200||x>W+200)continue;
   const alpha=Math.min(1,Math.max(0,(1.5-t)/.38));
-  if(d.id===1&&d.kind==='base'){
+  if((d.id===1||d.id===3)&&d.kind==='base'){
    const air=d.index===5;
    const fall=Math.min(1,t/.96);
    const compression=1-.91*fall*fall;
-   const anchor=air?0:d.size*.39;
+   const anchor=d.pose.anchor??(air?0:d.size*.39);
    const drop=air?Math.min(ground-d.y,115*fall*fall):0;
    ctx.save();
    ctx.translate(x,d.y+anchor+drop);
    ctx.scale(1-.12*fall,compression);
-   paint(d.index,Math.sin(t*39)*6*fall,-anchor,d.size,d.size,{
+   paint(d.index,Math.sin(t*39)*6*fall,-anchor,d.size,d.pose.height??d.size,{
     rotation:d.pose.rotation*(1-fall),time:d.pose.time,
     alpha:alpha*(1-.65*fall),kind:air?'air':'ground'
    });
@@ -5731,6 +5763,7 @@ drawProjectiles=function(){
    continue;
   }
   if(d.id===1&&!grassReady())continue;
+  if(!loaded(d.id))continue;
   const sz=d.size/4;
   ctx.save();ctx.imageSmoothingEnabled=true;
   for(const p of d.parts){
