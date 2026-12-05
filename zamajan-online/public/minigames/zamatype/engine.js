@@ -600,15 +600,15 @@ function drawSummon(s,p){
 function countBossSuccess(s,p){
  if(!s.boss?.hp&&!s.midboss?.hp)return;
  const count=p.bossClean=(p.bossClean??0)+1;
- const tier=count%9;
- if(tier%3===0){
-  const heal=BOSS_HEALS[tier===0?2:tier/3-1];
+ const healIndex=[2,5,0].indexOf(count%8);
+ if(healIndex>=0){
+  const heal=BOSS_HEALS[healIndex];
   if(!p.bossHeal||heal.value>=p.bossHeal.value){
    p.bossHeal=rollBossReward(s,p,heal);
    if(p.bossSummons.length>=MAX_BOSS_REWARDS)p.bossSummons.pop();
   }
  }
- if(tier%3===0||count%5===0){
+ if(count%3===0||count%5===0){
   const options=p.bossSummons??=[];
   const limit=Math.min(count%5===0?3:2,MAX_BOSS_REWARDS-(p.bossHeal?1:0));
   while(options.length<limit)options.push(drawSummon(s,p));
@@ -908,14 +908,18 @@ function handle(s,playerId,key){if(inputLocked(s))return;const p=s.players.find(
  if(chosen.kind==='midboss'){typeMidboss(s,p,chosen.word);return;}
  if(chosen.kind==='spell'){cast(s,p,chosen.key);return;}
  if(chosen.kind==='boss'){typeBossPart(s,p,s.boss.parts.find(part=>part.id===chosen.id));return;}
- const foe=s.foes.find(f=>f.uid===chosen.id);if(!foe)return;
+ const foe=s.foes.find(f=>f.uid===chosen.id);
+ if(foe)typeEnemy(s,p,foe);
+}
+function typeEnemy(s,p,foe){
  const promptLength=[...foe.word.replace(/[\s、。！？]/g,'')].length;earnMagic(s,p,promptLength);
  const blow=Math.min(35,Math.max(5,3+promptLength*2));
  foe.hp=Math.max(0,foe.hp-blow);reward(s,p,Math.round(foe.score*.32));
  if(foe.hp===0){emit(s,`${p.name}が ${foe.name} に ${blow} ダメージ！`,'hit',p.id,foe.uid);defeatEnemy(s,p,foe);}
  else {emit(s,`${p.name}が ${foe.name} に ${blow} ダメージ！`,'hit',p.id,foe.uid);changeQuestion(s,foe);}
 }
-function handleText(s,playerId,text){const t=toHira(String(text).trim()).toLowerCase().replace(/\s+/g,'');if(!t||inputLocked(s))return false;const p=s.players.find(x=>x.id===playerId);if(!p)return false;
+function normalizeAnswer(text){return toHira(text.normalize('NFKC')).toLowerCase().replace(/\s+/g,'');}
+function handleText(s,playerId,text){const t=normalizeAnswer(String(text));if(!t||inputLocked(s))return false;const p=s.players.find(x=>x.id===playerId);if(!p)return false;
  const matches=word=>word.toLowerCase()===t||accepts(word).some(roman=>roman.toLowerCase()===t);
  if(s.boss?.pendingPart&&!s.boss.guarded&&matches(DEFEND_WORD)){p.typed='';defend(s,p);return true;}
  const bossReward=(s.boss?.hp||s.midboss?.hp)&&availableBossRewards(p).find(reward=>matches(reward.word));
@@ -926,11 +930,18 @@ function handleText(s,playerId,text){const t=toHira(String(text).trim()).toLower
   p.typed='';
   return useWeapon(s,p);
  }
- const midWord=s.midboss?.words.find(matches);
+ const matchesLabel=label=>Boolean(label)&&normalizeAnswer(label)===t;
+ const midWord=s.midboss?.words.find(word=>matches(word)||matchesLabel(s.midboss.labels?.[word]));
  if(midWord){p.typed='';typeMidboss(s,p,midWord);return true;}
  const priestChoice=s.boss?.choices?.find(choice=>matches(choice.word));
  if(priestChoice){p.typed='';typePriest(s,p,priestChoice);return true;}
- const spell=p.charges.find(k=>SPELLS[k].word===t||k===t);if(spell){p.typed='';return cast(s,p,spell);}const part=exposedPart(s.boss);if(part&&matches(part.word)){p.typed='';typeBossPart(s,p,part);return true;}const targets=[...s.foes.flatMap(f=>[f.word,f.english]),...p.charges.flatMap(k=>[SPELLS[k].word,k.toUpperCase()])];const match=targets.find(w=>w.toLowerCase().replace(/\s+/g,'')===t);if(!match){
+ const spell=p.charges.find(k=>SPELLS[k].word===t||k===t);if(spell){p.typed='';return cast(s,p,spell);}const part=exposedPart(s.boss);if(part&&matches(part.word)){p.typed='';typeBossPart(s,p,part);return true;}
+ const foe=s.foes.find(f=>[f.word,f.english,f.label].some(matchesLabel));
+ if(foe){
+  p.typed='';
+  typeEnemy(s,p,foe);
+  return true;
+ }
  if(/[ぁ-ゖー一-龯]/.test(t)){
   const visible=inputTargets(s,p);
   let length=t.length;
@@ -940,7 +951,7 @@ function handleText(s,playerId,text){const t=toHira(String(text).trim()).toLower
   return true;
  }
  return false;
-}p.typed='';const sequence=display(match).replace(/\s+/g,'');for(const ch of sequence){if(s.status!=='playing')break;handle(s,playerId,ch);}return true;}
+}
 function previewFinal(s,form){
  s.kills=20;
  s.midbossCleared=true;
