@@ -96,29 +96,17 @@
   margin-top: max(-50cqh, -66.667cqw);
 }
 #stage.abyssBattle .heroZone {bottom: 22%;height: 11%}
-#stage.abyssBattle .skeletonWhole {visibility:hidden}
-#stage.abyssBattle #boss.finalBones .skeletonWhole {visibility:visible;opacity:1}
-#stage.abyssBattle .finalBones .bossSlice {visibility:hidden}
 #stage.abyssBattle .bossSlice.broken {
-  background-image: url('abyss-bones.webp');
-  opacity: 1;
+  opacity:.28;
+  filter:brightness(.55) saturate(.6);
 }
-.bossSlice.left-arm {transform-origin: 27% 26%;--fall-x:-21%;--fall-angle:-27deg}
-.bossSlice.right-arm {transform-origin: 73% 26%;--fall-x:21%;--fall-angle:27deg}
-.bossSlice.left-leg {transform-origin: 39% 56%;--fall-x:-13%;--fall-angle:15deg}
-.bossSlice.right-leg {transform-origin: 61% 56%;--fall-x:13%;--fall-angle:-15deg}
-.bossSlice.head {transform-origin:50% 20%;--fall-x:-6%;--fall-angle:-17deg}
-.bossSlice.torso {--fall-x:2%;--fall-angle:9deg}
-#stage.abyssBattle #boss.bonesDecay .skeletonWhole {visibility:hidden}
-#stage.abyssBattle .bonesDecay .bossSlice {
-  visibility:visible;
-  animation: bone-crumble 2.15s ease-in both;
+#stage.abyssBattle .finalDefeated .bossPerspective {
+  animation:boss-collapse 2.6s ease-in both;
 }
-@keyframes bone-crumble {
-  0% {transform:none;opacity:1}
-  18% {transform:translateY(-2%) rotate(2deg);filter:brightness(1.65)}
-  57% {transform:translate(var(--fall-x),34%) rotate(var(--fall-angle));opacity:.84}
-  100% {transform:translate(var(--fall-x),72%) rotate(var(--fall-angle)) scale(.7);filter:blur(6px) saturate(0);opacity:0}
+@keyframes boss-collapse {
+  0%,12% {opacity:1;transform:none}
+  52% {opacity:.78;transform:translateY(8%) rotate(1deg)}
+  100% {opacity:0;transform:translateY(28%) scale(.84);filter:blur(5px)}
 }
 .exposurePrompt {
   position: absolute;
@@ -163,7 +151,7 @@
 @media(prefers-reduced-motion:reduce){
   #stage.priestBattle .zama-summoning .priestPrompts,.bossHitPoint.incoming {animation:none}
   #stage.priestBattle .priestTransform .bossPerspective,
-  #stage.abyssBattle .bonesDecay .bossSlice {animation:midboss-fade .2s linear both}
+  #stage.abyssBattle .finalDefeated .bossPerspective {animation:midboss-fade .2s linear both}
 }
 
 .guardWarning {

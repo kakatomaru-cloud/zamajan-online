@@ -328,23 +328,29 @@ const MIDBOSSES=[
  {id:'dolgum',name:'地殻犀ドルガム',damage:13,special:{key:'earth',name:'大地を砕く突進',damage:20}},
  {id:'nerion',name:'深海獣ネリオン',damage:15,special:{key:'water',name:'渦潮の咆哮',damage:21}}
 ];
-// Public-domain lyrics by Tatsuyuki Takano, transcribed in modern kana.
-// Lyrics from the original public-domain editions (modern kana).
-// Original retellings of traditional tales, written in kana for typing.
-const MIDBOSS_WORDS=[
- // 桃太郎
- ['おおきなももがかわをながれてきました','おばあさんはももをひろっていえにかえりました','ももたろうはきびだんごをわけました','いぬとさるときじがなかまになりました'],
- // 浦島太郎
- ['うらしまたろうはかめをたすけました','かめのせなかにのってうみへでました','おとひめがりゅうぐうじょうでむかえました','たまてばこからしろいけむりがでました'],
- // かぐや姫
- ['たけとりのおきなはひかるたけをみつけました','たけのなかにちいさなおんなのこがいました','まんげつのよるにむかえがきました','かぐやひめはそらへとのぼっていきました'],
- // 赤ずきん
- ['あかずきんはおばあさんのいえへむかいました','もりのみちでおおかみにであいました','おおかみはさきにいえへたどりつきました','べっどのなかからおおきなみみがみえました'],
- // 三びきのこぶた
- ['はじめのこぶたはわらでいえをたてました','ふたりめのこぶたはきのいえをたてました','さいごのこぶたはれんがをつみました','おおかみがふいてもれんがのいえはたおれません'],
- // うさぎとかめ
- ['うさぎとかめがかけっこをしました','うさぎはきのしたでひるねをしました','かめはやすまずにあるきつづけました','うさぎがめをさますとかめはもうごーるにいました']
+const MIDBOSS_SHORT_WORDS=[
+ 'ねこぜまおう','おやつのじかん','まりょくぎれ','ぼすのなつやすみ',
+ 'ごはんおかわり','ゆうしゃのねぐせ','れべるさぎ','だんじょんそうじ'
 ];
+const MIDBOSS_COMEDY_WORDS=[
+ 'たからばこのなかみはおべんとうでした','まおうにもゆうきゅうがひつようです',
+ 'どらごんもあめのひはせんたくをあきらめる','ゆうしゃがよやくしたやどはまんしつでした',
+ 'さいごのぷりんをたべたのはだれですか','だんじょんのちずをうらがえしによんでいた',
+ 'まほうでそうじをしたらほうきがにげました','まおうのめいしにはえいぎょうぶとあります',
+ 'ごぶりんがやきそばのやたいをだしました','ゆうしゃのかばんにねこがすみついた',
+ 'けんをかまえたらうでがつりました','すらいむがとろけるちーずにまちがわれた',
+ 'かいぎしつをよやくしたのはだれですか','ぎるどのれしーとがやたらとながい'
+];
+const MIDBOSS_BEAST_WORDS=[
+ ['ほのおでとーすとをやいたらこげました','ししのたてがみがねぐせでぼさぼさです','ひをふくまえにあついおちゃをさましてください','ひのけをけしたかししがなんどもみにいく'],
+ ['おおかみのれいぞうこにあいすしかない','こおりのゆかでしっぽをふるとすべります','おおかみなのにさむいとこたつにもぐる','こごえたくちではとおぼえができません'],
+ ['らいうのせいでとりのはいそうがちえんちゅう','はばたくたびにみんなのかみがさかだつ','でんきだいをみてらいじゅうもびっくりした','かみなりごろごろおなかもごろごろ'],
+ ['つのでどあをあけたらちょうつがいがこわれた','さいがあるくとしたのかいからくじょうがくる','いわをどけたらなくしたかぎがでてきた','おもすぎてえれべーたーにのれません'],
+ ['うみへびはうきわをみっつつかいます','しおみずでうがいをしたらしょっぱかった','およぎおわったらたおるをわすれた','うみへびのしっぽにわかめがからまった']
+];
+function midbossPromptPool(s){
+ return [...MIDBOSS_SHORT_WORDS,...MIDBOSS_COMEDY_WORDS,...MIDBOSS_BEAST_WORDS[s.round-1]];
+}
 const usedMidbossWords=new WeakMap();
 const WEAPONS={
  ragnarok:{name:'ラグナロク',word:'らぐなろく',damage:34,color:'#a8beff'},
@@ -358,19 +364,12 @@ function distinctMidbossWords(words,active){
  return words.filter(word=>(/^[A-Z-]+$/.test(word)?[word]:accepts(word)).every(form=>blocked.every(other=>!form.startsWith(other)&&!other.startsWith(form))));
 }
 function midbossWords(s){
- const tales=[...MIDBOSS_WORDS];
- const extras=(extraQuestions.get(s)??[]).map(q=>q[0]).filter(word=>!MIDBOSS_WORDS.some(tale=>tale.includes(word)));
+ const extras=(extraQuestions.get(s)??[]).map(q=>q[0]);
  const words=[];
- for(let index=0;index<4;index++){
-  const eligible=index<2?distinctMidbossWords(extras,words):[];
-  const matching=eligible.filter(word=>index===0?word.length<=8:word.length>8);
-  if(eligible.length){
-   words.push(chooseWord(s,matching.length?matching:eligible));
-   continue;
-  }
-  const [tale]=tales.splice(Math.floor(rand(s)*tales.length),1);
-  const options=distinctMidbossWords(tale,words);
-  words.push(chooseWord(s,options.length?options:distinctMidbossWords(MIDBOSS_WORDS.flat(),words)));
+ const pools=[MIDBOSS_SHORT_WORDS,MIDBOSS_BEAST_WORDS[s.round-1],MIDBOSS_COMEDY_WORDS,extras];
+ for(const pool of pools){
+  const eligible=distinctMidbossWords(pool,words);
+  words.push(chooseWord(s,eligible.length?eligible:distinctMidbossWords(midbossPromptPool(s),words)));
  }
  return words;
 }
@@ -393,7 +392,7 @@ function hitMidboss(s,p,amount,answeredWord){
  if(boss.hp>0){
   if(answeredWord){
    const choices=boss.words.slice();
-   const pool=distinctMidbossWords([...new Set([...MIDBOSS_WORDS.flat(),...(extraQuestions.get(s)??[]).map(q=>q[0])])],choices);
+   const pool=distinctMidbossWords([...new Set([...midbossPromptPool(s),...(extraQuestions.get(s)??[]).map(q=>q[0])])],choices);
    const used=usedMidbossWords.get(boss)??new Set(choices);
    const fresh=pool.filter(word=>!used.has(word));
    if(!fresh.length)used.clear();
@@ -851,7 +850,7 @@ function hitBossPart(s,p,part,amount,typed=false){
   clearQuestionInput(s,[part.word]);
   if(boss.weakPart===part.id)boss.weakPart=null;
   boss.remaining=Math.min(boss.remaining,1.4);
-  emit(s,`${part.name}が骨に変わった！`,'partBreak',p.id,part.id);
+  emit(s,`${part.name}を破壊した！`,'partBreak',p.id,part.id);
  }
  else if(typed){
   clearQuestionInput(s,[part.word]);
