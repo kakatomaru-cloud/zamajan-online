@@ -231,7 +231,7 @@ function refreshBoss(){
   arena.classList.remove('zama-summoning','midbossDefeated','priestTransform','finalBones','bonesDecay');
   delete arena.dataset.typed;
   bossSig='';
-  if(old==='midboss'&&form!=='midboss'){
+  if((old==='midboss'&&form!=='midboss')||(old==='abyss'&&!form)){
    stopBossMusic();
    if(!form&&live())normalBattleMusic.play().catch(()=>{});
   }
@@ -248,9 +248,9 @@ function refreshBoss(){
  if($('battleHint').textContent!==hint)$('battleHint').textContent=hint;
  $('monsters').classList.toggle('hidden',Boolean(form));
  arena.classList.toggle('hidden',!form);
- if(!form){$('chapter').textContent='第一章　蒼晶の廃城';return;}
+ if(!form){$('chapter').textContent=`第${state.round??1}周　蒼晶の廃城`;return;}
  if(mid){refreshMidboss(arena,mid);return;}
- $('chapter').textContent='最終章　終焉の玉座';
+ $('chapter').textContent=`第${state.round??1}周　終焉の玉座`;
  if(form==='priest'){refreshPriest(arena,boss);return;}
  refreshAbyss(arena,boss);
 }
@@ -368,13 +368,13 @@ function refreshMidboss(arena,boss){
  const defeated=boss.hp===0;
  arena.classList.toggle('zama-summoning',intro);
  arena.classList.toggle('midbossDefeated',defeated);
- $('chapter').textContent='第二章　聖堂の番人';
+ $('chapter').textContent=`第${state.round??1}周　聖堂の番人`;
  if(!arena.querySelector('.midbossPrompts')){
   arena.innerHTML=`<h2>${esc(boss.name)}</h2>
    <div class="midbossHealth"><div class="bar"><i></i></div><span></span></div>
    <div class="bossScenery" aria-hidden="true"></div>
    <div class="bossPerspective"><div class="bossRig"><div class="bossFigure">
-    <img src="midboss-${boss.id}.webp" alt="${esc(boss.name)}">
+    <img src="midboss-${boss.art??boss.id}.webp" style="filter:hue-rotate(${boss.hue??0}deg)" alt="${esc(boss.name)}">
     <div class="bossHitPoint midbossImpact" data-impact="midboss"></div>
    </div></div></div>
    <div class="midbossPrompts"></div>`;
@@ -619,6 +619,15 @@ function processEvents() {
    }
    continue;
   }
+  if(e.kind==='bossDown'){
+   const defeated=state.boss;
+   setTimeout(()=>{
+    if(state?.boss?.name===defeated?.name&&state.boss.hp===0)$('boss').classList.add('bonesDecay');
+   },reduceBossMotion.matches?170:650);
+   zamaBanner(e.text);
+   continue;
+  }
+  if(e.kind==='roundStart'){zamaBanner(e.text);continue;}
   if(e.kind==='midbossDown'){
    setTimeout(()=>{
     if(state?.midboss?.hp===0&&state.status!=='ended')zamaBanner('中ボス撃破！');
@@ -632,7 +641,7 @@ function processEvents() {
   }
   if(e.kind==='priestDown'){
    setTimeout(()=>{
-    if(state?.boss?.form==='priest'&&state.boss.hp===0)zamaBanner('神官の正体が姿を現す');
+    if(state?.boss?.form==='priest'&&state.boss.hp===0)zamaBanner(`${state.boss.name}の正体が姿を現す`);
    },reduceBossMotion.matches?200:2100);
    continue;
   }
@@ -965,7 +974,7 @@ function showResult(){
   ? onlinePartySize<2?'再戦には2人以上必要です。':myId!==onlineHost?'ルーム作成者が再戦を選ぶと始まります。':''
   : '';
  if(!victory)startBossMusic('gameOver');
- $('overDesc').textContent=describeResult(victory?`魔王撃破！ スコア ${p().score.toLocaleString()}点`:state.result==='hp'?'共通HPが0になりました。':'制限時間終了。討伐失敗。');
+ $('overDesc').textContent=describeResult(victory?`5周クリア！ スコア ${p().score.toLocaleString()}点`:state.result==='hp'?'共通HPが0になりました。':'制限時間終了。討伐失敗。');
 }
 function finish(){
  if(!state||state.status!=='ended'||lastGameStatus==='ended'||zamaVictoryStarted)return;

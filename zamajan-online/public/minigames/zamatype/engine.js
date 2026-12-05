@@ -131,7 +131,7 @@ function yakuWords(names=DEFAULT_YAKU){
  return normalizeRegisteredWords(names.filter(name=>typeof name==='string').map(label=>({label,reading:Object.hasOwn(YAKU_READINGS,label)?YAKU_READINGS[label]:label})));
 }
 const extraQuestions=new WeakMap();
-function make(seedPlayers,opts={}){const p=seedPlayers.map((x,i)=>({id:x.id,job:Number.isInteger(x.job)?x.job:i%4,name:String(x.name||`P${i+1}`).slice(0,20),score:0,combo:0,kills:0,miss:0,typed:'',missWords:Object.create(null),charges:[],weapon:null,magicMeter:0,lastInput:0}));const game={status:'playing',duration:BATTLE_DURATION,remaining:BATTLE_DURATION,hp:100,maxHp:100,players:p,foes:[],midboss:null,midbossCleared:false,boss:null,bossIndex:0,kills:0,nextEnemy:1,magicSeq:0,shield:0,freezeUntil:0,slowUntil:0,elapsed:0,events:[],eventSeq:0,result:null,randomSeed:opts.seed||Math.floor(Math.random()*100000000),lastTick:null,questionSeq:0,reviewWords:[...new Set((opts.reviewWords??[]).flatMap(normalizeReviewWords))].slice(0,20),reviewDraw:0};
+function make(seedPlayers,opts={}){const p=seedPlayers.map((x,i)=>({id:x.id,job:Number.isInteger(x.job)?x.job:i%4,name:String(x.name||`P${i+1}`).slice(0,20),score:0,combo:0,kills:0,miss:0,typed:'',missWords:Object.create(null),charges:[],weapon:null,magicMeter:0,lastInput:0}));const game={status:'playing',duration:BATTLE_DURATION,remaining:BATTLE_DURATION,hp:100,maxHp:100,players:p,foes:[],midboss:null,midbossCleared:false,boss:null,round:1,rounds:CAMPAIGN.length,kills:0,nextEnemy:1,magicSeq:0,shield:0,freezeUntil:0,slowUntil:0,elapsed:0,events:[],eventSeq:0,result:null,randomSeed:opts.seed||Math.floor(Math.random()*100000000),lastTick:null,questionSeq:0,reviewWords:[...new Set((opts.reviewWords??[]).flatMap(normalizeReviewWords))].slice(0,20),reviewDraw:0};
  const registered=normalizeRegisteredWords(opts.words);
  const rows=[...registered,...yakuWords(opts.yaku)];
  const unique=new Map();
@@ -314,10 +314,19 @@ const BOSS_PARTS=[
  'ごふめいなてんがあればおしえてください'
 ]}
 ];
+const CAMPAIGN=[
+ {priest:'神官',boss:'魔王'},
+ {priest:'大神官',boss:'邪神'},
+ {priest:'魔王',boss:'邪悪の神々'},
+ {priest:'大魔王',boss:'裏切りの神'},
+ {priest:'神となるもの',boss:'神'}
+];
 const MIDBOSSES=[
  {id:'dragon',name:'黒炎竜 イグニス',damage:12},
  {id:'behemoth',name:'魔獣 ベヒーモス',damage:14},
- {id:'ahriman',name:'魔眼 アーリマン',damage:11}
+ {id:'ahriman',name:'魔眼 アーリマン',damage:11},
+ {id:'frost-dragon',art:'dragon',hue:185,name:'氷牙竜 グラシオン',damage:13},
+ {id:'storm-behemoth',art:'behemoth',hue:85,name:'雷角獣 ボルグ',damage:15}
 ];
 // Public-domain lyrics by Tatsuyuki Takano, transcribed in modern kana.
 // Lyrics from the original public-domain editions (modern kana).
@@ -367,7 +376,7 @@ function midbossWords(s){
 }
 function beginMidboss(s){
  resetBossRewards(s);
- const spec=MIDBOSSES[Math.floor(rand(s)*MIDBOSSES.length)];
+ const spec=MIDBOSSES[s.round-1];
  const maxHp=48+12*(s.players.length-1);
  s.foes=[];
  s.players.forEach(p=>p.typed='');
@@ -473,8 +482,9 @@ function beginPriest(s){
  s.foes=[];
  s.players.forEach(player=>player.typed='');
  const maxHp=56+14*(s.players.length-1);
- s.boss={form:'priest',name:'深淵の神官 アビス',hp:maxHp,maxHp,choices:priestChoices(s),introRemaining:2.6,remaining:12,transformRemaining:0};
- emit(s,'深淵の神官 アビスが現れた！','priest');
+ const name=CAMPAIGN[s.round-1].priest;
+ s.boss={form:'priest',name,hp:maxHp,maxHp,choices:priestChoices(s),introRemaining:2.6,remaining:12,transformRemaining:0};
+ emit(s,`${name} が現れた！`,'priest');
 }
 function hitPriest(s,p,amount,typed=false){
  const priest=s.boss;
@@ -671,8 +681,9 @@ function beginBoss(s){
   return {id:spec.id,name:spec.name,maxHp,hp:maxHp,word:''};
  });
  const maxHp=parts.reduce((sum,part)=>sum+part.hp,0);
- s.boss={name:'終焉の魔王 アビスロード',maxHp,hp:maxHp,parts,introRemaining:3.5,remaining:.15,attackCycle:9,phase:1,weakPart:null,pendingPart:null,lastPart:null,windup:0,guarded:false,finalSpells:FINAL_SPELLS.map(spell=>rollFinalSpell(s,spell))};
- emit(s,'WARNING！ 魔王アビスロード降臨！','boss');
+ const name=CAMPAIGN[s.round-1].boss;
+ s.boss={name,maxHp,hp:maxHp,parts,introRemaining:3.5,remaining:.15,attackCycle:9,phase:1,weakPart:null,pendingPart:null,lastPart:null,windup:0,guarded:false,finalSpells:FINAL_SPELLS.map(spell=>rollFinalSpell(s,spell))};
+ emit(s,`WARNING！ ${name} 降臨！`,'boss');
 }
 function rotateBossWord(s,part){
  part.word=drawBossWord(s,finalAttackWords,[part.word]);
@@ -727,8 +738,30 @@ function tickAbyssLord(s,dt){
  boss.windup=5;
  emit(s,'魔王が攻撃を構えた！ ぼうぎょと入力！','bossWindup',null,next);
 }
-function end(s,why){s.status='ended';s.result=why;emit(s,why==='victory'?'魔王を撃破！ 冒険成功！':why==='hp'?'全滅…… GAME OVER':'時間切れ…… 冒険失敗',why==='victory'?'win':'lose');}
+function end(s,why){s.status='ended';s.result=why;emit(s,why==='victory'?`${s.boss.name} を撃破！ 冒険成功！`:why==='hp'?'全滅…… GAME OVER':'時間切れ…… 冒険失敗',why==='victory'?'win':'lose');}
 function damage(s,n){if(s.shield>0){s.shield--;emit(s,'プロテスが攻撃を防いだ！','shield');return;}s.hp=Math.max(0,s.hp-n);emit(s,`敵の攻撃！ 共通HP -${n}`,'hurt');if(s.hp===0)end(s,'hp');}
+function advanceRound(s){
+ s.round++;
+ s.kills=0;
+ s.midbossCleared=false;
+ s.boss=null;
+ s.hp=s.maxHp;
+ s.elapsed=0;
+ s.remaining=s.duration;
+ s.shield=0;
+ s.freezeUntil=0;
+ s.slowUntil=0;
+ resetBossRewards(s);
+ for(const player of s.players){
+  player.typed='';
+  player.combo=0;
+  player.charges=[];
+  player.magicMeter=0;
+  player.weapon=null;
+ }
+ while(s.foes.length<5)spawn(s);
+ emit(s,`${s.round}周目 BATTLE START！`,'roundStart');
+}
 function tick(s,dt){
  if(s.status!=='playing')return;
  const boss=s.boss||s.midboss;
@@ -739,6 +772,11 @@ function tick(s,dt){
  if(s.boss?.form==='priest'&&s.boss.hp===0){
   s.boss.transformRemaining-=dt;
   if(s.boss.transformRemaining<=0)beginBoss(s);
+  return;
+ }
+ if(s.boss?.parts&&s.boss.hp===0){
+  s.boss.exitRemaining-=dt;
+  if(s.boss.exitRemaining<=0)advanceRound(s);
   return;
  }
  if(s.midboss?.hp===0){
@@ -801,7 +839,15 @@ function hitBossPart(s,p,part,amount,typed=false){
   rotateBossWord(s,part);
  }
  updateBossPhase(boss);
- if(boss.parts.every(target=>target.hp===0)){p.score+=1500;end(s,'victory');}
+ if(boss.parts.every(target=>target.hp===0)){
+  p.score+=1500;
+  if(s.round===s.rounds)end(s,'victory');
+  else{
+   boss.exitRemaining=3.7;
+   for(const player of s.players)player.typed='';
+   emit(s,`${boss.name} を撃破！`,'bossDown',p.id);
+  }
+ }
 }
 function typeBossPart(s,p,part){
  countBossSuccess(s,p);
@@ -877,7 +923,7 @@ function useWeapon(s,p){
  emit(s,`${p.name}が ${weapon.name} を放った！`,'weapon',p.id,target,{key,targets:[target]});
  return true;
 }
-function inputLocked(s){return s.status!=='playing'||s.boss?.introRemaining>0||s.midboss?.introRemaining>0||s.midboss?.hp===0||s.boss?.transformRemaining>0;}
+function inputLocked(s){return s.status!=='playing'||s.boss?.introRemaining>0||s.midboss?.introRemaining>0||s.midboss?.hp===0||s.boss?.hp===0;}
 function inputTargets(s,p){
  const exposed=exposedPart(s.boss);
  return [...s.foes.flatMap(f=>[{kind:'enemy',word:f.word,id:f.uid},{kind:'enemy',word:f.english,reviewWord:f.word,id:f.uid}]),...(exposed?[{kind:'boss',word:exposed.word,id:exposed.id}]:[]),...((s.boss?.hp||s.midboss?.hp)?availableBossRewards(p):[]).map(reward=>({kind:'bossReward',word:reward.word,reward})),...availableFinalSpells(s.boss).map(spell=>({kind:'finalSpell',word:spell.word,spell})),...(s.boss?.pendingPart&&!s.boss.guarded?[{kind:'defend',word:DEFEND_WORD}]:[]),...(s.boss?.choices??[]).map(choice=>({kind:'priest',word:choice.word,choice})),...(s.midboss?.words??[]).map(word=>({kind:'midboss',word})),...(p.weapon?[{kind:'weapon',word:WEAPONS[p.weapon].word,key:p.weapon},{kind:'weapon',word:p.weapon.toUpperCase(),reviewWord:WEAPONS[p.weapon].word,key:p.weapon}]:[]),...p.charges.flatMap(key=>[{kind:'spell',word:SPELLS[key].word,key},{kind:'spell',word:key.toUpperCase(),reviewWord:SPELLS[key].word,key}])];
