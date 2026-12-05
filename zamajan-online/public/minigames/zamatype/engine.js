@@ -250,7 +250,8 @@ function chooseQuestion(s,f){
  const valid=q=>q[0]!==f.word&&q[1]!==f.english&&(PROMPT_FORMS.get(q)??forms(q)).every(x=>blocked.every(y=>!x.startsWith(y)&&!y.startsWith(x)));
  if(!matchQuestions.has(s))matchQuestions.set(s,new Set());
  const used=matchQuestions.get(s);
- const extras=extraQuestions.get(s)??[];
+ const includeYaku=(s.questionSeq+1)%10===0;
+ const extras=(extraQuestions.get(s)??[]).filter(q=>q[4]||includeYaku);
  const pool=[...extras,...TOPIC_QUESTIONS,...OTHER_QUESTIONS].filter(valid);
  let candidates=pool.filter(q=>!used.has(q[0]));
  if(!candidates.length){
@@ -267,7 +268,7 @@ function chooseQuestion(s,f){
  const different=available.filter(q=>q[2]!==s.lastQuestionGenre);
  const extraLength=sameLength.filter(q=>q[3]);
  const ownLength=extraLength.filter(q=>q[4]);
- const choices=s.questionSeq%3===1&&ownLength.length?ownLength:s.questionSeq%2===1&&extraLength.length?extraLength:different.length?different:available;
+ const choices=s.questionSeq%3===1&&ownLength.length?ownLength:includeYaku&&extraLength.length?extraLength:different.length?different:available;
  const review=candidates.filter(q=>s.reviewWords.includes(q[0]));
  const question=++s.reviewDraw%3===0&&s.questionSeq>5&&review.length?review[Math.floor(rand(s)*review.length)]:choices[Math.floor(rand(s)*choices.length)];
  used.add(question[0]);
@@ -363,8 +364,11 @@ function distinctMidbossWords(words,active){
  const blocked=active.flatMap(word=>/^[A-Z-]+$/.test(word)?[word]:accepts(word));
  return words.filter(word=>(/^[A-Z-]+$/.test(word)?[word]:accepts(word)).every(form=>blocked.every(other=>!form.startsWith(other)&&!other.startsWith(form))));
 }
+function registeredMidbossQuestions(s){
+ return (extraQuestions.get(s)??[]).filter(q=>q[4]);
+}
 function midbossWords(s){
- const extras=(extraQuestions.get(s)??[]).map(q=>q[0]);
+ const extras=registeredMidbossQuestions(s).map(q=>q[0]);
  const words=[];
  const pools=[MIDBOSS_SHORT_WORDS,MIDBOSS_BEAST_WORDS[s.round-1],MIDBOSS_COMEDY_WORDS,extras];
  for(const pool of pools){
@@ -379,7 +383,7 @@ function beginMidboss(s){
  const maxHp=48+12*(s.players.length-1);
  s.foes=[];
  s.players.forEach(p=>p.typed='');
- s.midboss={...spec,art:`campaign-art/beast-${s.round}.webp`,maxHp,hp:maxHp,words:midbossWords(s),labels:Object.fromEntries((extraQuestions.get(s)??[]).map(q=>[q[0],q[3]])),introRemaining:3,remaining:5,exitRemaining:0,nextAttack:'normal'};
+ s.midboss={...spec,art:`campaign-art/beast-${s.round}.webp`,maxHp,hp:maxHp,words:midbossWords(s),labels:Object.fromEntries(registeredMidbossQuestions(s).map(q=>[q[0],q[3]])),introRemaining:3,remaining:5,exitRemaining:0,nextAttack:'normal'};
  usedMidbossWords.set(s.midboss,new Set(s.midboss.words));
  emit(s,`中ボス ${spec.name} が現れた！`,'midboss');
 }
@@ -392,7 +396,7 @@ function hitMidboss(s,p,amount,answeredWord){
  if(boss.hp>0){
   if(answeredWord){
    const choices=boss.words.slice();
-   const pool=distinctMidbossWords([...new Set([...midbossPromptPool(s),...(extraQuestions.get(s)??[]).map(q=>q[0])])],choices);
+   const pool=distinctMidbossWords([...new Set([...midbossPromptPool(s),...registeredMidbossQuestions(s).map(q=>q[0])])],choices);
    const used=usedMidbossWords.get(boss)??new Set(choices);
    const fresh=pool.filter(word=>!used.has(word));
    if(!fresh.length)used.clear();
