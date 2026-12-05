@@ -911,7 +911,14 @@ function handle(s,playerId,key){if(inputLocked(s))return;const p=s.players.find(
  const foe=s.foes.find(f=>f.uid===chosen.id);
  if(foe)typeEnemy(s,p,foe);
 }
+function offerNormalHeal(s,p){
+ if(s.midboss||s.boss||s.hp>s.maxHp*.8||p.charges.length>=4)return;
+ if(s.players.some(player=>player.charges.some(key=>SPELLS[key].type==='heal')))return;
+ p.charges.push('cure');
+ emit(s,`${p.name}が ${SPELLS.cure.name} を獲得！`,'loot',p.id);
+}
 function typeEnemy(s,p,foe){
+ offerNormalHeal(s,p);
  const promptLength=[...foe.word.replace(/[\s、。！？]/g,'')].length;earnMagic(s,p,promptLength);
  const blow=Math.min(35,Math.max(5,3+promptLength*2));
  foe.hp=Math.max(0,foe.hp-blow);reward(s,p,Math.round(foe.score*.32));
