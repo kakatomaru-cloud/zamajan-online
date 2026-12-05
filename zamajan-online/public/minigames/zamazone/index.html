@@ -4265,8 +4265,8 @@ function pyUpdate(dt){
  if(z.phase==='idle'||z.phase==='warn'||z.phase==='recover'){
   z.stones.forEach(s=>{if(s.alive&&s.visible)home(s,z.phase==='recover');});
  }
- if(z.phase==='idle'&&z.time>.34){z.laserMode='off';pyStartAttack(boss);return;}
- if(z.phase==='warn'&&z.time>(z.attack==='charge'?.88:z.attack==='salvo'?.54:.67)){
+ if(z.phase==='idle'&&z.time>.46){z.laserMode='off';pyStartAttack(boss);return;}
+ if(z.phase==='warn'&&z.time>(z.attack==='charge'?1.03:z.attack==='salvo'?.69:.82)){
   z.phase='active';z.time=0;
   z.starts=z.parts.map(s=>({x:screenX(s.x),y:s.y}));
   z.aimY=pyClamp(player.y,105,ground-65);
@@ -4297,14 +4297,14 @@ function pyUpdate(dt){
     const stagger=Math.floor(i/4)*.11;
     const u=Math.max(0,z.time-stagger);
     const start=z.starts[i];if(!start)return;
-    const x=start.x-(u*800),y=start.y+(i%4-1.5)*20*u;
+    const x=start.x-(u*720),y=start.y+(i%4-1.5)*20*u;
     pyStoneAt(s,x,y);
     if(u>0&&x>20)pyContact(s.x,s.y,30,step);
    });
    if(z.time>1.95){pyBeginRecover(z);}
   }else if(z.attack==='orbit'){
    // Counter-clockwise double rings sweep from the boss to the far left.
-   const sweep=z.time*500;
+   const sweep=z.time*450;
    z.parts.forEach(s=>{
     const a=s.angle+t*7.0,r=s.id%2?130:82;
     const x=bx-sweep+Math.cos(a)*r,y=z.aimY+Math.sin(a)*(s.id%2?143:93);
@@ -4314,7 +4314,7 @@ function pyUpdate(dt){
    if(z.time>2.3){pyBeginRecover(z);}
   }else if(z.attack==='spiral'){
    // Fast rotating wheel expands into two rotating wings across the field.
-   const sweep=z.time*565;
+   const sweep=z.time*510;
    z.parts.forEach(s=>{
     const a=s.angle+t*9.2;
     const radius=(s.id%2?170:112)+60*Math.sin(z.time*3);
@@ -4328,14 +4328,14 @@ function pyUpdate(dt){
     const wave=Math.floor(i/4),offset=wave*.17,u=Math.max(0,z.time-offset);
     const start=z.starts[i];if(!start)return;
     const y=start.y+(z.aimY-start.y)*pyEase(Math.min(1,u/.7))+(i%4-1.5)*36;
-    const x=start.x-u*855;
+    const x=start.x-u*770;
     pyStoneAt(s,x,pyClamp(y,75,ground-55));
     if(u>0&&x>10)pyContact(s.x,s.y,30,step);
    });
    if(z.time>1.9){pyBeginRecover(z);}
   }else if(z.attack==='salvo'){
    // Each surviving stone launches separately at high speed, one per 0.105s.
-   const interval=.105,speed=1080;
+   const interval=.105,speed=970;
    z.parts.forEach((stone,i)=>{
     if(!stone.alive)return;
     const shotTime=z.time-i*interval,start=z.starts[i];if(!start)return;
@@ -4352,7 +4352,7 @@ function pyUpdate(dt){
    const charge=z.charge;
    if(!charge){pyBeginRecover(z);}
    else{
-    const left=-185,out=.62,hold=.42,back=.85;let x;
+    const left=-185,out=.70,hold=.42,back=.85;let x;
     if(z.time<out)x=charge.startX+(left-charge.startX)*pyEase(z.time/out);
     else if(z.time<out+hold)x=left;
     else x=left+(charge.startX-left)*pyEase((z.time-out-hold)/back);
@@ -4377,7 +4377,7 @@ function pyUpdate(dt){
     if(k>=1){
      z.parts.forEach(s=>{s.visible=false;});
      z.boulder={x:m.centerX,y:m.centerY,size:235,scale:.55,rotation:0,glow:1,launched:false,alive:true,
-       vy:(z.attackNo%2?1:-1)*1070,bounces:0};
+       vy:(z.attackNo%2?1:-1)*965,bounces:0};
      m.phase='bigrock';m.time=0;shake=Math.max(shake,11);
      pop(m.centerX,m.centerY,'#ffe9a4',32,1);sound(790,.16,'triangle',.085);
     }
@@ -4386,12 +4386,12 @@ function pyUpdate(dt){
     if(!rock){pyBeginRecover(z);}
     else if(!rock.launched){
      rock.scale=.55+.53*pyEase(m.time/.19);rock.glow=Math.max(0,1-m.time/.3);
-     if(m.time>.21){rock.launched=true;m.time=0;sound(108,.31,'sawtooth',.13);}
+     if(m.time>.32){rock.launched=true;m.time=0;sound(108,.31,'sawtooth',.13);}
     }else{
      // Fast billiard rebounds between the upper and lower arena walls.
      const top=96+rock.size*rock.scale*.39;
      const bottom=ground-rock.size*rock.scale*.39-7;
-     rock.x=pyScreenWorld(screenX(rock.x)-720*step);
+     rock.x=pyScreenWorld(screenX(rock.x)-650*step);
      rock.y+=rock.vy*step;
      for(let attempt=0;attempt<3&&(rock.y<top||rock.y>bottom);attempt++){
       if(rock.y<top){rock.y=2*top-rock.y;rock.vy=Math.abs(rock.vy);}
