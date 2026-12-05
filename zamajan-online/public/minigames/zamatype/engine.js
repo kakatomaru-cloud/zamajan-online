@@ -322,11 +322,11 @@ const CAMPAIGN=[
  {priest:'神となるもの',boss:'神'}
 ];
 const MIDBOSSES=[
- {id:'dragon',name:'黒炎竜 イグニス',damage:12},
- {id:'behemoth',name:'魔獣 ベヒーモス',damage:14},
- {id:'ahriman',name:'魔眼 アーリマン',damage:11},
- {id:'frost-dragon',art:'dragon',hue:185,name:'氷牙竜 グラシオン',damage:13},
- {id:'storm-behemoth',art:'behemoth',hue:85,name:'雷角獣 ボルグ',damage:15}
+ {id:'grazan',name:'獄炎鬼グラザン',damage:12},
+ {id:'izeria',name:'氷晶后イゼリア',damage:14},
+ {id:'razarl',name:'雷杖翁ラザール',damage:11},
+ {id:'dolgum',name:'地殻巨人ドルガム',damage:13},
+ {id:'nerion',name:'深海蛇ネリオン',damage:15}
 ];
 // Public-domain lyrics by Tatsuyuki Takano, transcribed in modern kana.
 // Lyrics from the original public-domain editions (modern kana).
@@ -380,7 +380,7 @@ function beginMidboss(s){
  const maxHp=48+12*(s.players.length-1);
  s.foes=[];
  s.players.forEach(p=>p.typed='');
- s.midboss={...spec,maxHp,hp:maxHp,words:midbossWords(s),labels:Object.fromEntries((extraQuestions.get(s)??[]).map(q=>[q[0],q[3]])),introRemaining:3,remaining:9,exitRemaining:0};
+ s.midboss={...spec,art:`campaign-art/summons-${s.round}.webp`,maxHp,hp:maxHp,words:midbossWords(s),labels:Object.fromEntries((extraQuestions.get(s)??[]).map(q=>[q[0],q[3]])),introRemaining:3,remaining:9,exitRemaining:0};
  usedMidbossWords.set(s.midboss,new Set(s.midboss.words));
  emit(s,`中ボス ${spec.name} が現れた！`,'midboss');
 }
@@ -483,7 +483,7 @@ function beginPriest(s){
  s.players.forEach(player=>player.typed='');
  const maxHp=56+14*(s.players.length-1);
  const name=CAMPAIGN[s.round-1].priest;
- s.boss={form:'priest',name,hp:maxHp,maxHp,choices:priestChoices(s),introRemaining:2.6,remaining:12,transformRemaining:0};
+ s.boss={form:'priest',name,art:`campaign-art/before-${s.round}.webp`,hp:maxHp,maxHp,choices:priestChoices(s),introRemaining:2.6,remaining:12,transformRemaining:0};
  emit(s,`${name} が現れた！`,'priest');
 }
 function hitPriest(s,p,amount,typed=false){
@@ -682,7 +682,7 @@ function beginBoss(s){
  });
  const maxHp=parts.reduce((sum,part)=>sum+part.hp,0);
  const name=CAMPAIGN[s.round-1].boss;
- s.boss={name,maxHp,hp:maxHp,parts,introRemaining:3.5,remaining:.15,attackCycle:9,phase:1,weakPart:null,pendingPart:null,lastPart:null,windup:0,guarded:false,finalSpells:FINAL_SPELLS.map(spell=>rollFinalSpell(s,spell))};
+ s.boss={name,art:`campaign-art/after-${s.round}.webp`,maxHp,hp:maxHp,parts,introRemaining:3.5,remaining:.15,attackCycle:9,phase:1,weakPart:null,pendingPart:null,lastPart:null,windup:0,guarded:false,finalSpells:FINAL_SPELLS.map(spell=>rollFinalSpell(s,spell))};
  emit(s,`WARNING！ ${name} 降臨！`,'boss');
 }
 function rotateBossWord(s,part){
