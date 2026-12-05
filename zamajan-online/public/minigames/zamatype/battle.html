@@ -243,7 +243,7 @@ function refreshBoss(){
  stage.classList.toggle('priestBattle',form==='priest');
  stage.classList.toggle('abyssBattle',form==='abyss');
  const hint={
-  midboss:'1問を打ち切ると攻撃し、3問すべてが入れ替わります。',
+  midboss:'お題を打って攻撃します。特殊攻撃は技名の表示後に発動します。',
   priest:'「攻撃」で神官にダメージ。「敵の魔法」を入力すると、表示された効果が発動します。',
   abyss:'弱点のお題で部位を攻撃。大魔法のお題は部位が開いていなくても入力できます。'
  }[form]||'敵のお題を入力して攻撃します。';
@@ -379,6 +379,7 @@ function refreshMidboss(arena,boss){
     <img src="${esc(boss.art??`midboss-${boss.id}.webp`)}" alt="${esc(boss.name)}">
     <div class="bossHitPoint midbossImpact" data-impact="midboss"></div>
    </div></div></div>
+   <div class="midbossSpecialWarning" role="status" hidden></div>
    <div class="midbossPrompts"></div>`;
   bossSig='';
   delete arena.dataset.typed;
@@ -386,6 +387,10 @@ function refreshMidboss(arena,boss){
   zamaBanner(boss.name+' 出現');
   zamaRumble(2.6);
  }
+ const warning=arena.querySelector('.midbossSpecialWarning');
+ const warningText=!defeated&&boss.nextAttack==='special'?`${boss.special.name}が来る！`:'';
+ warning.hidden=!warningText;
+ if(warning.textContent!==warningText)warning.textContent=warningText;
  const sig=boss.hp+':'+boss.words.join('|');
  const typed=p().typed;
  if(sig!==bossSig){
@@ -642,6 +647,15 @@ function processEvents() {
    continue;
   }
   if(e.kind==='roundStart'){zamaBanner(e.text);continue;}
+  if(e.kind==='midbossSpecial'){
+   const effect=document.createElement('div');
+   effect.className='midbossSpecialEffect '+e.spell.key;
+   effect.setAttribute('aria-hidden','true');
+   $('effects').append(effect);
+   zamaBanner(e.spell.name+'！');
+   setTimeout(()=>effect.remove(),900);
+   continue;
+  }
   if(e.kind==='midbossDown'){
    setTimeout(()=>{
     if(state?.midboss?.hp===0&&state.status!=='ended')zamaBanner('中ボス撃破！');

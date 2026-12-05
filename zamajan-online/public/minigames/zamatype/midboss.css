@@ -121,3 +121,26 @@
   .legendarySweep i, .legendarySweep strong {animation:none}
 }
 @keyframes midboss-fade {to {opacity:0}}
+
+.midbossSpecialWarning {
+  position:absolute;z-index:10;top:22%;left:50%;transform:translateX(-50%);
+  width:max-content;max-width:92%;padding:.45rem .85rem;border:1px solid #ffad67;
+  background:#2a110ff2;color:#fff3d9;font-weight:800;text-align:center;pointer-events:none
+}
+.midbossSpecialEffect {
+  position:absolute;inset:15% 4% 12%;pointer-events:none;background:var(--blast);
+  animation:midboss-special-wave .85s ease-out both
+}
+.midbossSpecialEffect.fire {--blast:radial-gradient(ellipse at 67% 52%,#fff1ac 1%,#ffad32b8 13%,#f34a249c 26%,transparent 55%)}
+.midbossSpecialEffect.ice {--blast:repeating-conic-gradient(from 30deg at 61% 52%,transparent 0deg 11deg,#bceaffdc 13deg,transparent 15deg 28deg);clip-path:ellipse(45% 48% at 55% 53%)}
+.midbossSpecialEffect.storm {--blast:linear-gradient(76deg,transparent 38%,#c4a1ff 43%,#fff9d2 46%,transparent 50%);clip-path:polygon(40% 0,56% 0,52% 36%,65% 35%,48% 100%,51% 57%,38% 58%)}
+.midbossSpecialEffect.earth {--blast:radial-gradient(ellipse at 62% 100%,#ffb372,#926243cb 28%,transparent 63%);clip-path:polygon(0 100%,13% 72%,29% 82%,42% 46%,55% 68%,73% 24%,83% 67%,100% 91%,100% 100%)}
+.midbossSpecialEffect.water {--blast:repeating-radial-gradient(ellipse at 64% 66%,#c0ffffd9 0 4%,#299de290 6% 9%,transparent 10% 16%);clip-path:ellipse(47% 38% at 55% 59%)}
+@keyframes midboss-special-wave {
+  from {opacity:0;transform:scale(.64) translateX(-13%)}
+  28% {opacity:.96}
+  to {opacity:0;transform:scale(1.17) translateX(7%)}
+}
+@media (prefers-reduced-motion:reduce) {
+  .midbossSpecialEffect {animation:none;opacity:.35}
+}

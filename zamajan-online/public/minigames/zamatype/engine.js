@@ -322,11 +322,11 @@ const CAMPAIGN=[
  {priest:'神となるもの',boss:'神'}
 ];
 const MIDBOSSES=[
- {id:'grazan',name:'獄炎鬼グラザン',damage:12},
- {id:'izeria',name:'氷晶后イゼリア',damage:14},
- {id:'razarl',name:'雷杖翁ラザール',damage:11},
- {id:'dolgum',name:'地殻巨人ドルガム',damage:13},
- {id:'nerion',name:'深海蛇ネリオン',damage:15}
+ {id:'grazan',name:'獄炎獅子グラザン',damage:12,special:{key:'fire',name:'灼熱ブレス',damage:18}},
+ {id:'izeria',name:'氷牙狼イゼリア',damage:14,special:{key:'ice',name:'氷晶ブレス',damage:19}},
+ {id:'razarl',name:'雷翼獣ラザール',damage:11,special:{key:'storm',name:'轟雷の羽ばたき',damage:17}},
+ {id:'dolgum',name:'地殻犀ドルガム',damage:13,special:{key:'earth',name:'大地を砕く突進',damage:20}},
+ {id:'nerion',name:'深海獣ネリオン',damage:15,special:{key:'water',name:'渦潮の咆哮',damage:21}}
 ];
 // Public-domain lyrics by Tatsuyuki Takano, transcribed in modern kana.
 // Lyrics from the original public-domain editions (modern kana).
@@ -380,7 +380,7 @@ function beginMidboss(s){
  const maxHp=48+12*(s.players.length-1);
  s.foes=[];
  s.players.forEach(p=>p.typed='');
- s.midboss={...spec,art:`campaign-art/summons-${s.round}.webp`,maxHp,hp:maxHp,words:midbossWords(s),labels:Object.fromEntries((extraQuestions.get(s)??[]).map(q=>[q[0],q[3]])),introRemaining:3,remaining:9,exitRemaining:0};
+ s.midboss={...spec,art:`campaign-art/beast-${s.round}.webp`,maxHp,hp:maxHp,words:midbossWords(s),labels:Object.fromEntries((extraQuestions.get(s)??[]).map(q=>[q[0],q[3]])),introRemaining:3,remaining:5,exitRemaining:0,nextAttack:'normal'};
  usedMidbossWords.set(s.midboss,new Set(s.midboss.words));
  emit(s,`中ボス ${spec.name} が現れた！`,'midboss');
 }
@@ -762,6 +762,24 @@ function advanceRound(s){
  while(s.foes.length<5)spawn(s);
  emit(s,`${s.round}周目 BATTLE START！`,'roundStart');
 }
+function tickMidbossAttack(s,boss,dt){
+ boss.remaining-=dt;
+ if(boss.remaining>0)return;
+ if(boss.nextAttack==='normal'){
+  emit(s,`${boss.name} の攻撃！`,'bossAttack');
+  damage(s,boss.damage);
+  boss.nextAttack='warn';
+  boss.remaining=4;
+ }else if(boss.nextAttack==='warn'){
+  boss.nextAttack='special';
+  boss.remaining=2;
+ }else{
+  emit(s,`${boss.name}の ${boss.special.name}！`,'midbossSpecial',null,'midboss',boss.special);
+  damage(s,boss.special.damage);
+  boss.nextAttack='normal';
+  boss.remaining=6;
+ }
+}
 function tick(s,dt){
  if(s.status!=='playing')return;
  const boss=s.boss||s.midboss;
@@ -802,12 +820,13 @@ function tick(s,dt){
    if(s.status!=='playing')return;
   }
   if(s.boss?.parts)tickAbyssLord(s,dt*slow);
+  else if(s.midboss)tickMidbossAttack(s,s.midboss,dt*slow);
   else if(boss){
    boss.remaining-=dt*slow;
    if(boss.remaining<=0){
     emit(s,`${boss.name} の攻撃！`,'bossAttack');
-    damage(s,s.midboss?boss.damage:8);
-    boss.remaining=s.midboss?9:12;
+    damage(s,8);
+    boss.remaining=12;
    }
   }
  }
