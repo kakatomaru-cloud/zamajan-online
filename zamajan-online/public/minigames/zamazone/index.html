@@ -1,8 +1,7 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ZAMAZONE｜全6エリア ザマザマの大冒険</title>
-<link rel="preload" as="image" href="assets/board_stage1356/grass_organic_ground.webp">
-<link rel="preload" as="image" href="assets/board_stage1356/grass_organic_air.webp">
+<link rel="preload" as="image" href="assets/base_series/area1.webp">
 <style>
 :root{color-scheme:dark;--pink:#ff79c5;--yellow:#ffe26e;--navy:#201750}*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#202050,#080e30);color:#fff;font-family:system-ui,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}main{max-width:1320px;margin:auto;padding:10px}header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 6px}h1{margin:0;color:#ffe990;font-size:clamp(19px,3vw,31px);text-shadow:3px 3px #ad408c}header small{color:#cfd8ff}#frame{position:relative;aspect-ratio:16/9;width:100%;overflow:hidden;border:3px solid #ffdc82;border-radius:15px;box-shadow:0 0 35px #e578cb66;background:#85dbf5}canvas{display:block;width:100%;height:100%;touch-action:none;image-rendering:pixelated;image-rendering:crisp-edges}#panelBackdrop{position:absolute;inset:0;background:#0c1144b5;display:grid;place-items:center;padding:16px;z-index:3}#panelBackdrop.hidden{display:none}#panel{width:min(720px,97%);max-height:94%;overflow:auto;text-align:center;padding:18px;border:3px solid #ffdd78;border-radius:20px;background:linear-gradient(145deg,#54266feF,#151e57f5);box-shadow:0 12px 50px #0009}#panel h2{margin:4px 0 12px;font-size:clamp(24px,3.4vw,39px);color:#ffeaa6}#panel p{margin:8px;line-height:1.6}button{background:linear-gradient(#ffeed1,#ffa6d7);color:#3b1253;border:2px solid #fff6bb;border-radius:12px;padding:11px 18px;font-size:16px;font-weight:900;cursor:pointer}button:hover{filter:brightness(1.1)}button:disabled{filter:grayscale(1);opacity:.65}.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:13px 0}.item{background:#fff2;border:1px solid #ffffff55;border-radius:12px;padding:10px;text-align:left}.item b{display:block;color:#ffe58c}.item p{margin:3px 0 9px!important;font-size:13px}.item button{font-size:14px;padding:7px 12px}.hint{font-size:13px;color:#deeeff}#controls{margin:9px auto 0;display:flex;justify-content:space-between;gap:12px;touch-action:none}#controls .group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#controls button{min-width:55px;min-height:55px;touch-action:none;user-select:none;-webkit-user-select:none;padding:7px 11px;border-radius:14px;background:linear-gradient(#392f7c,#1b2350);color:#fff4c6}#controls button.down{background:linear-gradient(#ec9c4e,#db397f)}#controls .fire{background:linear-gradient(#ffb44f,#ed4274);color:white}#controls .bomb{background:linear-gradient(#59bbf5,#4760db);color:white}.rules{text-align:center;margin:8px 0;font-size:12px;color:#c4d6fa}#curtain{position:absolute;inset:0;z-index:4;pointer-events:none;display:flex;visibility:hidden;overflow:hidden}#curtain.active{visibility:visible}#curtain .fold{width:50%;height:100%;background:repeating-linear-gradient(90deg,#9d247e 0 22px,#e64ca4 23px 48px,#ff98d0 49px 58px,#b63691 59px 81px);border:10px solid #eec66d;transition:transform .58s cubic-bezier(.6,.02,.25,1)}#curtain .fold:first-child{transform:translateX(-105%);border-radius:0 24px 24px 0}#curtain .fold:last-child{transform:translateX(105%);border-radius:24px 0 0 24px}#curtain.active .fold{transform:translateX(0)}#panel.shop{max-width:900px;background:linear-gradient(155deg,#774bb9,#2a2464 62%,#151342);border:7px ridge #ffeaa1;box-shadow:0 0 0 6px #c06dab,0 12px 80px #000b}#panel.shop h2{color:#fff9b9;text-shadow:3px 3px #a74289}.items.shop-items{grid-template-columns:repeat(3,minmax(0,1fr))}.item.shop-item{text-align:center;background:linear-gradient(#ffe6f7,#bd8cde);color:#372258;border:3px ridge #ffda87;min-height:185px}.shop-icon{display:block;font-size:48px;filter:drop-shadow(0 3px 1px #764b7a)}.item.shop-item b{color:#51327a;font-size:16px}.item.shop-item p{color:#4c3f6c}.item.shop-item button{font-weight:1000}.item.shop-item button.sold{background:#504b73;color:#ffe19a;border-color:#aaa;opacity:1}.shop-keeper{font-size:18px;margin:10px;color:#ffe699}#panel.shop~*{color:white}@media(max-width:650px){.items.shop-items{grid-template-columns:repeat(2,minmax(0,1fr))}.item.shop-item{min-height:145px}.shop-icon{font-size:29px}}.hidden{display:none!important}@media(max-width:600px){main{padding:3px}#frame{border-width:2px;border-radius:6px}header{padding:3px 5px}h1{font-size:20px}#controls button{min-width:41px;min-height:44px;font-size:11px}#controls{gap:3px}#controls .group{gap:3px}.items{grid-template-columns:1fr}#panel{padding:9px}#panel p{font-size:13px}}
 
@@ -5070,6 +5069,7 @@ if(new URLSearchParams(location.search).get('stage2_qa')==='1'){
  };
 }
 
+const seriesBaseHits=new WeakSet();
 /* ZAMAZONE_STAGE2_DESERT_BASE_ENEMY_REDESIGN_V1_20261117
  * 28 independent transparent WebP animation frames. Stage 2 only.
  * Preserve all legacy hit boxes, projectile behavior, boss attacks, and stages 1,3-6.
@@ -5140,7 +5140,7 @@ if(new URLSearchParams(location.search).get('stage2_qa')==='1'){
  // Destruction animations continue for six visible frames after HP reaches zero.
  const prevHitBase=hitBase;
  hitBase=function(b,amount){
-   if(!active()||!b?.alive)return prevHitBase(b,amount);
+   if(!active()||!b?.alive||seriesBaseHits.has(b))return prevHitBase(b,amount);
    const before=b.hp,pose=basePose(b);
    const result=prevHitBase(b,amount);
    if(!b.alive&&before>0){
@@ -5699,7 +5699,7 @@ drawEnemy=function(e){
 // renderers above are authoritative for all approved non-desert levels.
 const originalHitBase=hitBase;
 hitBase=function(b,damageAmount){
- if(!enabled()||!b?.alive)return originalHitBase(b,damageAmount);
+ if(!enabled()||!b?.alive||seriesBaseHits.has(b))return originalHitBase(b,damageAmount);
  const {isAir,y,size,w,h,anchor,ang,pulse,t}=boardBasePose(b);
  const result=originalHitBase(b,damageAmount);
  if(!b.alive){
@@ -6313,6 +6313,88 @@ window.ZAMAZONE_MOBILE_CONTROLLER_QA=()=>({
 });
 })();
 
+// Approved six-area base art. Each sheet uses the same cell and draw sizes.
+(()=>{
+ const cellWidth=448,cellHeight=408,width=224,height=204,margin=12;
+ const atlases=Array.from({length:6},(_,index)=>{
+  const art=new Image();
+  art.decoding='async';
+  art.src='assets/base_series/area'+(index+1)+'.webp';
+  return art;
+ });
+ const defeats=[];
+ const activeArt=()=>{
+  if(riichiMode)return null;
+  const art=atlases[stage-1];
+  return art?.complete&&art.naturalWidth===cellWidth*3&&art.naturalHeight===cellHeight*2?art:null;
+ };
+ function pose(base){
+  const air=!!(base.flying||base.air);
+  const y=air?base.y+Math.sin((base.phase||0)*2.7)*6:ground-height+7;
+  return {air,y};
+ }
+ function paint(art,worldX,pose,frame,alpha,age=0,flash=false){
+  const center=screenX(worldX);
+  if(center<0||center>W)return;
+  // Reserve enough space for any frame of the low-amplitude camera shake.
+  const x=clamp(center-width/2,margin,W-width-margin);
+  const y=pose.air?
+   clamp(pose.y-height/2+Math.min(age*age*105,90),82+margin,H-height-margin):
+   pose.y;
+  ctx.save();
+  ctx.globalAlpha=alpha;
+  ctx.imageSmoothingEnabled=true;
+  ctx.imageSmoothingQuality='high';
+  if(flash)ctx.filter=zfxRedFilter;
+  ctx.drawImage(art,frame*cellWidth,pose.air?cellHeight:0,cellWidth,cellHeight,x,y,width,height);
+  ctx.restore();
+ }
+ const oldDrawBase=drawBase;
+ drawBase=function(base){
+  const art=activeArt();
+  if(!art)return oldDrawBase(base);
+  if(base?.alive)paint(art,base.x,pose(base),0,1,0,zfxActive(base));
+ };
+ const oldHitBase=hitBase;
+ hitBase=function(base,amount){
+  const art=activeArt();
+  if(!art||!base?.alive)return oldHitBase(base,amount);
+  const snapshot={stage,art,x:base.x,pose:pose(base),age:0};
+  seriesBaseHits.add(base);
+  try{
+   const result=oldHitBase(base,amount);
+   if(!base.alive)defeats.push(snapshot);
+   return result;
+  }finally{
+   seriesBaseHits.delete(base);
+  }
+ };
+ const oldSetup=setupStage;
+ setupStage=function(...args){
+  defeats.length=0;
+  return oldSetup(...args);
+ };
+ const oldUpdate=update;
+ update=function(dt){
+  const result=oldUpdate(dt);
+  if(mode==='play'||mode==='bossIntro'){
+   for(const defeat of defeats)defeat.age+=dt;
+   while(defeats.length&&defeats[0].age>=1.34)defeats.shift();
+  }
+  return result;
+ };
+ const oldProjectiles=drawProjectiles;
+ drawProjectiles=function(){
+  oldProjectiles();
+  for(const defeat of defeats){
+   if(defeat.stage!==stage)continue;
+   const {art,x,pose,age}=defeat;
+   const frame=age<.18?0:age<.56?1:2;
+   const alpha=1-clamp((age-.87)/.47,0,1);
+   paint(art,x,pose,frame,alpha,age);
+  }
+ };
+})();
 if(!riichiMode)showDebugTitle();
 })();</script><script id="zj-minigame-ready-v2">(()=>{'use strict';const p=new URLSearchParams(location.search);const id=p.get('game');if(p.get('riichi')!=='1'||!id||window.parent===window)return;const ready=()=>{try{window.parent.postMessage({type:'zamajan-minigame-ready',id},location.origin)}catch(e){}};if(document.readyState==='complete')setTimeout(ready,100);else window.addEventListener('load',()=>setTimeout(ready,100),{once:true});})();</script>
 <!-- ZAMAZONE_MANA3_MERGE_TEST_ENTRY_20261116 -->
