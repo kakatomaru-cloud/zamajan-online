@@ -26,7 +26,7 @@ module.exports = function attachZamatype(io, getYaku=()=>undefined) {
   const timer = setInterval(() => {
     const now = Date.now();
     for (const room of rooms.values()) {
-      if (room.game?.status !== 'playing' || now < room.readyAt) continue;
+      if (room.game?.status !== 'playing' || room.game.paused || now < room.readyAt) continue;
       engine.tick(room.game, Math.min((now - room.lastTick) / 1000, .25));
       room.lastTick = now;
       publish(room);
@@ -108,13 +108,20 @@ module.exports = function attachZamatype(io, getYaku=()=>undefined) {
     }
     socket.on('start', reply => startRound(reply, false));
     socket.on('rematch', reply => startRound(reply, true));
+    socket.on('pause', paused => {
+      if (typeof paused !== 'boolean' || room?.host !== socket.id || room.game?.status !== 'playing') return;
+      if (Boolean(room.game.paused) === paused) return;
+      room.game.paused = paused;
+      room.lastTick = Math.max(room.readyAt, Date.now());
+      publish(room);
+    });
     socket.on('aim', text => {
-      if(room?.game?.status!=='playing'||Date.now()<room.readyAt||typeof text!=='string'||text.length>120)return;
+      if(room?.game?.status!=='playing'||room.game.paused||Date.now()<room.readyAt||typeof text!=='string'||text.length>120)return;
       const player=room.game.players.find(entry=>entry.id===socket.id);
       if(player)player.aimText=text;
     });
     socket.on('input', (text) => {
-      if (room?.game?.status !== 'playing' || Date.now() < room.readyAt) return;
+      if (room?.game?.status !== 'playing' || room.game.paused || Date.now() < room.readyAt) return;
       if (typeof text !== 'string' || !text || text.length > 120) return;
       const player=room.game.players.find(entry=>entry.id===socket.id);
       if(player)player.aimText='';

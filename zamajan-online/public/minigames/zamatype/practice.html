@@ -29,7 +29,7 @@ progress{width:min(300px,100%);height:12px;accent-color:#dbb36e}
 #feedback{margin-top:9px;min-height:1.55em;color:#ffd5a2}
 .practiceStats{padding:14px;align-self:start}
 .profileForm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}
-.profileForm input,.profileForm button,#pausePractice{font:inherit;color:inherit;background:#111a28;border:1px solid #53687f;border-radius:7px;padding:7px 10px}
+.profileForm input,.profileForm button,#pausePractice,#sendPractice{font:inherit;color:inherit;background:#111a28;border:1px solid #53687f;border-radius:7px;padding:7px 10px}
 .profileForm input{width:min(240px,100%)}.profileForm button,#pausePractice{cursor:pointer}
 .typingControls{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-bottom:6px}
 #pauseStatus{color:#ffd5a2}
@@ -70,6 +70,8 @@ progress{width:min(300px,100%);height:12px;accent-color:#dbb36e}
 <p id="reading" class="muted" hidden></p>
 <label for="answer" class="muted">お題を入力</label>
 <input id="answer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="kind prompt reading">
+<button type="button" id="sendPractice">送信</button>
+<p class="muted">日本語は変換を確定してから［送信］または Ctrl＋Enter。</p>
 <p id="feedback" role="status"></p>
 </section>
 </div>

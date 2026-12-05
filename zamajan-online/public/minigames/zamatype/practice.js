@@ -152,7 +152,7 @@ if(typeof document!=='undefined'){
  let paused=false;
  const format=new Intl.NumberFormat('ja-JP');
  let profileName='',profile,session;
- let current,goal,credited=0,previous='',composing=false;
+ let current,goal,credited=0,previous='',composing=false,draft=false;
  function readProfile(name,fallback){
   try{
    const saved=JSON.parse(localStorage.getItem(profilePrefix+name));
@@ -162,11 +162,8 @@ if(typeof document!=='undefined'){
  }
  function setPaused(value){
   paused=value;
-  if(paused&&composing){
-   answer.value=previous;
-   composing=false;
-  }
   answer.readOnly=paused;
+  byId('sendPractice').disabled=paused;
   pauseButton.textContent=paused?'再開':'一時停止';
   pauseStatus.textContent=paused?'一時停止中':'';
  }
@@ -251,11 +248,12 @@ if(typeof document!=='undefined'){
   current=E.question(session);
   try{localStorage.setItem(recentKey,JSON.stringify(session.recent));}catch{}
   goal=E.normalize(current.text);
+  draft=current.kind===4&&!current.drill;
   credited=0;
   previous='';
   answer.value='';
   const type=current.drill?'キー反復':E.kinds[current.kind];
-  byId('kind').textContent=type+(current.key?' ／ 苦手なキー「'+describe(current.key)+'」':'')+(current.kind===4&&!current.drill?' ／ 日本語入力で変換して確定':' ／ 半角入力（英字の大文字・小文字はどちらでも可）');
+  byId('kind').textContent=type+(current.key?' ／ 苦手なキー「'+describe(current.key)+'」':'')+(current.kind===4&&!current.drill?' ／ 変換を確定してから送信':' ／ 半角入力（英字の大文字・小文字はどちらでも可）');
   byId('reading').textContent=current.reading;
   byId('reading').hidden=!current.reading;
   highlight(0);
@@ -295,9 +293,22 @@ if(typeof document!=='undefined'){
   if(session.attempts!==attempts)save(attempts,mistakes);
   updateStats();
  }
- answer.addEventListener('compositionstart',()=>{composing=true;});
- answer.addEventListener('compositionend',()=>{composing=false;checkInput();});
- answer.addEventListener('input',event=>{if(!composing&&!event.isComposing)checkInput();});
+ function submitPracticeInput(){
+  if(!session||paused||composing||!answer.value)return;
+  checkInput();
+  answer.focus();
+ }
+ answer.addEventListener('compositionstart',()=>{composing=true;draft=true;});
+ answer.addEventListener('compositionend',()=>{composing=false;});
+ answer.addEventListener('input',event=>{
+  if(!draft&&!composing&&!event.isComposing)checkInput();
+ });
+ answer.addEventListener('keydown',event=>{
+  if(event.key!=='Enter'||composing||event.isComposing||event.keyCode===229)return;
+  event.preventDefault();
+  if(event.ctrlKey)submitPracticeInput();
+ });
+ byId('sendPractice').addEventListener('click',submitPracticeInput);
  byId('profileForm').addEventListener('submit',event=>{
   event.preventDefault();
   const name=nameField.value.normalize('NFC').trim();
