@@ -5926,8 +5926,8 @@ function curve(arm){const s=getCenter(arm),t=getTip(arm);const dx=t.x-s.x,dy=t.y
 function bez(p,u){let v=1-u;return{x:p.s.x*v*v*v+3*p.cp1.x*v*v*u+3*p.cp2.x*v*u*u+p.t.x*u*u*u,y:p.s.y*v*v*v+3*p.cp1.y*v*v*u+3*p.cp2.y*v*u*u+p.t.y*u*u*u};}
 const krakenBody=new Image(),krakenArm=new Image();
 krakenBody.decoding=krakenArm.decoding='async';
-krakenBody.src='assets/mana4-kraken/body.webp';
-krakenArm.src='assets/mana4-kraken/arm.webp';
+krakenBody.src='assets/mana4-kraken-unified/body.webp';
+krakenArm.src='assets/mana4-kraken-unified/arm.webp';
 const armTextures=new Map();
 function tentacleTexture(arm){
  if(!krakenArm.complete||!krakenArm.naturalWidth)return null;
