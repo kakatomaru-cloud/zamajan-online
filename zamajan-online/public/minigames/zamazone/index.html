@@ -5882,10 +5882,12 @@ const TOTAL=.82,WARN=.18,EXTEND=.16,HOLD=.22,RETRACT=.26;
 const ORB_SCALE=1.16, CORE_RADIUS=127;
 let clock=0,state='intro',body={x:640,y:-215};
 const arms=[],bubbles=[],shards=[];
+let rotation=0,spin=0,targetSpin=0;
 let introTime=0,phaseTime=0,nextVolley=.8,bubbleWave=0,safeLane=640,attackCount=0,lastGroup=0,hitCooldown=0,coreHP=34,coreMax=34,drawFrames=0,damageCount=0,shotsHit=0,bubbleHits=0,defeated=false;
 function on(){return !riichiMode&&stage===3&&!!boss?.alive&&boss.mana4Live===true;}
 function reset(){
  clock=0;state='intro';body={x:640,y:-215};introTime=0;phaseTime=0;nextVolley=.8;bubbleWave=0;safeLane=640;attackCount=0;lastGroup=0;hitCooldown=0;coreHP=34;damageCount=0;shotsHit=0;bubbleHits=0;defeated=false;
+ rotation=rand(0,TAU);spin=0;targetSpin=rand(.65,1.1)*(Math.random()<.5?-1:1);
  arms.length=0;bubbles.length=0;shards.length=0;
  const armAngles=Array.from({length:8},(_,i)=>i*TAU/8);
  for(const [i,angle] of armAngles.entries())arms.push({i,hp:armHP,max:armHP,angle,
@@ -5917,13 +5919,18 @@ function armPose(arm){
  const elapsed=TOTAL-arm.attack;
  const thrust=arm.attack<=0||elapsed<WARN?0:elapsed<WARN+EXTEND?smooth((elapsed-WARN)/EXTEND):
   elapsed<WARN+EXTEND+HOLD?1:1-smooth((elapsed-WARN-EXTEND-HOLD)/RETRACT);
- const edgeX=ux>0?W+30:-30,edgeY=uy>0?H+30:-30;
- const distance=Math.min(Math.abs(ux)<.001?Infinity:(edgeX-body.x)/ux,
-  Math.abs(uy)<.001?Infinity:(edgeY-body.y)/uy);
+ const cos=Math.cos(rotation),sin=Math.sin(rotation);
+ const worldX=cos*ux-sin*uy,worldY=sin*ux+cos*uy;
+ const edgeX=worldX>0?W+30:-30,edgeY=worldY>0?H+30:-30;
+ const distance=Math.min(Math.abs(worldX)<.001?Infinity:(edgeX-body.x)/worldX,
+  Math.abs(worldY)<.001?Infinity:(edgeY-body.y)/worldY);
  const sway=state==='intro'?0:Math.sin(clock*3+arm.i)*10*(1-thrust);
- const dx=(body.x+ux*distance-(body.x+ex*ORB_SCALE))*thrust-uy*sway;
- const dy=(body.y+uy*distance-(body.y+ey*ORB_SCALE))*thrust+ux*sway;
- return {x:body.x+rx,y:body.y+ry,rx,ry,a:1+dx*ux/span,b:dy*ux/span,c:dx*uy/span,d:1+dy*uy/span};
+ const dx=(ux*distance-ex*ORB_SCALE)*thrust-uy*sway;
+ const dy=(uy*distance-ey*ORB_SCALE)*thrust+ux*sway;
+ const a=1+dx*ux/span,b=dy*ux/span,c=dx*uy/span,d=1+dy*uy/span;
+ // Rotate the painted arm and its hit path around the same fixed central eye.
+ return {x:body.x+cos*rx-sin*ry,y:body.y+sin*rx+cos*ry,rx,ry,cos,sin,
+  a:cos*a-sin*b,b:sin*a+cos*b,c:cos*c-sin*d,d:sin*c+cos*d};
 }
 function curve(arm,pose=armPose(arm)){
  const [cp1,cp2,t]=armSpines[arm.i].map(([x,y])=>{
@@ -5989,6 +5996,7 @@ function volley(){
  valid.slice(0,count).forEach(a=>{
   a.attack=TOTAL;a.warning=WARN;
  });
+ targetSpin=rand(.85,1.95)*(Math.random()<.5?-1:1);
  attackCount++;lastGroup=count;sound(930,.12,'triangle',.038);
 }
 function bubblePhase(){
@@ -6022,7 +6030,7 @@ function armDamage(a,dmg,wx,wy){
  pop(wx,wy,'#ffc7f1',11,.65);sound(350,.11,'triangle',.06);
  if(a.hp<=0){
   const pose=armPose(a);
-  shards.push({i:a.i,angle:a.angle,pose,time:0});
+  shards.push({i:a.i,angle:a.angle+rotation,pose,time:0});
   a.broken=true;a.attack=0;
   pop(wx,wy,'#ff77ee',18,1.05);
   if(arms.every(v=>v.broken))finalPhase();
@@ -6042,6 +6050,10 @@ function contact(x,y,r){
 }
 function advance(dt){
  const d=Math.min(Math.max(0,dt),.05);clock+=d;phaseTime+=d;hitCooldown=Math.max(0,hitCooldown-d);
+ if(state!=='final'){
+  spin=lerp(spin,targetSpin*(state==='bubble'?.55:1),1-Math.exp(-8*d));
+  rotation=(rotation+spin*d)%TAU;
+ }
  if(state==='intro'){
   introTime+=d;body.x=640;
   const p=smooth(introTime/3.9);
@@ -6098,7 +6110,8 @@ function renderBody(){
  if(state!=='final'){
   for(const arm of arms){
    if(!arm.broken)continue;
-   const x=body.x+Math.cos(arm.angle)*123,y=body.y+Math.sin(arm.angle)*123;
+   const angle=arm.angle+rotation;
+   const x=body.x+Math.cos(angle)*123,y=body.y+Math.sin(angle)*123;
    g.beginPath();g.arc(x,y,5,0,TAU);g.fillStyle='#4a195d';g.fill();
    g.strokeStyle='#e999ef';g.lineWidth=2;g.stroke();
   }
@@ -6118,7 +6131,8 @@ function renderAttacks(){
   g.save();g.globalAlpha=clamp((1.2-t)/.38,0,1);g.translate(x,y);
   g.rotate(t*(sh.i%2===0?2:-2));g.scale(1-.55*t,1-.55*t);
   const recoil=smooth(t/.28);
-  g.transform(lerp(pose.a,1,recoil),pose.b*(1-recoil),pose.c*(1-recoil),lerp(pose.d,1,recoil),0,0);
+  g.transform(lerp(pose.a,pose.cos,recoil),lerp(pose.b,pose.sin,recoil),
+   lerp(pose.c,-pose.sin,recoil),lerp(pose.d,pose.cos,recoil),0,0);
   paintOrbPart(sh.i+1,-pose.rx,-pose.ry);
   g.restore();
   g.save();g.strokeStyle='#a1e6fa';
