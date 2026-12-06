@@ -220,7 +220,7 @@ function explode(b){
   if(Math.hypot(nearDelta(e.x,b.x),e.y-b.y)<radius+25){gain(e.x,e.y,35);pop(e.x,e.y,'#ffe2ac',12,1);return false;}
   return true;
  });
- if(boss&&boss.alive&&!riichiMode&&stage>=2){applyRigBomb(b,radius);}else if(boss&&boss.alive&&!riichiMode&&stage===1&&boss.wings){for(let k=0;k<2;k++){const w=boss.wings[k];if(!w.broken&&Math.hypot(nearDelta(boss.x,b.x)+(k===0?-86:86),boss.y-b.y)<radius+85){w.hp-=2*b.big;w.flash=.25;if(w.hp<=0){w.broken=true;pop(boss.x,boss.y,'#ffbcd7',18,1);}}}if(boss.wings.every(w=>w.broken)&&boss.inv<=0&&Math.hypot(nearDelta(boss.x,b.x),boss.y-b.y)<radius+60){boss.hp-=2*b.big;boss.hitFlash=.46;boss.inv=.65;}}else if(boss&&boss.alive&&boss.inv<=0&&Math.hypot(nearDelta(boss.x,b.x),boss.y-b.y)<radius+60){boss.hp-=2*b.big;boss.hitFlash=.46;boss.inv=.42}
+ if(boss&&boss.alive&&!riichiMode&&stage>=2){applyRigBomb(b,radius);}else if(boss&&boss.alive&&boss.inv<=0&&Math.hypot(nearDelta(boss.x,b.x),boss.y-b.y)<radius+60){boss.hp-=2*b.big;boss.hitFlash=.46;boss.inv=.42}
 }
 function segmentNear(px,py,ax,ay,bx,by,r){
  const dx=bx-ax,dy=by-ay,den=dx*dx+dy*dy||1;
@@ -238,7 +238,7 @@ function bombCollision(b,oldX,oldY){
 function beginBossAttack(){
  if(!boss||!boss.alive)return;
  boss.attackIndex=(boss.attackIndex||0)+1;
- const pattern=boss.hp<15?boss.attackIndex%3:(boss.attackIndex-1)%3;
+ const pattern=!riichiMode&&stage===1?[0,2,1][(boss.attackIndex-1)%3]:boss.hp<15?boss.attackIndex%3:(boss.attackIndex-1)%3;
  boss.attack={kind:pattern===0?'fan':pattern===1?'tentacles':'rain',clock:0,shots:0,originX:boss.x,originY:boss.y};
  if(pattern===1){boss.attack.targetY=clamp(player.y,125,ground-75);sound(180,.21,'sawtooth',.055);}
  if(pattern===2){boss.attack.rainCenter=boss.arenaCamera??camera;sound(550,.15,'square',.048);}
@@ -253,7 +253,12 @@ function updateBossAttacks(dt){
    while(a.shots<Math.min(3,wave)){
     a.shots++;
     const d=nearDelta(player.x,boss.x),dy=player.y-boss.y,aim=Math.atan2(dy,d);
-    for(let k=-(boss.riichiHard?4:3);k<=(boss.riichiHard?4:3);k++){const angle=aim+k*.15+(a.shots-2)*.05;
+    if(!riichiMode&&stage===1){
+     for(let k=0;k<10;k++){
+      const angle=k*Math.PI/5+(a.shots-1)*.17,speed=182+a.shots*18;
+      enemyBullets.push({x:boss.x,y:boss.y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:5,kind:'fan'});
+     }
+    }else for(let k=-(boss.riichiHard?4:3);k<=(boss.riichiHard?4:3);k++){const angle=aim+k*.15+(a.shots-2)*.05;
       enemyBullets.push({x:boss.x-60,y:boss.y+15,vx:Math.cos(angle)*(boss.riichiHard?260+a.shots*27:185+a.shots*20),vy:Math.sin(angle)*(boss.riichiHard?260+a.shots*27:185+a.shots*20),life:5,kind:'fan'});
     }
     sound(230+a.shots*85,.13,'sawtooth',.05);
@@ -553,7 +558,26 @@ curtainExit=function(){_curtainExit();setTimeout(()=>{if(mode==='play')selectMus
 
 // Limited-duration expensive upgrades; repeat buys rise by 55% each time.
 function shopCost(i){const g=goods[i];return i<6&&i!==1?g[1]:Math.ceil((g[1]*Math.pow(1.55,purchaseCount[i]||0))/10)*10;}
-function equipTimed(kind){player.tempGun=kind;player.tempClock=20;message=kind.toUpperCase()+' 20秒！';messageTimer=2;sound(950,.2,'square',.05);}
+function equipTimed(kind,duration=20){
+ if(player.tempGun&&player.tempClock>0){
+  (player.timedGuns??=[]).push({kind,duration});
+  return;
+ }
+ player.tempGun=kind;player.tempClock=duration;
+}
+function advanceTimedGun(dt){
+ if(!(player.tempClock>0))return;
+ player.tempClock-=dt;
+ while(player.tempClock<=0){
+  const next=player.timedGuns?.shift();
+  if(!next){
+   player.tempGun=null;player.tempClock=0;msg('期間限定武器が終了！',1.4);
+   return;
+  }
+  player.tempGun=next.kind;player.tempClock+=next.duration;
+  msg('次の武器：'+next.kind.toUpperCase(),1.4);
+ }
+}
 goods[1]=['3ウェイ',900,'3方向ショット・20秒間','🔷',()=>equipTimed('triple')];
 goods.push(
  ['8ウェイ',2200,'8方向ショット・20秒間','✴️',()=>equipTimed('eight')],
@@ -581,7 +605,7 @@ update=function(dt){
  }
  if(mode==='play'){
   themeTick+=dt;
-  if(player.tempClock>0){player.tempClock=Math.max(0,player.tempClock-dt);if(player.tempClock===0){player.tempGun=null;msg('期間限定武器が終了！',1.4);}}
+  advanceTimedGun(dt);
  }
  _update(dt);
 };
@@ -609,6 +633,7 @@ updateAfterBoss=function(dt){
 
 const _beginBossAttack=beginBossAttack;
 beginBossAttack=function(){if(!boss||!boss.alive)return;
+ if(!riichiMode&&stage===1)return _beginBossAttack();
  boss.attackIndex=(boss.attackIndex||0)+1;
  const idx=(boss.attackIndex-1)%5;
  const pattern=['fan','tentacles','rain','beam','orbs'][idx];
@@ -1984,50 +2009,19 @@ document.addEventListener('keydown',function(e){
 },true);
 
 
-// === AREA 1 boss rebuilt: paired wing armors, exposed eye, five readable body actions ===
-const v2Mana2Sp=spawnBoss;spawnBoss=function(){v2Mana2Sp();if(!riichiMode&&stage===1&&boss){boss.wings=[{hp:7,max:7,broken:false,flash:0},{hp:7,max:7,broken:false,flash:0}];boss.eyeOpen=0;boss.v2AttackClock=0;boss.v2ActionCount=0;boss.v2State='IDLE';boss.v2Seeds=[];boss.attack=null;boss.attackDelay=1.3;}};
-function v2Mana2Shot(shot){const b=boss;if(!b?.wings)return;const x=nearDelta(shot.x,b.x),y=shot.y-b.y;
- const hitWing=x<0?0:1;const w=b.wings[hitWing];
- if(!w.broken&&Math.abs(x)>45&&Math.abs(x)<150&&Math.abs(y)<90){w.hp-=shot.dmg||1;w.flash=.20;shot.life=0;pop(shot.x,shot.y,'#fff0a6',8,.6);
- if(w.hp<=0){w.broken=true;pop(shot.x,shot.y,'#ff75c7',35,1);shake=9;sound(135,.3,'sawtooth',.07);}}
- else if(w.broken && b.wings.every(q=>q.broken) && b.inv<=0 && b.hitFlash<=0 && Math.abs(x)<76&&Math.abs(y)<72){b.hp-=shot.dmg||1;b.hitFlash=.36;b.inv=.65;b.eyeOpen=2.0;shot.life=0;pop(shot.x,shot.y,'#fff',12,.75);sound(310,.1,'square',.05);}
- else if(!w.broken||b.eyeOpen<=0){if(Math.abs(x)<90&&Math.abs(y)<90&&shot.kind!=='laser')shot.life=0;}
+// Area 1 uses the original body, with a single damageable center.
+function v2Mana2Shot(shot){
+ const laser=shot.kind==='laser';
+ if(boss.inv>0||boss.hitFlash>0||shot.hitTargets?.has(boss)||
+    Math.hypot(nearDelta(shot.x,boss.x),shot.y-boss.y)>=75+(shot.radius||0))return;
+ boss.hp-=shot.dmg||1;
+ boss.hitFlash=.25;boss.inv=.22;
+ if(laser)(shot.hitTargets??=new Set()).add(boss);
+ else shot.life=0;
+ pop(shot.x,shot.y,'#d7ffff',8,1);
+ sound(220,.09,'square',.06);
 }
-const v2BeginBoss=beginBossAttack;beginBossAttack=function(){if(riichiMode||stage!==1)return v2BeginBoss();if(!boss?.alive)return;
- const order=['feathers','wing-slam','arc-dive','seed-mines','eye-flash'];let kind=order[(boss.v2ActionCount++)%order.length];boss.attack={kind,clock:0,shots:0,windup:kind==='eye-flash'?1.2:kind==='wing-slam'?1.1:.9,active:0};boss.v2State='TELEGRAPH';sound(210,.18,'triangle',.04);
-};
-const v2UpdateBossAttack=updateBossAttacks;updateBossAttacks=function(dt){if(riichiMode||stage!==1||!boss?.wings)return v2UpdateBossAttack(dt);
- for(const w of boss.wings)w.flash=Math.max(0,w.flash-dt);boss.eyeOpen=Math.max(0,(boss.eyeOpen||0)-dt);
- if(!boss.attack){boss.attackDelay=(boss.attackDelay??1.1)-dt;if(boss.attackDelay<=0)beginBossAttack();return;}
- const a=boss.attack;a.clock+=dt;const x=screenX(boss.x),yy=boss.y;
- if(a.clock<a.windup){boss.v2State='TELEGRAPH';return;}
- const d=a.clock-a.windup;boss.v2State=d<1.4?'ATTACK':'RECOVERY';
- if(a.kind==='feathers'&&a.shots<3&&d>a.shots*.23){a.shots++;for(const j of [-1,0,1]){
- const px=screenX(player.x)-x,py=player.y-yy,ang=Math.atan2(py,px)+j*.22;enemyBullets.push({x:boss.x,y:boss.y+20,vx:Math.cos(ang)*225,vy:Math.sin(ang)*225,life:3.5,kind:'feather'});}}
- if(a.kind==='wing-slam'&&d>.2&&d<.67){let sx=screenX(player.x),sy=player.y;if(Math.abs(sx-x)<170&&sy>yy-10&&sy<yy+165)damage('wing');}
- if(a.kind==='arc-dive'&&d<1.2){boss.x=wrapX((boss.arenaCamera||camera)+330-80*Math.sin(d*2.5));boss.y=250+95*Math.sin(Math.PI*d/1.2);
- if(Math.hypot(nearDelta(player.x,boss.x),player.y-boss.y)<115)damage('dive');}
- if(a.kind==='seed-mines'&&a.shots<3&&d>a.shots*.20){let pos=(a.shots-1)*150;a.shots++;enemyBullets.push({x:wrapX(player.x+pos),y:145,vx:0,vy:130,life:4.5,kind:'seed'});}
- if(a.kind==='eye-flash'&&d>.12&&d<.85){if(Math.abs(player.y-(yy+25))<19&&Math.abs(screenX(player.x)-x)<470)damage('beam');}
- if(d>2.1){boss.v2State='IDLE';boss.attack=null;boss.attackDelay=boss.wings.every(w=>w.broken)?1.5:1.0;boss.eyeOpen=Math.max(boss.eyeOpen,1.9);}
-};
-const v2DrawBossBase=drawBoss;drawBoss=function(){v2DrawBossBase();if(riichiMode||stage!==1||!boss?.wings||!boss.alive)return;let x=screenX(boss.x),y=boss.y,t=time;
- ctx.save();ctx.translate(x,y);ctx.lineWidth=6;
- // Separately rotating wings; one wing disappears permanently when broken.
- for(let i=0;i<2;i++){const w=boss.wings[i];if(w.broken)continue;const side=i===0?-1:1;
- ctx.save();ctx.translate(side*83,-12);ctx.rotate(side*(Math.sin(t*3.5)*.18+(boss.attack?.kind==='wing-slam'?.5:0)));
- ctx.fillStyle=w.flash>0?'#fff6ef':'#8e5aca';ctx.strokeStyle='#31205e';
- ctx.beginPath();ctx.moveTo(-side*17,-20);ctx.lineTo(side*93,-64);ctx.lineTo(side*66,20);ctx.lineTo(0,47);ctx.closePath();ctx.fill();ctx.stroke();
- for(let j=0;j<4;j++){ctx.fillStyle=j%2?'#aceaf5':'#ffabd6';ctx.beginPath();ctx.ellipse(side*(24+j*13),-22+j*10,10,21,side*.38,0,Math.PI*2);ctx.fill();}
- ctx.restore();}
- if(boss.wings.every(w=>w.broken)){ctx.globalAlpha=.5+.5*Math.sin(t*12);ctx.strokeStyle='#fff0a0';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(0,0,58,48,0,0,Math.PI*2);ctx.stroke();}
- const a=boss.attack;if(a){const d=a.clock-a.windup;ctx.strokeStyle='#ffeb7e';ctx.lineWidth=5;
- if(a.kind==='wing-slam'&&d>0&&d<.8){for(const dir of [-1,1]){ctx.beginPath();ctx.moveTo(dir*80,0);ctx.lineTo(dir*155,125);ctx.stroke();}}
- if(a.kind==='eye-flash'){ctx.fillStyle='#ff3aca';ctx.globalAlpha=.25+.3*Math.abs(Math.sin(t*14));ctx.fillRect(-480,14,960,15);}
- if(a.kind==='arc-dive'&&d<1.2){ctx.strokeStyle='#fdbbfa';ctx.lineWidth=9;ctx.beginPath();ctx.arc(0,10,120,0,Math.PI*2);ctx.stroke();}}
- ctx.restore();};
 
-// ===== DESIGN V2 GAMEPLAY AND SHOP IMPLEMENTATION =====
 const V2_ITEMS=[
  ['ダブルショット',260,'永続・2連装','double',null,1,0],
  ['3ウェイ',900,'22秒・3方向弾','triple',22,99,1.4],
@@ -2056,7 +2050,7 @@ function v2Allowed(i){if(!player)return false;const a=V2_ITEMS[i];if(v2Purchased
 function v2Buy(i){if(mode!=='shop'||!v2Allowed(i))return;
  const price=v2Cost(i),a=V2_ITEMS[i];player.money-=price;v2Purchased[i]++;
  if(i===0)player.shotLevel=Math.max(2,player.shotLevel);
- else if(i>=1&&i<=4){player.tempGun=a[3];player.tempClock=a[4];}
+ else if(i>=1&&i<=4){equipTimed(a[3],a[4]);}
  else if(i===5)player.fireRate=Math.min(2.65,player.fireRate+.55);
  else if(i===6)player.bombLevel=Math.min(3,player.bombLevel+1);
  else if(i===7)player.speed=Math.min(2.35,player.speed+.45);
@@ -2279,14 +2273,52 @@ if(window.ZamaV2QA){
 const allShopStyle=document.createElement('style');
 allShopStyle.textContent='#panel.shop.v2-shop{width:min(96vw,1140px)!important;max-height:100%!important;overflow:hidden!important}#panel.shop.v2-shop .shop12{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:8px}#panel.shop.v2-shop .shop12 article{background:#fff9e7;color:#214732;border:4px solid #cdaa61;border-radius:10px;padding:6px;min-width:0;text-align:center;display:flex;flex-direction:column;gap:4px}#panel.shop.v2-shop .shop12 img{width:100%;height:92px;object-fit:contain;background:#15214c;border-radius:5px}#panel.shop.v2-shop .shop12 strong{font-size:15px}#panel.shop.v2-shop .shop12 button{color:#285333;background:#ffefab;border:2px solid #9d7f45;border-radius:7px;font-weight:900;padding:5px}#panel.shop.v2-shop .shop12 button:disabled{opacity:.5}#panel.shop.v2-shop .shop12 .shop-selected{outline:4px solid #f535a4!important}#panel.shop.v2-shop .shop12-head{background:#fff1ab;color:#275038;display:flex;justify-content:space-between;padding:10px;border-radius:8px;font-weight:900}#panel.shop.v2-shop .shop12-foot{background:#27673e;color:#fff4be;padding:8px;font-size:13px;text-align:center;border-radius:7px}@media(max-width:750px){#panel.shop.v2-shop .shop12{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:520px){#panel.shop.v2-shop .shop12{grid-template-columns:repeat(2,minmax(0,1fr));max-height:46vh}#panel.shop.v2-shop .shop12 img{height:65px}}';
 document.head.appendChild(allShopStyle);
+function drawShopWeaponIcon(index,name){
+ const icon=document.createElement('canvas');
+ icon.width=160;icon.height=88;
+ icon.style.cssText='width:100%;height:auto;max-height:92px;background:#15214c;border-radius:5px';
+ icon.setAttribute('role','img');icon.setAttribute('aria-label',name);
+ const pen=icon.getContext('2d');
+ const color=['#ffd26e','#69e7ff','#ed82fa','#8dfaaf','#ff875f'][index];
+ const count=[2,3,8,1,5][index];
+ pen.lineCap='round';
+ for(let i=0;i<count;i++){
+  const lane=i-(count-1)/2;
+  pen.save();
+  pen.translate(34,index===0?44+lane*27:44);
+  pen.rotate(index===0?0:lane*(index===2?.102:.17));
+  pen.strokeStyle=color;
+  pen.lineWidth=index===4?9:index===3?15:7;
+  pen.beginPath();pen.moveTo(10,0);pen.lineTo(107,0);pen.stroke();
+  pen.strokeStyle='#fffadc';pen.lineWidth=index===3?6:2;
+  pen.beginPath();pen.moveTo(17,0);pen.lineTo(101,0);pen.stroke();
+  pen.restore();
+ }
+ pen.fillStyle=color;
+ pen.beginPath();pen.moveTo(15,35);pen.lineTo(43,44);pen.lineTo(15,53);pen.lineTo(20,44);pen.closePath();pen.fill();
+ return icon;
+}
 v2ShopRender=function(){
  titleEl.textContent='ZAMAZONE / ALL 12 ITEMS';
  const panel=document.getElementById('panel');panel.classList.add('shop','v2-shop');
  contentEl.replaceChildren();
  const head=document.createElement('div');head.className='shop12-head';head.textContent='ALL 12 ITEMS　　所持金 '+player.money+' G';contentEl.appendChild(head);
+ if(player.tempGun){
+  const queue=document.createElement('p');
+  const name=kind=>V2_ITEMS.find(item=>item[3]===kind)?.[0]??kind;
+  const waiting=(player.timedGuns||[]).map(weapon=>name(weapon.kind));
+  queue.textContent='装備中 '+name(player.tempGun)+'（残り'+Math.ceil(player.tempClock)+'秒）'+
+   (waiting.length?' ／ 使用順 '+waiting.join(' → '):'');
+  contentEl.appendChild(queue);
+ }
  const grid=document.createElement('div');grid.className='shop12';
  V2_ITEMS.forEach((it,i)=>{
-  const a=document.createElement('article'),pic=document.createElement('img');pic.src='assets/v2_shop_'+String(i).padStart(2,'0')+'.svg';pic.alt=it[0];a.appendChild(pic);
+  const a=document.createElement('article');
+  if(i<=4)a.appendChild(drawShopWeaponIcon(i,it[0]));
+  else{
+   const pic=document.createElement('img');
+   pic.src='assets/v2_shop_'+String(i).padStart(2,'0')+'.svg';pic.alt=it[0];a.appendChild(pic);
+  }
   const name=document.createElement('strong');name.textContent=it[0];a.appendChild(name);
   const desc=document.createElement('small');desc.textContent=it[2];a.appendChild(desc);
   const price=document.createElement('strong');price.textContent=v2Cost(i)+' G';a.appendChild(price);
@@ -2305,13 +2337,9 @@ const ZAMA_A_CORE_HP={3:5,4:5,5:5,6:6,7:6,8:8};
 const zamaAOldSpawn=spawnBoss;
 spawnBoss=function(){
  zamaAOldSpawn();
- if(!riichiMode&&boss&&boss.alive){
+ if(!riichiMode&&boss?.alive&&boss.z){
   boss.hp=9999;boss.maxHp=9999;
-  if(boss.z){
-   boss.z.parts.push({x:0,y:0,hp:ZAMA_A_CORE_HP[boss.z.n]||5,maxHp:ZAMA_A_CORE_HP[boss.z.n]||5,type:'core',i:99,flash:0,dead:false});
-  }else if(stage===1&&boss.wings){
-   boss.zamaCore={hp:6,maxHp:6,flash:0,dead:false};
-  }
+  boss.z.parts.push({x:0,y:0,hp:ZAMA_A_CORE_HP[boss.z.n]||5,maxHp:ZAMA_A_CORE_HP[boss.z.n]||5,type:'core',i:99,flash:0,dead:false});
  }
 };
 function zamaABreak(p,x,y,color){
@@ -2321,7 +2349,6 @@ function zamaABreak(p,x,y,color){
 function zamaAAllBroken(){
  if(!boss?.alive)return;
  if(boss.z&&boss.z.parts.every(q=>q.dead)){boss.hp=0;defeatBoss();}
- else if(stage===1&&boss.wings?.every(q=>q.broken)&&boss.zamaCore?.dead){boss.hp=0;defeatBoss();}
 }
 const zamaAOriginalShot=applyRigShot;
 applyRigShot=function(b){
@@ -2357,34 +2384,6 @@ applyRigBomb=function(b,rad){
  }
  if(hit)zamaAAllBroken();return hit;
 };
-const zamaAOriginalMana2Shot=v2Mana2Shot;
-v2Mana2Shot=function(s){
- if(!boss?.wings||riichiMode)return zamaAOriginalMana2Shot(s);
- const dx=nearDelta(s.x,boss.x),dy=s.y-boss.y;
- const idx=dx<0?0:1,w=boss.wings[idx];
- if(!w.broken&&Math.abs(dx)>40&&Math.abs(dx)<164&&Math.abs(dy)<93){
-  w.hp-=s.dmg||1;w.flash=.16;s.life=0;boss.hitFlash=.10;
-  pop(s.x,s.y,'#fff6b6',8,.6);
-  if(w.hp<=0){w.broken=true;zamaABreak(w,screenX(boss.x)+dx,s.y,'#ff75c7');}return;
- }
- const core=boss.zamaCore;
- if(core&&boss.wings.every(q=>q.broken)&&!core.dead&&Math.abs(dx)<76&&Math.abs(dy)<75){
-  if(core.flash>0){s.life=0;return;}
-  core.hp-=s.dmg||1;core.flash=.13;s.life=0;boss.hitFlash=.17;pop(s.x,s.y,'#ffecc9',12,.8);
-  if(core.hp<=0){zamaABreak(core,screenX(boss.x),boss.y,'#fff8a6');zamaAAllBroken();}
- }else if(Math.abs(dx)<100&&Math.abs(dy)<87&&s.kind!=='laser')s.life=0;
-};
-const zamaAOriginalExplode=explode;
-explode=function(b){
- const preBoss=boss;
- zamaAOriginalExplode(b);
- if(!riichiMode&&stage===1&&preBoss&&boss===preBoss&&boss.alive&&boss.wings?.every(w=>w.broken)&&boss.zamaCore&&!boss.zamaCore.dead){
-  if(Math.hypot(nearDelta(b.x,boss.x),b.y-boss.y)<(b.big?195:150)){
-   const c=boss.zamaCore;if(c.flash<=0){c.hp-=b.big?2:1;c.flash=.19;boss.hitFlash=.2;
-    if(c.hp<=0){zamaABreak(c,screenX(boss.x),boss.y,'#fff1a7');zamaAAllBroken();}}
-  }
- }
-};
 for(const n of [3,4,5,6,7,8]){for(const a of REBOSS[n].tech){
  a[2]=Math.max(1.15,a[2]); // clearly visible anticipation
  a[3]=Math.min(2.0,a[3]); // shorten lengthy repeated attacks
@@ -2394,7 +2393,6 @@ const zamaAOriginalUpdate=update;
 update=function(dt){
  zamaAOriginalUpdate(dt);
  if(!boss||!boss.alive||riichiMode)return;
- if(boss.zamaCore)boss.zamaCore.flash=Math.max(0,boss.zamaCore.flash-dt);
  if(boss.z?.parts?.some(p=>p.type==='core'))zamaAAllBroken();
 };
 const zamaAOriginalDrawBoss=drawBoss;
@@ -2420,20 +2418,14 @@ drawBoss=function(){
    ctx.beginPath();ctx.ellipse(x,y,48+Math.sin(now*9)*7,43+Math.cos(now*9)*6,0,0,Math.PI*2);ctx.stroke();
    if(core.hp<core.maxHp){ctx.strokeStyle='#ff6e81';ctx.beginPath();ctx.moveTo(x-18,y-25);ctx.lineTo(x+8,y+12);ctx.lineTo(x-6,y+27);ctx.stroke();}
   }
- }else if(boss.wings){
-  const c=boss.zamaCore;
-  if(boss.wings.every(w=>w.broken)&&c&&!c.dead){
-   ctx.strokeStyle='#fff2ad';ctx.lineWidth=5;ctx.shadowColor='#ffda86';ctx.shadowBlur=24;
-   ctx.beginPath();ctx.ellipse(x,y,52+Math.sin(now*8)*6,46,0,0,Math.PI*2);ctx.stroke();
-  }
  }
  ctx.restore();
 };
 window.ZAMAZONE_A_QA={
- get(){return {stage,mode,boss:boss?.alive||false,parts:boss?.z?.parts.map(p=>({type:p.type,hp:p.hp,dead:p.dead}))||boss?.wings?.map(p=>({hp:p.hp,dead:p.broken})),core:boss?.zamaCore?.hp};},
+ get(){return {stage,mode,boss:boss?.alive||false,parts:boss?.z?.parts.map(p=>({type:p.type,hp:p.hp,dead:p.dead}))||(stage===1&&boss?[{type:'body',hp:boss.hp,dead:!boss.alive}]:undefined)};},
  destroyParts(){if(!boss?.alive)return false;
   if(boss.z){boss.z.parts.forEach(p=>{p.dead=true;p.hp=0;});}
-  else if(boss.wings){boss.wings.forEach(p=>{p.broken=true;p.hp=0;});if(boss.zamaCore){boss.zamaCore.dead=true;boss.zamaCore.hp=0;}}
+  else if(stage===1){boss.hp=0;defeatBoss();return true;}
   zamaAAllBroken();return true;}
 };
 
@@ -4019,12 +4011,12 @@ v2ShopRender=function(){
   status.className='zb-debug-item-status';
   status.setAttribute('data-debug-status',String(i));
   const isWeapon=i>=1&&i<=4;
-  const repeatable=i===8||i===10||i===11;
+  const repeatable=isWeapon||i===8||i===10||i===11;
   const equipment=player.tempGun===it[3]&&isWeapon;
   let text;
   if(isWeapon){
-   text=equipment?'✓ 現在装備中（'+count+'回選択）':count?'✓ 購入済み '+count+'回 / 現在は別の武器':'未装備';
-   button.textContent=equipment?'装備中・再装備':'この武器を装備';
+   text=equipment?'✓ 現在装備中':count?'選択済み '+count+'回':'未装備';
+   button.textContent='使用順に追加';
    // Switching weapons is allowed. This is not a cumulative upgrade.
   }else if(repeatable){
    text=count?'✓ 利用済み '+count+'回':'未使用';
@@ -4183,7 +4175,7 @@ spawnBoss=function(){
     drawChargeFrames:0, drawRockFrames:0, attackHistory:[],
     introDrawY:null,introDrawX:null,introFrameMaxJump:0,introPreviousY:null,introExitJump:null,
     laserMode:'off',laserHits:0,laserDrawFrames:0,laserWarnings:0,
-    stones:Array.from({length:16},(_,i)=>({id:i,alive:true,visible:true,hp:8,maxHp:8,
+    stones:Array.from({length:16},(_,i)=>({id:i,alive:true,visible:true,hp:7,maxHp:7,
       x:wrapX(boss.x+Math.cos(i*Math.PI/8)*(i%2?235:188)),y:-95-i*13,angle:i*Math.PI/8,spin:i*.53,flash:0,danger:false,cracks:0})),
     parts:[],starts:[],merge:null,boulder:null};
 };
@@ -4766,15 +4758,13 @@ const zfxBeforeBoss=()=>!boss?null:{
  hp:boss.hp||0,
  eye:boss.pyramid?.eyeHp||0,
  stones:boss.pyramid?.stones.reduce((sum,p)=>sum+(p.hp||0),0)||0,
- parts:boss.z?.parts?.reduce((sum,p)=>sum+(p.hp||0),0)||0,
- wings:boss.wings?.reduce((sum,p)=>sum+(p.hp||0),0)||0
+ parts:boss.z?.parts?.reduce((sum,p)=>sum+(p.hp||0),0)||0
 };
 const zfxBossLoss=before=>before?Math.max(0,
  before.hp-(before.target?.hp||0))+
  Math.max(0,before.eye-(before.target?.pyramid?.eyeHp||0))+
  Math.max(0,before.stones-(before.target?.pyramid?.stones.reduce((n,p)=>n+(p.hp||0),0)||0))+
- Math.max(0,before.parts-(before.target?.z?.parts?.reduce((n,p)=>n+(p.hp||0),0)||0))+
- Math.max(0,before.wings-(before.target?.wings?.reduce((n,p)=>n+(p.hp||0),0)||0)):0;
+ Math.max(0,before.parts-(before.target?.z?.parts?.reduce((n,p)=>n+(p.hp||0),0)||0)):0;
 
 // Bases already use a single hitBase() entrypoint, including direct shots and bombs.
 const zfxOldHitBase=hitBase;
@@ -6335,9 +6325,8 @@ window.ZAMAZONE_MOBILE_CONTROLLER_QA=()=>({
  }
  function paint(art,worldX,pose,frame,alpha,age=0,flash=false){
   const center=screenX(worldX);
-  if(center<0||center>W)return;
-  // Reserve enough space for any frame of the low-amplitude camera shake.
-  const x=clamp(center-width/2,margin,W-width-margin);
+  const x=center-width/2;
+  if(x+width<=0||x>=W)return;
   const y=pose.air?
    clamp(pose.y-height/2+Math.min(age*age*105,90),82+margin,H-height-margin):
    pose.y;
