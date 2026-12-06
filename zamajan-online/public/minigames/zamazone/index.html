@@ -5889,7 +5889,8 @@ function on(){return !riichiMode&&stage===3&&!!boss?.alive&&boss.mana4Live===tru
 function reset(){
  clock=0;state='intro';body={x:640,y:-215};introTime=0;phaseTime=0;nextVolley=.8;bubbleWave=0;safeLane=640;attackCount=0;lastGroup=0;hitCooldown=0;coreHP=34;damageCount=0;shotsHit=0;bubbleHits=0;defeated=false;
  arms.length=0;bubbles.length=0;shards.length=0;
- for(let i=0;i<8;i++)arms.push({i,hp:armHP,max:armHP,angle:(i+.45)*TAU/8,
+ const armAngles=[-.59,.59,Math.PI-.59,Math.PI+.59];
+ for(const [i,angle] of armAngles.entries())arms.push({i,hp:armHP,max:armHP,angle,
  flash:0,broken:false,attack:0,warning:0,edge:0,aimX:0,aimY:0});
 }
 function spawn(){const live=on();if(!live)return;
@@ -5926,8 +5927,8 @@ function curve(arm){const s=getCenter(arm),t=getTip(arm);const dx=t.x-s.x,dy=t.y
 function bez(p,u){let v=1-u;return{x:p.s.x*v*v*v+3*p.cp1.x*v*v*u+3*p.cp2.x*v*u*u+p.t.x*u*u*u,y:p.s.y*v*v*v+3*p.cp1.y*v*v*u+3*p.cp2.y*v*u*u+p.t.y*u*u*u};}
 const krakenBody=new Image(),krakenArm=new Image();
 krakenBody.decoding=krakenArm.decoding='async';
-krakenBody.src='assets/mana4-kraken-unified/body.webp';
-krakenArm.src='assets/mana4-kraken-unified/arm.webp';
+krakenBody.src='assets/mana4-amber-kraken/body.webp';
+krakenArm.src='assets/mana4-amber-kraken/arm.webp';
 const armTextures=new Map();
 function tentacleTexture(arm){
  if(!krakenArm.complete||!krakenArm.naturalWidth)return null;
@@ -6089,7 +6090,7 @@ function volley(){
  const valid=arms.filter(a=>!a.broken&&a.attack<=0);
  if(!valid.length)return;
  for(let i=valid.length-1;i>0;i--){const j=Math.floor(rand(0,i+1));[valid[i],valid[j]]=[valid[j],valid[i]];}
- const count=Math.min(valid.length,Math.random()<.72?5:6);
+ const count=Math.min(valid.length,Math.random()<.72?3:4);
  valid.slice(0,count).forEach((a,i)=>{
   a.attack=TOTAL;a.warning=WARN;a.edge=(attackCount+i)%4;
   a.aimX=rand(80,W-80);a.aimY=rand(75,H-75);
