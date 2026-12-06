@@ -5945,6 +5945,28 @@ function curve(arm,pose=armPose(arm)){
  return {s:{x:pose.x,y:pose.y},cp1,cp2,t};
 }
 function bez(p,u){let v=1-u;return{x:p.s.x*v*v*v+3*p.cp1.x*v*v*u+3*p.cp2.x*v*u*u+p.t.x*u*u*u,y:p.s.y*v*v*v+3*p.cp1.y*v*v*u+3*p.cp2.y*v*u*u+p.t.y*u*u*u};}
+let shadedOrbCore;
+function orbCoreSurface(){
+ if(shadedOrbCore)return shadedOrbCore;
+ const [sx,sy,w,h]=orbParts[0];
+ const layer=document.createElement('canvas');layer.width=w;layer.height=h;
+ const ink=layer.getContext('2d');
+ ink.drawImage(orbAtlas,sx,sy,w,h,0,0,w,h);
+ const lightX=w*.30,lightY=h*.24;
+ ink.globalCompositeOperation='source-atop';
+ const shadow=ink.createRadialGradient(lightX,lightY,w*.22,lightX,lightY,w*.76);
+ shadow.addColorStop(0,'rgba(8,3,34,0)');
+ shadow.addColorStop(.58,'rgba(8,3,34,.12)');
+ shadow.addColorStop(1,'rgba(8,3,34,.58)');
+ ink.fillStyle=shadow;ink.fillRect(0,0,w,h);
+ const highlight=ink.createRadialGradient(lightX,lightY,0,lightX,lightY,w*.23);
+ highlight.addColorStop(0,'rgba(229,208,255,.33)');
+ highlight.addColorStop(.42,'rgba(179,144,255,.16)');
+ highlight.addColorStop(1,'rgba(179,144,255,0)');
+ ink.fillStyle=highlight;ink.fillRect(0,0,w,h);
+ shadedOrbCore=layer;
+ return layer;
+}
 function paintOrbPart(i,dx,dy,tint){
  if(!orbAtlas.complete||!orbAtlas.naturalWidth)return false;
  const [sx,sy,w,h,x,y]=orbParts[i];
@@ -5955,7 +5977,8 @@ function paintOrbPart(i,dx,dy,tint){
   if(!layer){
    layer=document.createElement('canvas');layer.width=w;layer.height=h;
    const ink=layer.getContext('2d');
-   ink.drawImage(orbAtlas,sx,sy,w,h,0,0,w,h);
+   if(i===0)ink.drawImage(orbCoreSurface(),0,0);
+   else ink.drawImage(orbAtlas,sx,sy,w,h,0,0,w,h);
    ink.globalCompositeOperation='source-atop';ink.globalAlpha=.55;
    ink.fillStyle=tint;
    if(i>0){
@@ -5969,7 +5992,8 @@ function paintOrbPart(i,dx,dy,tint){
    tintedOrbParts.set(key,layer);
   }
   g.drawImage(layer,...dest);
- }else g.drawImage(orbAtlas,sx,sy,w,h,...dest);
+ }else if(i===0)g.drawImage(orbCoreSurface(),...dest);
+ else g.drawImage(orbAtlas,sx,sy,w,h,...dest);
  return true;
 }
 function drawArm(arm){
