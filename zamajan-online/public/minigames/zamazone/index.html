@@ -499,7 +499,7 @@ function drawProjectiles(){
  }
  for(const b of bullets){const x=screenX(b.x);oval(x,b.y,14,5,'#fffad2');oval(x,b.y,7,3,'#ff84bf')}for(const b of bombs){const x=screenX(b.x);oval(x,b.y,13,13,'#3844ac');oval(x-3,b.y-4,5,5,'#fff')}for(const b of enemyBullets){const x=screenX(b.x);const r=b.kind==='rain'?13:10;oval(x,b.y,r,r,b.kind==='rain'?'#b679ff':'#ff7a9b');oval(x-3,b.y-3,r*.42,r*.42,'#fff1c8')}for(const p of particles){ctx.globalAlpha=clamp(p.life/p.max,0,1);oval(screenX(p.x),p.y,p.size,p.size,p.c)}ctx.globalAlpha=1;for(const co of coins){if(co.grounded&&co.groundAge>=2.6&&Math.floor((co.groundAge-2.6)*13)%2===0)continue;const x=screenX(co.x);ctx.save();ctx.translate(x,co.y+(co.grounded?0:Math.sin(co.spin||0)*1.5));ctx.rotate(co.grounded?Math.sin(co.spin||0)*Math.min(.8,Math.abs(co.vx||0)/110):Math.sin(co.spin||0)*0.15);sprite('coin',-16,-16,32,32);ctx.restore();}}
 function drawHUD(){ctx.fillStyle='#19184fcb';ctx.fillRect(0,0,W,82);ctx.fillStyle='#fff0b7';ctx.font='bold 29px system-ui';ctx.textAlign='left';ctx.fillText('🌟 ザマザマ  STAGE '+stage,23,38);ctx.fillStyle='#fff';ctx.font='bold 21px system-ui';ctx.fillText('HP',25,69);for(let i=0;i<player.maxHp;i++){ctx.fillStyle=i<player.hp?'#ff79a2':'#403d77';ctx.font='23px system-ui';ctx.fillText('♥',70+i*28,70)}ctx.fillStyle='#fff3a3';ctx.fillText(`💰 ${player.money}G`,288,69);ctx.fillText(`基地 ${bases.filter(b=>!b.alive).length}/6`,520,69);ctx.fillText(`💥 ${player.shotLevel}連装  ${player.fireRate.toFixed(1)}倍速`,730,69);ctx.fillText(shopBalloon?'🎈 SHOP 入店可能':`🎈 次のSHOP ${Math.max(0,nextShopMilestone-totalEarned)}G`,1010,69);if(mode==='bossDeath'){ctx.fillStyle='#201547bb';ctx.fillRect(430,190,420,84);ctx.textAlign='center';ctx.font='bold 30px system-ui';ctx.fillStyle='#fff4a2';ctx.fillText('STAGE '+stage+' CLEAR!',640,226);ctx.font='bold 24px system-ui';ctx.fillText('次の面まで '+Math.max(0,Math.ceil(winTimer))+' 秒',640,258)}if(messageTimer>0 && mode!=='bossIntro'){ctx.textAlign='center';ctx.font='bold 35px system-ui';ctx.lineWidth=7;ctx.strokeStyle='#4b266b';ctx.strokeText(message,640,185);ctx.fillStyle='#ffef98';ctx.fillText(message,640,185)}}
-function draw(){ctx.clearRect(0,0,W,H);ctx.save();if(shake>0)ctx.translate(rnd(-shake,shake),rnd(-shake,shake));if(!drawScreenshotScenery()){drawSky();drawScenery();}if(shopBalloon)drawShop(shopBalloon);bases.forEach(drawBase);enemies.forEach(drawEnemy);drawBoss();drawBossAttackEffects();drawBossDebris();drawProjectiles();drawShip();if(mode==='bossIntro')drawBossWarningOverlay();ctx.restore();drawHUD();if(riichiMode){ctx.save();ctx.fillStyle='#100e36e6';ctx.fillRect(395,83,490,41);ctx.textAlign='center';ctx.fillStyle='#ffef9b';ctx.font='bold 22px system-ui';ctx.fillText('防衛：基地 '+Math.min(2,bases.filter(b=>!b.alive).length)+'/2    残り '+Math.ceil(riichiRemaining)+'秒',640,111);ctx.restore()}}
+function draw(){ctx.clearRect(0,0,W,H);ctx.save();if(shake>0)ctx.translate(rnd(-shake,shake),rnd(-shake,shake));if(!drawScreenshotScenery()){drawSky();drawScenery();}if(shopBalloon)drawShop(shopBalloon);bases.forEach(drawBase);enemies.forEach(drawEnemy);drawBoss();drawBossAttackEffects();drawBossDebris();drawProjectiles();drawShip();drawStageOneCloud();if(mode==='bossIntro')drawBossWarningOverlay();ctx.restore();drawHUD();if(riichiMode){ctx.save();ctx.fillStyle='#100e36e6';ctx.fillRect(395,83,490,41);ctx.textAlign='center';ctx.fillStyle='#ffef9b';ctx.font='bold 22px system-ui';ctx.fillText('防衛：基地 '+Math.min(2,bases.filter(b=>!b.alive).length)+'/2    残り '+Math.ceil(riichiRemaining)+'秒',640,111);ctx.restore()}}
 function loop(t){const dt=Math.min(.033,Math.max(0,(t-last)/1000));last=t;update(dt);if(player)draw();requestAnimationFrame(loop)}
 // Keyboard controls. Space confirms replay when result screen is open.
 document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' ','j','k','x','z','e'].includes(k))e.preventDefault();if(e.code==='Space'&&(mode==='win'||mode==='lose')){start();return}if(e.repeat&&k==='e')return;if(mode==='play'&&k==='e')return;if(k.startsWith('arrow'))pressed.add(e.key);else pressed.add(k);});document.addEventListener('keyup',e=>{pressed.delete(e.key);pressed.delete(e.key.toLowerCase())});window.addEventListener('blur',()=>pressed.clear());
@@ -6549,7 +6549,8 @@ function drawCampaignFloor(){
 const campaignLandscapes=Array.from({length:6},(_,i)=>{
  const image=new Image();
  image.decoding='async';
- image.src='assets/landscapes/area'+(i+1)+(i===3||i===4?'-ground':'')+'.webp';
+ image.src=i===0?'assets/landscapes/area1-cloudscape.webp':
+  'assets/landscapes/area'+(i+1)+(i===3||i===4?'-ground':'')+'.webp';
  return image;
 });
 function drawCampaignLandscape(){
@@ -6623,7 +6624,23 @@ function campaignNearTile(){
  campaignNearTiles[stage-1]=tile;
  return tile;
 }
+// Draw the Stage 1 cloud in front of actors, while the HUD stays above it.
+const stageOneCloud=new Image();
+stageOneCloud.decoding='async';
+stageOneCloud.src='assets/landscapes/area1-near-cloud.webp';
+function drawStageOneCloud(){
+ if(stage!==1||riichiMode||!stageOneCloud.naturalWidth)return;
+ const width=540;
+ const height=width*stageOneCloud.naturalHeight/stageOneCloud.naturalWidth;
+ // One periodic wrap occurs entirely off screen. Moving the camera shifts
+ // the cloud faster than the distant landscape and drifting works at rest.
+ const period=W+width+300;
+ const distance=time*72+camera*period/world;
+ const x=W-((distance+period)%period);
+ ctx.drawImage(stageOneCloud,x,182,width,height);
+}
 function drawCampaignNear(){
+ if(stage===1)return;
  const tile=campaignNearTile();
  const offset=((camera*campaignNearSpeed)%tile.width+tile.width)%tile.width;
  ctx.save();ctx.globalAlpha=.77;
