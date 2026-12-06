@@ -5866,7 +5866,8 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 const rand=(a,b)=>a+Math.random()*(b-a);
-const armHP=15;
+const armHP=18;
+const bodyPurple=['#d32dd9','#ff87fb','#67228d'];
 const armPalette=[
  ['#7de9ff','#d7f9ff','#2495c7'],
  ['#39ca6b','#c8ffa9','#177a45'],
@@ -5874,7 +5875,11 @@ const armPalette=[
  ['#a66536','#ecc48c','#683e29'],
  ['#e43845','#ffb5aa','#8f182d']
 ];
-function armColor(arm){return armPalette[Math.min(4,Math.floor((arm.max-arm.hp)*5/arm.max))];}
+function armColor(arm){
+ const damage=arm.max-arm.hp;
+ if(damage===0)return bodyPurple;
+ return armPalette[Math.min(4,Math.floor((damage-1)*armPalette.length/(arm.max-1)))];
+}
 const TOTAL=.82,WARN=.18,EXTEND=.16,HOLD=.22,RETRACT=.26;
 const ATTACK_TOTAL=TOTAL,ATTACK_WARNING=WARN,ATTACK_EXTEND=EXTEND,ATTACK_HOLD=HOLD,ATTACK_RETRACT=RETRACT;
 let clock=0,state='intro',body={x:640,y:-215};
@@ -5945,7 +5950,7 @@ function gold(gx,gy,r){let gr=g.createRadialGradient(gx-r*.3,gy-r*.4,0,gx,gy,r);
 function drawBody(){let r=163;let x=body.x,y=body.y;
  g.save();g.translate(x,y);const sc=r/163;g.scale(sc,sc);
  g.shadowColor='#0c0632';g.shadowBlur=state==='intro'?0:12;
- const gr=g.createRadialGradient(-60,-66,8,0,0,190);gr.addColorStop(0,'#ff87fb');gr.addColorStop(.55,'#d32dd9');gr.addColorStop(.85,'#67228d');gr.addColorStop(1,'#341262');g.beginPath();g.ellipse(0,6,147,145,0,0,TAU);g.fillStyle=gr;g.fill();g.lineWidth=10;g.strokeStyle='#3a0c72';g.stroke();g.shadowBlur=0;
+ const gr=g.createRadialGradient(-60,-66,8,0,0,190);gr.addColorStop(0,bodyPurple[1]);gr.addColorStop(.55,bodyPurple[0]);gr.addColorStop(.85,bodyPurple[2]);gr.addColorStop(1,'#341262');g.beginPath();g.ellipse(0,6,147,145,0,0,TAU);g.fillStyle=gr;g.fill();g.lineWidth=10;g.strokeStyle='#3a0c72';g.stroke();g.shadowBlur=0;
  for(let i=0;i<26;i++){let a=i*2.399,rp=70+((i*11)%53),xx=Math.cos(a)*rp,yy=Math.sin(a)*rp+10;if(Math.abs(xx)<55&&yy>-66&&yy<53)continue;g.fillStyle=i%4===0?'#70e7ff':'#ffcaff';g.globalAlpha=.6;g.beginPath();g.arc(xx,yy,4+(i%3),0,TAU);g.fill();}g.globalAlpha=1;
  // Ornate octopus crown, protective gold ring and blue central gemstone.
  g.save();g.translate(0,-88);g.fillStyle='#482176';g.strokeStyle='#ffad55';g.lineWidth=8;g.beginPath();g.moveTo(-129,25);g.quadraticCurveTo(-120,-65,-38,-54);g.lineTo(0,-85);g.lineTo(40,-54);g.quadraticCurveTo(120,-67,129,25);g.quadraticCurveTo(0,54,-129,25);g.closePath();g.fill();g.stroke();
