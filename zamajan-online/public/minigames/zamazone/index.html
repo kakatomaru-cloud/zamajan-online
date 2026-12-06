@@ -5924,8 +5924,56 @@ function curve(arm){const s=getCenter(arm),t=getTip(arm);const dx=t.x-s.x,dy=t.y
  if(arm.attack>0){const thrust=smooth((ATTACK_TOTAL-arm.attack)/.38);cp1.x+=perpendicular.x*75*thrust;cp1.y+=perpendicular.y*75*thrust;cp2.x-=perpendicular.x*80*thrust;cp2.y-=perpendicular.y*80*thrust;}
  return {s,cp1,cp2,t};}
 function bez(p,u){let v=1-u;return{x:p.s.x*v*v*v+3*p.cp1.x*v*v*u+3*p.cp2.x*v*u*u+p.t.x*u*u*u,y:p.s.y*v*v*v+3*p.cp1.y*v*v*u+3*p.cp2.y*v*u*u+p.t.y*u*u*u};}
+const krakenBody=new Image(),krakenArm=new Image();
+krakenBody.decoding=krakenArm.decoding='async';
+krakenBody.src='assets/mana4-kraken/body.webp';
+krakenArm.src='assets/mana4-kraken/arm.webp';
+const armTextures=new Map();
+function tentacleTexture(arm){
+ if(!krakenArm.complete||!krakenArm.naturalWidth)return null;
+ const warning=arm.warning>0&&Math.floor(clock*18)%2===0;
+ if(!warning&&arm.hp===arm.max)return krakenArm;
+ const tint=warning?'#ffe9a3':armColor(arm)[0];
+ if(armTextures.has(tint))return armTextures.get(tint);
+ const layer=document.createElement('canvas');
+ layer.width=krakenArm.naturalWidth;layer.height=krakenArm.naturalHeight;
+ const ink=layer.getContext('2d');
+ if(!ink)return krakenArm;
+ ink.drawImage(krakenArm,0,0);
+ ink.globalCompositeOperation='source-atop';
+ ink.globalAlpha=warning?.69:.72;
+ ink.fillStyle=tint;ink.fillRect(0,0,layer.width,layer.height);
+ armTextures.set(tint,layer);
+ return layer;
+}
+function drawTexturedTentacle(arm,texture){
+ const path=curve(arm),sections=state==='intro'?12:24;
+ const width=texture.naturalWidth||texture.width,height=texture.naturalHeight||texture.height;
+ const thickness=state==='bubble'?68:76;
+ let start=path.s;
+ g.save();
+ g.imageSmoothingEnabled=true;
+ for(let i=0;i<sections;i++){
+  const end=bez(path,(i+1)/sections);
+  const dx=end.x-start.x,dy=end.y-start.y,length=Math.hypot(dx,dy);
+  if(length>.01){
+   const sliceWidth=width/sections;
+   const left=Math.max(0,i*sliceWidth-3);
+   const right=Math.min(width,(i+1)*sliceWidth+3);
+   const stretch=length/sliceWidth;
+   g.save();g.translate(start.x,start.y);g.rotate(Math.atan2(dy,dx));
+   g.drawImage(texture,left,0,right-left,height,(left-i*sliceWidth)*stretch,
+    -thickness/2,(right-left)*stretch,thickness);
+   g.restore();
+  }
+  start=end;
+ }
+ g.restore();
+}
 function drawArm(arm){
  if(arm.broken||state==='final')return;
+ const texture=tentacleTexture(arm);
+ if(texture){drawTexturedTentacle(arm,texture);return;}
  const path=curve(arm),scale=state==='bubble'?.9:1;
  const [color,light,dark]=armColor(arm);
  const warning=arm.warning>0&&Math.floor(clock*18)%2===0;
@@ -5980,7 +6028,14 @@ function armorPlate(points,fill,edge,width){
  g.closePath();g.fillStyle=fill;g.fill();
  g.strokeStyle=edge;g.lineWidth=width;g.lineJoin='round';g.stroke();
 }
-function drawBody(){let r=163;let x=body.x,y=body.y;
+function drawBody(){
+ if(krakenBody.complete&&krakenBody.naturalWidth){
+  const width=330,height=width*krakenBody.naturalHeight/krakenBody.naturalWidth;
+  g.save();g.imageSmoothingEnabled=true;
+  g.drawImage(krakenBody,body.x-width/2,body.y-height*.55,width,height);
+  g.restore();return;
+ }
+ let r=163;let x=body.x,y=body.y;
  g.save();g.translate(x,y);const sc=r/163;g.scale(sc,sc);
  g.shadowColor='#0c0632';g.shadowBlur=state==='intro'?0:12;
  const gr=g.createRadialGradient(-60,-66,8,0,0,190);gr.addColorStop(0,bodyPurple[1]);gr.addColorStop(.55,bodyPurple[0]);gr.addColorStop(.85,bodyPurple[2]);gr.addColorStop(1,'#341262');g.beginPath();g.ellipse(0,6,147,145,0,0,TAU);g.fillStyle=gr;g.fill();g.lineWidth=10;g.strokeStyle='#3a0c72';g.stroke();g.shadowBlur=0;
