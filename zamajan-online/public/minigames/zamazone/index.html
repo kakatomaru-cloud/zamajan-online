@@ -4517,21 +4517,37 @@ drawBossAttackEffects=function(){
 applyRigShot=function(shot){
  if(!pyramidOn())return pyramidOldShot(shot);
  if(shot.life<=0)return false;
- if(shot.kind==='laser'&&shot.hitTargets?.has(boss))return true;
  const z=boss.pyramid,x=screenX(shot.x),y=shot.y,rad=shot.radius||4;
- const hit=()=>{
-  if(shot.kind==='laser')(shot.hitTargets??=new Set()).add(boss);
+ const beam=shot.kind==='laser';
+ const targets=beam?(shot.hitTargets??=new Set()):null;
+ const damage=Math.max(1,shot.dmg||1);
+ const eyeHit=pyFacing(z)&&Math.abs(x-screenX(boss.x))<65+rad&&Math.abs(y-(boss.y-23))<60+rad;
+ // A piercing beam can hit a stone and later reach the eye on the same shot.
+ if(beam&&eyeHit&&!targets.has(z)&&z.eyeFlash<=0){
+  targets.add(z);
+  pyDamageEye(damage,shot.x,shot.y);
+  return true;
+ }
+ const hit=target=>{
+  if(beam)targets.add(target);
   else{shot.life=0;shot.vx=0;shot.vy=0;}
  };
- for(const s of z.stones){if(!s.alive||!s.visible)continue;
-  if(Math.hypot(x-screenX(s.x),y-s.y)<34+rad){hit();pyDamageStone(s,Math.max(1,shot.dmg||1),shot.x,shot.y);return true;}
+ for(const stone of z.stones){
+  if(!stone.alive||!stone.visible||targets?.has(stone))continue;
+  if(Math.hypot(x-screenX(stone.x),y-stone.y)<34+rad){
+   hit(stone);pyDamageStone(stone,damage,shot.x,shot.y);return true;
+  }
  }
  const b=z.boulder;
- if(b?.alive&&pyCircleRect(shot.x,shot.y,rad,b)){hit();pop(shot.x,shot.y,'#ffe1a5',6,.38);sound(200,.06,'triangle',.025);return true;}
+ if(b?.alive&&!targets?.has(b)&&pyCircleRect(shot.x,shot.y,rad,b)){
+  hit(b);pop(shot.x,shot.y,'#ffe1a5',6,.38);sound(200,.06,'triangle',.025);return true;
+ }
  if(Math.abs(x-screenX(boss.x))<123+rad&&Math.abs(y-boss.y)<134+rad){
-  hit();const facing=pyFacing(z);
-  if(facing&&Math.abs(x-screenX(boss.x))<65+rad&&Math.abs(y-(boss.y-23))<60+rad)pyDamageEye(Math.max(1,shot.dmg||1),shot.x,shot.y);
-  else{pop(shot.x,shot.y,'#ffe2ab',6,.4);sound(710,.05,'triangle',.022);}
+  if(!beam){
+   hit(boss);
+   if(eyeHit)pyDamageEye(damage,shot.x,shot.y);
+   else{pop(shot.x,shot.y,'#ffe2ab',6,.4);sound(710,.05,'triangle',.022);}
+  }
   return true;
  }
  return false;
@@ -5850,7 +5866,15 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 const rand=(a,b)=>a+Math.random()*(b-a);
-const palette=['#e944f6','#b134dd','#fb75ef','#8b2cc8','#d444ed','#c72dd6','#ed4cdd','#9c27c9'];
+const armHP=15;
+const armPalette=[
+ ['#7de9ff','#d7f9ff','#2495c7'],
+ ['#39ca6b','#c8ffa9','#177a45'],
+ ['#ffdc43','#fff4aa','#bf8c1c'],
+ ['#a66536','#ecc48c','#683e29'],
+ ['#e43845','#ffb5aa','#8f182d']
+];
+function armColor(arm){return armPalette[Math.min(4,Math.floor((arm.max-arm.hp)*5/arm.max))];}
 const TOTAL=.82,WARN=.18,EXTEND=.16,HOLD=.22,RETRACT=.26;
 const ATTACK_TOTAL=TOTAL,ATTACK_WARNING=WARN,ATTACK_EXTEND=EXTEND,ATTACK_HOLD=HOLD,ATTACK_RETRACT=RETRACT;
 let clock=0,state='intro',body={x:640,y:-215};
@@ -5860,7 +5884,7 @@ function on(){return !riichiMode&&stage===3&&!!boss?.alive&&boss.mana4Live===tru
 function reset(){
  clock=0;state='intro';body={x:640,y:-215};introTime=0;phaseTime=0;nextVolley=.8;bubbleWave=0;safeLane=640;attackCount=0;lastGroup=0;hitCooldown=0;coreHP=34;damageCount=0;shotsHit=0;bubbleHits=0;defeated=false;
  arms.length=0;bubbles.length=0;shards.length=0;
- for(let i=0;i<8;i++)arms.push({i,hp:4,max:4,angle:(i+.45)*TAU/8,
+ for(let i=0;i<8;i++)arms.push({i,hp:armHP,max:armHP,angle:(i+.45)*TAU/8,
  flash:0,broken:false,attack:0,warning:0,edge:0,aimX:0,aimY:0});
 }
 function spawn(){const live=on();if(!live)return;
@@ -5870,7 +5894,7 @@ function spawn(){const live=on();if(!live)return;
 }
 function motionTip(a){
  const angle=a.angle+.12*Math.sin(clock*.8+a.i),len=200+(a.i%3)*24;
- if(state==='bubble')return{x:body.x+Math.cos(a.angle)*58,y:body.y+Math.sin(a.angle)*46};
+ if(state==='bubble')return{x:body.x+Math.cos(angle)*154,y:body.y+Math.sin(angle)*133};
  if(state==='final'||a.broken)return{x:body.x,y:body.y};
  const home={x:body.x+Math.cos(angle)*len,y:body.y+Math.sin(angle)*(len*.86)+Math.sin(clock*2.3+a.i)*19};
  if(a.attack<=0)return home;
@@ -5896,19 +5920,31 @@ function curve(arm){const s=getCenter(arm),t=getTip(arm);const dx=t.x-s.x,dy=t.y
  return {s,cp1,cp2,t};}
 function bez(p,u){let v=1-u;return{x:p.s.x*v*v*v+3*p.cp1.x*v*v*u+3*p.cp2.x*v*u*u+p.t.x*u*u*u,y:p.s.y*v*v*v+3*p.cp1.y*v*v*u+3*p.cp2.y*v*u*u+p.t.y*u*u*u};}
 function pathArm(p){g.moveTo(p.s.x,p.s.y);g.bezierCurveTo(p.cp1.x,p.cp1.y,p.cp2.x,p.cp2.y,p.t.x,p.t.y)}
-function drawArm(arm){if(arm.broken||state==='final')return;const p=curve(arm),scale=state==='bubble'?.90:1,red=arm.flash>0&&Math.floor(clock*22)%2===0;let w=68*scale;
- g.save();g.lineCap='round';g.lineJoin='round';g.shadowBlur=arm.warning>0?29:state==='bubble'?5:10;g.shadowColor=arm.warning>0?'#fff8a5':'#22045a';
- g.beginPath();pathArm(p);g.lineWidth=w+19*scale;g.strokeStyle='#41157a';g.stroke();
- const warn=arm.warning>0&&Math.floor(clock*32)%2===0;const grad=g.createLinearGradient(p.s.x,p.s.y,p.t.x,p.t.y);grad.addColorStop(0,red?'#ff2e46':warn?'#fffbd1':palette[arm.i]);grad.addColorStop(.5,red?'#ff678a':warn?'#ffff78':'#f951ee');grad.addColorStop(1,red?'#ea1237':warn?'#ffedaa':'#8f1bce');g.lineWidth=w+10*scale;g.strokeStyle=grad;g.stroke();
- g.beginPath();pathArm(p);g.lineWidth=19*scale;g.strokeStyle=red?'#ff9fa9':'#f8a8ef';g.stroke();
- for(let k=1;k<=10;k++){const u=k/12,q=bez(p,u);const b=bez(p,Math.min(.99,u+.017));const angle=Math.atan2(b.y-q.y,b.x-q.x)+Math.PI/2;
- g.save();g.translate(q.x,q.y);g.rotate(angle);g.fillStyle=red?'#ffc1cf':'#ffd0b3';g.strokeStyle='#8a3189';g.lineWidth=2*scale;g.beginPath();g.ellipse(0,19*scale,10*scale,7*scale,0,0,TAU);g.fill();g.stroke();g.fillStyle='#ac528c';g.beginPath();g.ellipse(0,19*scale,4*scale,3*scale,0,0,TAU);g.fill();g.restore();}
- for(let k=0;k<5;k++){const u=(k+.4)/6,q=bez(p,u);g.fillStyle='#fff2ff';g.globalAlpha=.72;g.beginPath();g.ellipse(q.x-7,q.y-9,5*scale,3*scale,0,0,TAU);g.fill();}
- g.restore();}
+function drawArm(arm){
+ if(arm.broken||state==='final')return;
+ const p=curve(arm),scale=state==='bubble'?.9:1;
+ const [color,light,dark]=armColor(arm);
+ const warning=arm.warning>0&&Math.floor(clock*18)%2===0;
+ g.save();g.lineCap='round';g.lineJoin='round';
+ g.beginPath();pathArm(p);
+ g.lineWidth=77*scale;g.strokeStyle=dark;g.stroke();
+ g.lineWidth=63*scale;g.strokeStyle=warning?'#fff2b0':color;g.stroke();
+ g.lineWidth=11*scale;g.strokeStyle=light;g.globalAlpha=arm.flash>0?.95:.58;g.stroke();
+ if(state!=='intro'){
+  g.globalAlpha=.85;g.fillStyle=light;
+  g.beginPath();
+  for(let k=1;k<=6;k++){
+   const q=bez(p,k/8);g.moveTo(q.x+7*scale,q.y+14*scale);
+   g.ellipse(q.x,q.y+14*scale,7*scale,4.5*scale,0,0,TAU);
+  }
+  g.fill();
+ }
+ g.restore();
+}
 function gold(gx,gy,r){let gr=g.createRadialGradient(gx-r*.3,gy-r*.4,0,gx,gy,r);gr.addColorStop(0,'#ffffab');gr.addColorStop(.34,'#ffe347');gr.addColorStop(.7,'#f59b10');gr.addColorStop(1,'#87330e');return gr}
 function drawBody(){let r=163;let x=body.x,y=body.y;
  g.save();g.translate(x,y);const sc=r/163;g.scale(sc,sc);
- g.shadowColor='#0c0632';g.shadowBlur=24;
+ g.shadowColor='#0c0632';g.shadowBlur=state==='intro'?0:12;
  const gr=g.createRadialGradient(-60,-66,8,0,0,190);gr.addColorStop(0,'#ff87fb');gr.addColorStop(.55,'#d32dd9');gr.addColorStop(.85,'#67228d');gr.addColorStop(1,'#341262');g.beginPath();g.ellipse(0,6,147,145,0,0,TAU);g.fillStyle=gr;g.fill();g.lineWidth=10;g.strokeStyle='#3a0c72';g.stroke();g.shadowBlur=0;
  for(let i=0;i<26;i++){let a=i*2.399,rp=70+((i*11)%53),xx=Math.cos(a)*rp,yy=Math.sin(a)*rp+10;if(Math.abs(xx)<55&&yy>-66&&yy<53)continue;g.fillStyle=i%4===0?'#70e7ff':'#ffcaff';g.globalAlpha=.6;g.beginPath();g.arc(xx,yy,4+(i%3),0,TAU);g.fill();}g.globalAlpha=1;
  // Ornate octopus crown, protective gold ring and blue central gemstone.
@@ -6031,7 +6067,7 @@ function advance(dt){
  if(state==='final')contact(body.x,body.y,125);
 }
 function renderBody(){
- if(!on())return;
+ if(!on()||body.y< -185)return;
  g.save();
  // Never remove the player: use normal game background and camera.
  if(state==='final'){
@@ -6062,7 +6098,7 @@ function renderAttacks(){
  }
  // Integrated boss status: intact arms and effective core state.
  g.save();g.fillStyle='#0f144acb';g.fillRect(W/2-225,24,450,24);
- g.fillStyle='#ed4ad8';const healthRatio=state==='final'?coreHP/coreMax*.16:(.16+.84*arms.reduce((sum,a)=>sum+a.hp,0)/32);g.fillRect(W/2-218,30,436*healthRatio,12);
+ g.fillStyle='#ed4ad8';const healthRatio=state==='final'?coreHP/coreMax*.16:(.16+.84*arms.reduce((sum,a)=>sum+a.hp,0)/(arms.length*armHP));g.fillRect(W/2-218,30,436*healthRatio,12);
  g.fillStyle='white';g.font='bold 17px system-ui';g.textAlign='center';g.fillText('mana4 | '+(state==='final'?'CORE '+coreHP:'触手 '+arms.filter(a=>!a.broken).length+'/8'),W/2,19);
  g.restore();
 }
@@ -6126,7 +6162,7 @@ const oldBomb=applyRigBomb;
 applyRigBomb=function(b,r){if(on())return bombHit(b,r);return oldBomb(b,r);};
 function snapshot(){
  return {active:on(),stage,mode,state,drawFrames,attackCount,lastGroup,
-  arms:arms.map(a=>({i:a.i,hp:a.hp,attack:a.attack,warning:a.warning,broken:a.broken})),
+  arms:arms.map(a=>({i:a.i,hp:a.hp,color:a.broken?null:armColor(a)[0],attack:a.attack,warning:a.warning,broken:a.broken})),
   bubbles:bubbles.length,bubbleWave,safeLane,coreHP,damageCount,shotsHit,bubbleHits,
   bossAlive:!!boss?.alive,introTime,playerHP:player?.hp||0};
 }
@@ -6329,7 +6365,7 @@ function drawCampaignFloor(){
 const campaignLandscapes=Array.from({length:6},(_,i)=>{
  const image=new Image();
  image.decoding='async';
- image.src='assets/landscapes/area'+(i+1)+'.webp';
+ image.src='assets/landscapes/area'+(i+1)+(i===3||i===4?'-ground':'')+'.webp';
  return image;
 });
 function drawCampaignLandscape(){
@@ -6343,7 +6379,10 @@ function drawCampaignLandscape(){
  ctx.save();
  ctx.beginPath();ctx.rect(0,top,W,height);ctx.clip();
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
- ctx.drawImage(image,(W-width)/2-drift,H-drawHeight,width,drawHeight);
+ const groundInImage=stage===4?.84:stage===5?.822:null;
+ const y=groundInImage===null?H-drawHeight:
+  clamp(campaignFloor()-drawHeight*groundInImage,H-drawHeight,top);
+ ctx.drawImage(image,(W-width)/2-drift,y,width,drawHeight);
  ctx.restore();
  return true;
 }
