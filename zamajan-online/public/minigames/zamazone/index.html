@@ -5883,12 +5883,13 @@ const ORB_SCALE=1.16, CORE_RADIUS=127;
 let clock=0,state='intro',body={x:640,y:-215};
 const arms=[],bubbles=[],shards=[];
 let rotation=0,spin=0,targetSpin=0;
+let orbCollapse=null;
 const spinModes=[];
 let introTime=0,phaseTime=0,nextVolley=.8,bubbleWave=0,attackCount=0,lastGroup=0,hitCooldown=0,coreHP=34,coreMax=34,drawFrames=0,damageCount=0,shotsHit=0,bubbleHits=0,defeated=false;
 function on(){return !riichiMode&&stage===3&&!!boss?.alive&&boss.mana4Live===true;}
 function reset(){
  clock=0;state='intro';body={x:640,y:-215};introTime=0;phaseTime=0;nextVolley=.8;bubbleWave=0;attackCount=0;lastGroup=0;hitCooldown=0;coreHP=34;damageCount=0;shotsHit=0;bubbleHits=0;defeated=false;
- spinModes.length=0;
+ orbCollapse=null;spinModes.length=0;
  rotation=rand(0,TAU);spin=0;targetSpin=rand(.65,1.1)*(Math.random()<.5?-1:1);
  arms.length=0;bubbles.length=0;shards.length=0;
  const armAngles=Array.from({length:8},(_,i)=>i*TAU/8);
@@ -6041,11 +6042,68 @@ function armDamage(a,dmg,wx,wy){
   if(arms.every(v=>v.broken))finalPhase();
  }
 }
+function beginOrbCollapse(){
+ // The live orb moves in screen space independently of the legacy boss rig.
+ boss.x=wrapX(camera+body.x-W/2);
+ boss.y=body.y;
+ const extent=CORE_RADIUS+1;
+ const grid=Array.from({length:5},(_,row)=>Array.from({length:5},(_,col)=>({
+  x:(col-2)*extent/2+(col===0||col===4?0:rand(-12,12)),
+  y:(row-2)*extent/2+(row===0||row===4?0:rand(-12,12))
+ })));
+ const pieces=[];
+ for(let row=0;row<4;row++){
+  for(let col=0;col<4;col++){
+   const a=grid[row][col],b=grid[row][col+1],c=grid[row+1][col+1],d=grid[row+1][col];
+   for(const points of [[a,b,c],[a,c,d]]){
+    const x=points.reduce((sum,p)=>sum+p.x,0)/3,y=points.reduce((sum,p)=>sum+p.y,0)/3;
+    pieces.push({points,x,y,vx:x*.88+rand(-42,42),vy:y*.32+rand(-48,-18),
+     spin:rand(-2.1,2.1),delay:rand(0,.24)+(y+extent)/800});
+   }
+  }
+ }
+ orbCollapse={boss,x:boss.x,y:boss.y,time:0,pieces};
+}
+function drawOrbCollapse(death){
+ const t=death.time,x=screenX(death.x),y=death.y;
+ if(t>=2.85)return;
+ g.save();g.translate(x,y);
+ if(t<.32){
+  g.translate(Math.sin(t*105)*t*14,0);
+  if(!paintOrbPart(0,0,0)){
+   g.translate(-body.x,-body.y);drawBody();
+  }
+ }else{
+  for(const piece of death.pieces){
+   const fall=Math.max(0,t-.32-piece.delay);
+   g.save();
+   g.globalAlpha=clamp((2.55-fall)/.75,0,1);
+   g.translate(piece.x+piece.vx*fall,piece.y+piece.vy*fall+155*fall*fall);
+   g.rotate(piece.spin*fall);
+   g.translate(-piece.x,-piece.y);
+   g.beginPath();g.moveTo(piece.points[0].x,piece.points[0].y);
+   for(const p of piece.points.slice(1))g.lineTo(p.x,p.y);
+   g.closePath();g.clip();
+   if(!paintOrbPart(0,0,0)){
+    g.fillStyle='#7a39ac';g.beginPath();g.arc(0,0,CORE_RADIUS,0,TAU);g.fill();
+   }
+   g.restore();
+  }
+ }
+ g.restore();
+ if(t<.8){
+  g.save();g.globalAlpha=(1-t/.8)*.65;g.strokeStyle='#f9c5ff';g.lineWidth=6;
+  g.beginPath();g.arc(x,y,CORE_RADIUS+140*t,0,TAU);g.stroke();g.restore();
+ }
+}
 function coreDamage(n,wx,wy){
  if(state!=='final'||coreHP<=0)return;
  coreHP=Math.max(0,coreHP-n);boss.hp=coreHP;
  damageCount++;pop(wx,wy,'#fce7ff',18,.9);sound(480,.12,'triangle',.07);
- if(coreHP<=0){defeated=true;boss.z.parts[0].dead=true;boss.z.parts[0].hp=0;defeatBoss();}
+ if(coreHP<=0){
+  defeated=true;boss.z.parts[0].dead=true;boss.z.parts[0].hp=0;
+  beginOrbCollapse();defeatBoss();
+ }
 }
 function contact(x,y,r){
  if(mode!=='play'||player.inv>0||hitCooldown>0||state==='intro')return;
@@ -6217,6 +6275,18 @@ const oldBossDraw=drawBoss;
 drawBoss=function(){if(on()){renderBody();return;}return oldBossDraw();};
 const oldFx=drawBossAttackEffects;
 drawBossAttackEffects=function(){if(on()){renderAttacks();return;}return oldFx();};
+const oldOrbDebris=drawBossDebris;
+drawBossDebris=function(){
+ if(!riichiMode&&stage===3&&orbCollapse?.boss===boss&&mode==='bossDeath'){
+  drawOrbCollapse(orbCollapse);return;
+ }
+ return oldOrbDebris();
+};
+const oldOrbAfterBoss=updateAfterBoss;
+updateAfterBoss=function(dt){
+ if(!riichiMode&&stage===3&&orbCollapse?.boss===boss&&mode==='bossDeath')orbCollapse.time+=dt;
+ return oldOrbAfterBoss(dt);
+};
 const oldShot=applyRigShot;
 applyRigShot=function(s){if(on())return shotHit(s);return oldShot(s);};
 const oldBomb=applyRigBomb;
