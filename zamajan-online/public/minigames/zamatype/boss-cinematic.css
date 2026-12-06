@@ -111,7 +111,7 @@
   animation: sanctuary-dolly 4s cubic-bezier(.18,.58,.27,1) both;
 }
 #stage.partsBattle .zama-summoning .bossRig {
-  animation: abyss-arrive 4s cubic-bezier(.2,.56,.28,1) both;
+  animation: abyss-arrive 3.5s cubic-bezier(.2,.56,.28,1) both;
 }
 #stage.partsBattle .zama-summoning .bossTargets {
   animation: abyss-targets 4s ease-out both;
@@ -125,15 +125,13 @@
   100% {transform: translateX(-1%) scale(1.025);opacity: 1}
 }
 @keyframes abyss-arrive {
-  0% {transform: translateY(-12%) translateZ(-950px) rotateX(-15deg);opacity: 0}
+  0% {transform: translateY(-8%);opacity: 0}
   25% {opacity: .8}
-  67% {transform: translateY(1.5%) translateZ(26px) rotateX(7deg);opacity: 1}
-  79% {transform: translateY(-1%) translateZ(8px) rotateX(-1.5deg)}
-  100% {transform: translateZ(0);opacity: 1}
+  72%,100% {transform: translateY(0);opacity: 1}
 }
 @keyframes abyss-idle {
-  0%, 100% {transform: translateX(-50%) rotateY(-5deg) rotateX(-1deg)}
-  52% {transform: translateX(-50%) translateY(-1.2%) rotateY(5deg) rotateX(1deg)}
+  0%,100% {transform: translateX(-50%)}
+  52% {transform: translate(-50%,-1.2%)}
 }
 @keyframes abyss-targets {
   0%, 60% {opacity: 0;transform: translateY(5px)}

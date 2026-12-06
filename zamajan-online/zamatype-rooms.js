@@ -96,6 +96,7 @@ module.exports = function attachZamatype(io, getYaku=()=>undefined) {
       const firstJob=Math.floor(Math.random()*4);
       for(const [index,player] of room.players.entries())player.job=(firstJob+index)%4;
       room.game = engine.init(engine.make(room.players, {
+        previousWords: rematch ? engine.playedWords(room.game) : [],
         reviewWords: [...room.reviewWords.values()],
         words: [...room.words.values()].flat(),
         yaku: getYaku()
