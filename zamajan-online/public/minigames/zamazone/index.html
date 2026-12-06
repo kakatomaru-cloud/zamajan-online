@@ -5864,7 +5864,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 const rand=(a,b)=>a+Math.random()*(b-a);
-const armHP=18;
+const armHP=26;
 const bodyPurple=['#d32dd9','#ff87fb','#67228d'];
 const armPalette=[
  ['#7de9ff','#d7f9ff','#2495c7'],
@@ -5883,10 +5883,12 @@ const ORB_SCALE=1.16, CORE_RADIUS=127;
 let clock=0,state='intro',body={x:640,y:-215};
 const arms=[],bubbles=[],shards=[];
 let rotation=0,spin=0,targetSpin=0;
-let introTime=0,phaseTime=0,nextVolley=.8,bubbleWave=0,safeLane=640,attackCount=0,lastGroup=0,hitCooldown=0,coreHP=34,coreMax=34,drawFrames=0,damageCount=0,shotsHit=0,bubbleHits=0,defeated=false;
+const spinModes=[];
+let introTime=0,phaseTime=0,nextVolley=.8,bubbleWave=0,attackCount=0,lastGroup=0,hitCooldown=0,coreHP=34,coreMax=34,drawFrames=0,damageCount=0,shotsHit=0,bubbleHits=0,defeated=false;
 function on(){return !riichiMode&&stage===3&&!!boss?.alive&&boss.mana4Live===true;}
 function reset(){
- clock=0;state='intro';body={x:640,y:-215};introTime=0;phaseTime=0;nextVolley=.8;bubbleWave=0;safeLane=640;attackCount=0;lastGroup=0;hitCooldown=0;coreHP=34;damageCount=0;shotsHit=0;bubbleHits=0;defeated=false;
+ clock=0;state='intro';body={x:640,y:-215};introTime=0;phaseTime=0;nextVolley=.8;bubbleWave=0;attackCount=0;lastGroup=0;hitCooldown=0;coreHP=34;damageCount=0;shotsHit=0;bubbleHits=0;defeated=false;
+ spinModes.length=0;
  rotation=rand(0,TAU);spin=0;targetSpin=rand(.65,1.1)*(Math.random()<.5?-1:1);
  arms.length=0;bubbles.length=0;shards.length=0;
  const armAngles=Array.from({length:8},(_,i)=>i*TAU/8);
@@ -5996,23 +5998,26 @@ function volley(){
  valid.slice(0,count).forEach(a=>{
   a.attack=TOTAL;a.warning=WARN;
  });
- targetSpin=rand(.85,1.95)*(Math.random()<.5?-1:1);
+ // Draw each speed/direction combination once in random order.
+ if(!spinModes.length)spinModes.push(-2,-1,1,2);
+ const spinMode=spinModes.splice(Math.floor(rand(0,spinModes.length)),1)[0];
+ const fast=Math.abs(spinMode)===2;
+ targetSpin=Math.sign(spinMode)*(fast?rand(3.2,4.35):rand(.85,1.6));
  attackCount++;lastGroup=count;sound(930,.12,'triangle',.038);
 }
 function bubblePhase(){
  state='bubble';phaseTime=0;nextVolley=0;bubbleWave=0;
- safeLane=clamp(screenX(player.x),175,W-175);
  arms.forEach(a=>{a.attack=0;a.warning=0;});
  sound(670,.25,'triangle',.04);
 }
 function spawnBubbles(){
  bubbleWave++;
- // Narrow random drift keeps the corridor safely passable in real combat.
- safeLane=clamp(safeLane+rand(-46,46),170,W-170);
  const columns=19,step=W/columns;
- for(let i=0;i<columns;i++){
-  const x=(i+.5)*step+rand(-9,9),r=i%5===0?rand(27,40):rand(10,30),vx=rand(-10,10);
-  if(Math.abs(x+vx*2-safeLane)<155+r+18)continue;
+ const available=Array.from({length:columns},(_,i)=>i);
+ // Sample lanes across the entire screen independently of the player's position.
+ for(let i=0;i<13;i++){
+  const column=available.splice(Math.floor(rand(0,available.length)),1)[0];
+  const x=(column+rand(.16,.84))*step,r=Math.random()<.2?rand(27,40):rand(10,30),vx=rand(-10,10);
   bubbles.push({x,y:rand(-145,-24),r,vy:rand(285,425),vx,life:3.8});
  }
  if(bubbles.length>145)bubbles.splice(0,bubbles.length-145);
@@ -6219,7 +6224,7 @@ applyRigBomb=function(b,r){if(on())return bombHit(b,r);return oldBomb(b,r);};
 function snapshot(){
  return {active:on(),stage,mode,state,drawFrames,attackCount,lastGroup,
   arms:arms.map(a=>({i:a.i,hp:a.hp,color:a.broken?null:armColor(a)[0],attack:a.attack,warning:a.warning,broken:a.broken})),
-  fragments:shards.length,bubbles:bubbles.length,bubbleWave,safeLane,coreHP,damageCount,shotsHit,bubbleHits,
+  fragments:shards.length,bubbles:bubbles.length,bubbleWave,coreHP,damageCount,shotsHit,bubbleHits,
   bossAlive:!!boss?.alive,introTime,playerHP:player?.hp||0};
 }
 window.ZAMAZONE_MANA4_LIVE_QA=snapshot;
