@@ -5924,25 +5924,52 @@ function curve(arm){const s=getCenter(arm),t=getTip(arm);const dx=t.x-s.x,dy=t.y
  if(arm.attack>0){const thrust=smooth((ATTACK_TOTAL-arm.attack)/.38);cp1.x+=perpendicular.x*75*thrust;cp1.y+=perpendicular.y*75*thrust;cp2.x-=perpendicular.x*80*thrust;cp2.y-=perpendicular.y*80*thrust;}
  return {s,cp1,cp2,t};}
 function bez(p,u){let v=1-u;return{x:p.s.x*v*v*v+3*p.cp1.x*v*v*u+3*p.cp2.x*v*u*u+p.t.x*u*u*u,y:p.s.y*v*v*v+3*p.cp1.y*v*v*u+3*p.cp2.y*v*u*u+p.t.y*u*u*u};}
-function pathArm(p){g.moveTo(p.s.x,p.s.y);g.bezierCurveTo(p.cp1.x,p.cp1.y,p.cp2.x,p.cp2.y,p.t.x,p.t.y)}
 function drawArm(arm){
  if(arm.broken||state==='final')return;
- const p=curve(arm),scale=state==='bubble'?.9:1;
+ const path=curve(arm),scale=state==='bubble'?.9:1;
  const [color,light,dark]=armColor(arm);
  const warning=arm.warning>0&&Math.floor(clock*18)%2===0;
- g.save();g.lineCap='round';g.lineJoin='round';
- g.beginPath();pathArm(p);
- g.lineWidth=77*scale;g.strokeStyle=dark;g.stroke();
- g.lineWidth=63*scale;g.strokeStyle=warning?'#fff2b0':color;g.stroke();
- g.lineWidth=11*scale;g.strokeStyle=light;g.globalAlpha=arm.flash>0?.95:.58;g.stroke();
- if(state!=='intro'){
-  g.globalAlpha=.85;g.fillStyle=light;
+ const segments=state==='intro'?12:20;
+ const spine=Array.from({length:segments+1},(_,i)=>bez(path,i/segments));
+ for(let i=0;i<=segments;i++){
+  const sample=spine[i],before=spine[Math.max(0,i-1)],after=spine[Math.min(segments,i+1)];
+  const dx=after.x-before.x,dy=after.y-before.y,length=Math.hypot(dx,dy)||1;
+  sample.nx=-dy/length;sample.ny=dx/length;
+  sample.radius=(8+30*Math.pow(1-i/segments,.82))*scale;
+ }
+ // Keep the light on the upper-left side regardless of each arm's heading.
+ const middle=spine[segments>>1],lit=middle.nx+middle.ny>0?-1:1;
+ function band(left,right,fill){
   g.beginPath();
-  for(let k=1;k<=6;k++){
-   const q=bez(p,k/8);g.moveTo(q.x+7*scale,q.y+14*scale);
-   g.ellipse(q.x,q.y+14*scale,7*scale,4.5*scale,0,0,TAU);
+  for(let i=0;i<=segments;i++){
+   const p=spine[i],x=p.x+p.nx*p.radius*left,y=p.y+p.ny*p.radius*left;
+   if(i===0)g.moveTo(x,y);else g.lineTo(x,y);
   }
-  g.fill();
+  for(let i=segments;i>=0;i--){
+   const p=spine[i];g.lineTo(p.x+p.nx*p.radius*right,p.y+p.ny*p.radius*right);
+  }
+  g.closePath();g.fillStyle=fill;g.fill();
+ }
+ g.save();
+ band(-1,1,dark);
+ band(-.91,.91,warning?'#fff2b0':color);
+ g.globalAlpha=arm.flash>0?.65:.38;
+ band(lit*.12,lit*.77,light);
+ g.globalAlpha=1;
+ const tip=spine[segments];
+ g.fillStyle=warning?'#fff2b0':color;
+ g.beginPath();g.arc(tip.x,tip.y,tip.radius*.91,0,TAU);g.fill();
+ if(state!=='intro'){
+  // Inset suction cups follow the curve and narrow along the arm.
+  for(let i=3;i<segments;i+=3){
+   const p=spine[i],side=-lit,r=p.radius;
+   const x=p.x+p.nx*r*.35*side,y=p.y+p.ny*r*.35*side;
+   const angle=Math.atan2(p.ny,p.nx);
+   g.beginPath();g.ellipse(x,y,r*.36,r*.23,angle,0,TAU);
+   g.fillStyle=light;g.globalAlpha=.86;g.fill();
+   g.beginPath();g.ellipse(x-p.nx*r*.055,y-p.ny*r*.055,r*.21,r*.13,angle,0,TAU);
+   g.fillStyle=dark;g.globalAlpha=.9;g.fill();
+  }
  }
  g.restore();
 }
@@ -5951,6 +5978,16 @@ function drawBody(){let r=163;let x=body.x,y=body.y;
  g.save();g.translate(x,y);const sc=r/163;g.scale(sc,sc);
  g.shadowColor='#0c0632';g.shadowBlur=state==='intro'?0:12;
  const gr=g.createRadialGradient(-60,-66,8,0,0,190);gr.addColorStop(0,bodyPurple[1]);gr.addColorStop(.55,bodyPurple[0]);gr.addColorStop(.85,bodyPurple[2]);gr.addColorStop(1,'#341262');g.beginPath();g.ellipse(0,6,147,145,0,0,TAU);g.fillStyle=gr;g.fill();g.lineWidth=10;g.strokeStyle='#3a0c72';g.stroke();g.shadowBlur=0;
+ // Broad, soft reflection gives the rounded mantle a wet, translucent finish.
+ const gloss=g.createRadialGradient(-73,-65,3,-52,-63,79);
+ gloss.addColorStop(0,'rgba(255,231,255,.65)');
+ gloss.addColorStop(.52,'rgba(255,155,243,.32)');
+ gloss.addColorStop(1,'rgba(255,155,243,0)');
+ g.fillStyle=gloss;g.beginPath();g.ellipse(-53,-63,76,43,-.48,0,TAU);g.fill();
+ const rim=g.createLinearGradient(-106,-100,55,113);
+ rim.addColorStop(0,'rgba(216,245,255,.72)');
+ rim.addColorStop(1,'rgba(153,110,244,0)');
+ g.lineWidth=5;g.strokeStyle=rim;g.beginPath();g.ellipse(0,5,135,132,0,3.42,5.02);g.stroke();
  for(let i=0;i<26;i++){let a=i*2.399,rp=70+((i*11)%53),xx=Math.cos(a)*rp,yy=Math.sin(a)*rp+10;if(Math.abs(xx)<55&&yy>-66&&yy<53)continue;g.fillStyle=i%4===0?'#70e7ff':'#ffcaff';g.globalAlpha=.6;g.beginPath();g.arc(xx,yy,4+(i%3),0,TAU);g.fill();}g.globalAlpha=1;
  // Ornate octopus crown, protective gold ring and blue central gemstone.
  g.save();g.translate(0,-88);g.fillStyle='#482176';g.strokeStyle='#ffad55';g.lineWidth=8;g.beginPath();g.moveTo(-129,25);g.quadraticCurveTo(-120,-65,-38,-54);g.lineTo(0,-85);g.lineTo(40,-54);g.quadraticCurveTo(120,-67,129,25);g.quadraticCurveTo(0,54,-129,25);g.closePath();g.fill();g.stroke();
@@ -5959,7 +5996,9 @@ function drawBody(){let r=163;let x=body.x,y=body.y;
  g.fillStyle=gold(0,6,23);g.beginPath();g.moveTo(0,-93);g.lineTo(26,-60);g.lineTo(16,-17);g.lineTo(0,-5);g.lineTo(-16,-17);g.lineTo(-26,-60);g.closePath();g.fill();g.strokeStyle='#4f2382';g.lineWidth=5;g.stroke();g.fillStyle='#00e7f9';g.beginPath();g.moveTo(0,-80);g.lineTo(17,-57);g.lineTo(8,-27);g.lineTo(0,-18);g.lineTo(-8,-27);g.lineTo(-17,-57);g.closePath();g.fill();g.restore();
  // Single eye and moving pupil.
  g.fillStyle='#260f4b';g.beginPath();g.ellipse(0,-22,69,73,0,0,TAU);g.fill();g.fillStyle='#fefaff';g.beginPath();g.ellipse(0,-22,56,60,0,0,TAU);g.fill();g.lineWidth=4;g.strokeStyle='#a460ad';g.stroke();
- const pupil=state==='final'?{x:Math.sin(clock*9)*15,y:Math.cos(clock*6)*12}:{x:Math.sin(clock*.8)*12,y:Math.cos(clock*1.2)*7};g.fillStyle='#8b4a17';g.beginPath();g.ellipse(pupil.x,-21+pupil.y,26,34,0,0,TAU);g.fill();g.fillStyle='#140820';g.beginPath();g.ellipse(pupil.x+2,-21+pupil.y,16,25,0,0,TAU);g.fill();g.fillStyle='white';g.beginPath();g.arc(pupil.x-6,-34+pupil.y,8,0,TAU);g.fill();
+ const pupil=state==='final'?{x:Math.sin(clock*9)*15,y:Math.cos(clock*6)*12}:{x:Math.sin(clock*.8)*12,y:Math.cos(clock*1.2)*7};const iris=g.createRadialGradient(pupil.x-6,pupil.y-30,2,pupil.x,pupil.y-21,35);
+ iris.addColorStop(0,'#ffe886');iris.addColorStop(.59,'#c7812c');iris.addColorStop(1,'#4d211b');
+ g.fillStyle=iris;g.beginPath();g.ellipse(pupil.x,-21+pupil.y,26,34,0,0,TAU);g.fill();g.fillStyle='#140820';g.beginPath();g.ellipse(pupil.x+2,-21+pupil.y,16,25,0,0,TAU);g.fill();g.fillStyle='white';g.beginPath();g.arc(pupil.x-6,-34+pupil.y,8,0,TAU);g.fill();
  if(state!=='final'){
  // Lower golden firing port.
  g.fillStyle='#57107b';g.beginPath();g.ellipse(0,102,61,57,0,0,TAU);g.fill();g.fillStyle=gold(0,99,58);g.beginPath();g.ellipse(0,99,52,52,0,0,TAU);g.fill();g.strokeStyle='#9a4410';g.lineWidth=5;g.stroke();g.fillStyle='#22081b';g.beginPath();g.ellipse(0,103,28,31,0,0,TAU);g.fill();let gg=g.createRadialGradient(-2,93,2,0,103,30);gg.addColorStop(0,'#f8a13c');gg.addColorStop(.3,'#5d1b1f');gg.addColorStop(1,'#12020a');g.fillStyle=gg;g.beginPath();g.ellipse(0,104,22,25,0,0,TAU);g.fill();
