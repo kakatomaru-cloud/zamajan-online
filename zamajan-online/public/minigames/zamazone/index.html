@@ -5974,6 +5974,12 @@ function drawArm(arm){
  g.restore();
 }
 function gold(gx,gy,r){let gr=g.createRadialGradient(gx-r*.3,gy-r*.4,0,gx,gy,r);gr.addColorStop(0,'#ffffab');gr.addColorStop(.34,'#ffe347');gr.addColorStop(.7,'#f59b10');gr.addColorStop(1,'#87330e');return gr}
+function armorPlate(points,fill,edge,width){
+ g.beginPath();g.moveTo(...points[0]);
+ for(let i=1;i<points.length;i++)g.lineTo(...points[i]);
+ g.closePath();g.fillStyle=fill;g.fill();
+ g.strokeStyle=edge;g.lineWidth=width;g.lineJoin='round';g.stroke();
+}
 function drawBody(){let r=163;let x=body.x,y=body.y;
  g.save();g.translate(x,y);const sc=r/163;g.scale(sc,sc);
  g.shadowColor='#0c0632';g.shadowBlur=state==='intro'?0:12;
@@ -5989,20 +5995,36 @@ function drawBody(){let r=163;let x=body.x,y=body.y;
  rim.addColorStop(1,'rgba(153,110,244,0)');
  g.lineWidth=5;g.strokeStyle=rim;g.beginPath();g.ellipse(0,5,135,132,0,3.42,5.02);g.stroke();
  for(let i=0;i<26;i++){let a=i*2.399,rp=70+((i*11)%53),xx=Math.cos(a)*rp,yy=Math.sin(a)*rp+10;if(Math.abs(xx)<55&&yy>-66&&yy<53)continue;g.fillStyle=i%4===0?'#70e7ff':'#ffcaff';g.globalAlpha=.6;g.beginPath();g.arc(xx,yy,4+(i%3),0,TAU);g.fill();}g.globalAlpha=1;
- // Ornate octopus crown, protective gold ring and blue central gemstone.
- g.save();g.translate(0,-88);g.fillStyle='#482176';g.strokeStyle='#ffad55';g.lineWidth=8;g.beginPath();g.moveTo(-129,25);g.quadraticCurveTo(-120,-65,-38,-54);g.lineTo(0,-85);g.lineTo(40,-54);g.quadraticCurveTo(120,-67,129,25);g.quadraticCurveTo(0,54,-129,25);g.closePath();g.fill();g.stroke();
- g.fillStyle='#d645d2';g.beginPath();g.moveTo(-118,23);g.quadraticCurveTo(-120,-43,-48,-43);g.lineTo(0,-65);g.lineTo(48,-43);g.quadraticCurveTo(120,-45,117,22);g.quadraticCurveTo(0,43,-118,23);g.fill();
- for(let i=-4;i<=4;i++){g.fillStyle=i===0?'#ffe87d':'#ffbb69';g.beginPath();g.arc(i*27,20-Math.abs(i)*4,5,0,TAU);g.fill();}
- g.fillStyle=gold(0,6,23);g.beginPath();g.moveTo(0,-93);g.lineTo(26,-60);g.lineTo(16,-17);g.lineTo(0,-5);g.lineTo(-16,-17);g.lineTo(-26,-60);g.closePath();g.fill();g.strokeStyle='#4f2382';g.lineWidth=5;g.stroke();g.fillStyle='#00e7f9';g.beginPath();g.moveTo(0,-80);g.lineTo(17,-57);g.lineTo(8,-27);g.lineTo(0,-18);g.lineTo(-8,-27);g.lineTo(-17,-57);g.closePath();g.fill();g.restore();
+ // Faceted temple armor echoes the stone and gold of the desert boss.
+ if(state!=='final'){
+  const stone=g.createLinearGradient(-100,-168,84,146);
+  stone.addColorStop(0,'#b9dce1');
+  stone.addColorStop(.48,'#598997');
+  stone.addColorStop(1,'#263e62');
+  const trim=gold(-72,-110,218);
+  armorPlate([[-132,-60],[-110,-111],[-61,-111],[-36,-141],[-20,-141],
+   [0,-173],[20,-141],[36,-141],[61,-111],[110,-111],[132,-60],
+   [102,-47],[71,-71],[-71,-71],[-102,-47]],stone,trim,7);
+  armorPlate([[-23,-139],[0,-168],[25,-139],[0,-116]],'#7fb7bd','#31516a',3);
+  for(const side of [-1,1]){
+   const plate=[[91,-64],[127,-53],[141,-15],[131,45],[104,78],[83,61],[98,15]].map(([x,y])=>[side*x,y]);
+   armorPlate(plate,stone,trim,5);
+   g.strokeStyle='#25445c';g.lineWidth=3;
+   for(const y of [-29,1,31]){
+    g.beginPath();g.moveTo(side*105,y);g.lineTo(side*(y===31?128:134),y+5);g.stroke();
+   }
+  }
+  armorPlate([[-88,81],[-67,105],[-42,105],[-29,117],[29,117],[42,105],[67,105],
+   [88,81],[98,97],[70,128],[39,129],[25,143],[-25,143],[-39,129],[-70,128],[-98,97]],stone,trim,6);
+  g.strokeStyle='#345468';g.lineWidth=3;g.beginPath();
+  g.moveTo(-29,118);g.lineTo(-22,135);
+  g.moveTo(29,118);g.lineTo(22,135);g.stroke();
+ }
  // Single eye and moving pupil.
  g.fillStyle='#260f4b';g.beginPath();g.ellipse(0,-22,69,73,0,0,TAU);g.fill();g.fillStyle='#fefaff';g.beginPath();g.ellipse(0,-22,56,60,0,0,TAU);g.fill();g.lineWidth=4;g.strokeStyle='#a460ad';g.stroke();
  const pupil=state==='final'?{x:Math.sin(clock*9)*15,y:Math.cos(clock*6)*12}:{x:Math.sin(clock*.8)*12,y:Math.cos(clock*1.2)*7};const iris=g.createRadialGradient(pupil.x-6,pupil.y-30,2,pupil.x,pupil.y-21,35);
  iris.addColorStop(0,'#ffe886');iris.addColorStop(.59,'#c7812c');iris.addColorStop(1,'#4d211b');
  g.fillStyle=iris;g.beginPath();g.ellipse(pupil.x,-21+pupil.y,26,34,0,0,TAU);g.fill();g.fillStyle='#140820';g.beginPath();g.ellipse(pupil.x+2,-21+pupil.y,16,25,0,0,TAU);g.fill();g.fillStyle='white';g.beginPath();g.arc(pupil.x-6,-34+pupil.y,8,0,TAU);g.fill();
- if(state!=='final'){
- // Lower golden firing port.
- g.fillStyle='#57107b';g.beginPath();g.ellipse(0,102,61,57,0,0,TAU);g.fill();g.fillStyle=gold(0,99,58);g.beginPath();g.ellipse(0,99,52,52,0,0,TAU);g.fill();g.strokeStyle='#9a4410';g.lineWidth=5;g.stroke();g.fillStyle='#22081b';g.beginPath();g.ellipse(0,103,28,31,0,0,TAU);g.fill();let gg=g.createRadialGradient(-2,93,2,0,103,30);gg.addColorStop(0,'#f8a13c');gg.addColorStop(.3,'#5d1b1f');gg.addColorStop(1,'#12020a');g.fillStyle=gg;g.beginPath();g.ellipse(0,104,22,25,0,0,TAU);g.fill();
- }
  g.restore();}
 
 function drawBubble(b){let x=b.x,y=b.y,r=b.r;g.save();g.globalAlpha=clamp(b.life/1.3,0,.85);const grad=g.createRadialGradient(x-r*.3,y-r*.3,1,x,y,r);grad.addColorStop(0,'#ffffff44');grad.addColorStop(.6,'#66b9f522');grad.addColorStop(.85,'#dd91ff44');grad.addColorStop(1,'#9feaffcc');g.beginPath();g.arc(x,y,r,0,TAU);g.fillStyle=grad;g.fill();g.strokeStyle='#e2e7ff';g.lineWidth=r*.075;g.stroke();g.strokeStyle='#fff';g.lineWidth=r*.09;g.beginPath();g.arc(x,y,r*.65,3.7,5.1);g.stroke();g.restore();}
