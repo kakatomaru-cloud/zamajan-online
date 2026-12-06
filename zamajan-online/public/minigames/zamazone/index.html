@@ -6335,7 +6335,7 @@ const campaignLandscapes=Array.from({length:6},(_,i)=>{
 function drawCampaignLandscape(){
  const image=campaignLandscapes[stage-1];
  if(!image?.complete||!image.naturalWidth)return false;
- const top=82,bottom=campaignFloor(),height=bottom-top;
+ const top=82,height=H-top;
  // Overscan gives the distant landscape room to pan without exposing an edge.
  const scale=Math.max((W+150)/image.naturalWidth,height/image.naturalHeight);
  const width=image.naturalWidth*scale,drawHeight=image.naturalHeight*scale;
@@ -6343,17 +6343,16 @@ function drawCampaignLandscape(){
  ctx.save();
  ctx.beginPath();ctx.rect(0,top,W,height);ctx.clip();
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
- ctx.drawImage(image,(W-width)/2-drift,top-(drawHeight-height)*.68,width,drawHeight);
+ ctx.drawImage(image,(W-width)/2-drift,H-drawHeight,width,drawHeight);
  ctx.restore();
  return true;
 }
 const previousCampaignScenery=drawScreenshotScenery;
 drawScreenshotScenery=function(){
  if(riichiMode)return previousCampaignScenery();
- if(!drawCampaignLandscape()){
-  if(stage===1){drawSky();drawScenery();}
-  else layeredAreaBackground();
- }
+ if(drawCampaignLandscape())return true;
+ if(stage===1){drawSky();drawScenery();}
+ else layeredAreaBackground();
  drawCampaignFloor();
  return true;
 };
