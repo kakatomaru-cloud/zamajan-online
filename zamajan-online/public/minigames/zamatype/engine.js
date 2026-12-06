@@ -131,11 +131,21 @@ function yakuWords(names=DEFAULT_YAKU){
  return normalizeRegisteredWords(names.filter(name=>typeof name==='string').map(label=>({label,reading:Object.hasOwn(YAKU_READINGS,label)?YAKU_READINGS[label]:label})));
 }
 const extraQuestions=new WeakMap();
+const wordHistory=new WeakMap();
+function playedWords(game){return [...(wordHistory.get(game)?.current??[])];}
+function preferFreshWords(game,items,wordOf){
+ const {previous,current}=wordHistory.get(game);
+ const unseen=items.filter(item=>!current.has(wordOf(item)));
+ const pool=unseen.length?unseen:items;
+ const fresh=pool.filter(item=>!previous.has(wordOf(item)));
+ return fresh.length?fresh:pool;
+}
 function make(seedPlayers,opts={}){const p=seedPlayers.map((x,i)=>({id:x.id,job:Number.isInteger(x.job)?x.job:i%4,name:String(x.name||`P${i+1}`).slice(0,20),score:0,combo:0,kills:0,miss:0,typed:'',missWords:Object.create(null),charges:[],weapon:null,magicMeter:0,lastInput:0}));const game={status:'playing',duration:BATTLE_DURATION,remaining:BATTLE_DURATION,hp:100,maxHp:100,players:p,foes:[],midboss:null,midbossCleared:false,boss:null,round:1,rounds:CAMPAIGN.length,kills:0,nextEnemy:1,magicSeq:0,shield:0,freezeUntil:0,slowUntil:0,elapsed:0,events:[],eventSeq:0,result:null,randomSeed:opts.seed||Math.floor(Math.random()*100000000),lastTick:null,questionSeq:0,reviewWords:[...new Set((opts.reviewWords??[]).flatMap(normalizeReviewWords))].slice(0,20),reviewDraw:0};
  const registered=normalizeRegisteredWords(opts.words);
  const rows=[...registered,...yakuWords(opts.yaku)];
  const unique=new Map();
  for(const row of rows)if(!unique.has(row.reading))unique.set(row.reading,[row.reading,display(row.reading), 'ザマじゃんの役・登録ワード',row.label,registered.includes(row)]);
+ wordHistory.set(game,{previous:new Set(opts.previousWords??[]),current:new Set()});
  extraQuestions.set(game,[...unique.values()]);
  return game;
 }
@@ -232,9 +242,12 @@ function normalizeReviewWords(words){
  return Array.isArray(words) ? words.slice(0,5).filter(word=>typeof word==='string'&&/^[ぁ-ゖー]{1,64}$/.test(word)) : [];
 }
 function chooseWord(s,items,wordOf=item=>item){
- const review=++s.reviewDraw%3===0 ? items.filter(item=>s.reviewWords.includes(wordOf(item))) : [];
- const pool=review.length?review:items;
- return pool[Math.floor(rand(s)*pool.length)];
+ const fresh=preferFreshWords(s,items,wordOf);
+ const review=++s.reviewDraw%3===0 ? fresh.filter(item=>s.reviewWords.includes(wordOf(item))) : [];
+ const pool=review.length?review:fresh;
+ const item=pool[Math.floor(rand(s)*pool.length)];
+ wordHistory.get(s).current.add(wordOf(item));
+ return item;
 }
 function missRanking(game,playerId){
  const totals=new Map();
@@ -262,16 +275,15 @@ function chooseQuestion(s,f){
  const band=word=>word.length<=4?0:word.length<=8?1:2;
  const desired=bands[(s.questionSeq+++(s.questionBandOffset??0))%bands.length];
  const sameLength=candidates.filter(q=>band(q[0])===desired);
- const themed=candidates.filter(q=>q[2]===s.runTheme);
- const themedLength=themed.filter(q=>band(q[0])===desired);
- const available=themedLength.length?themedLength:themed.length?themed:sameLength.length?sameLength:candidates;
+ const available=preferFreshWords(s,sameLength.length?sameLength:candidates,q=>q[0]);
  const different=available.filter(q=>q[2]!==s.lastQuestionGenre);
- const extraLength=sameLength.filter(q=>q[3]);
+ const extraLength=available.filter(q=>q[3]);
  const ownLength=extraLength.filter(q=>q[4]);
  const choices=s.questionSeq%3===1&&ownLength.length?ownLength:includeYaku&&extraLength.length?extraLength:different.length?different:available;
- const review=candidates.filter(q=>s.reviewWords.includes(q[0]));
+ const review=preferFreshWords(s,candidates,q=>q[0]).filter(q=>s.reviewWords.includes(q[0]));
  const question=++s.reviewDraw%3===0&&s.questionSeq>5&&review.length?review[Math.floor(rand(s)*review.length)]:choices[Math.floor(rand(s)*choices.length)];
  used.add(question[0]);
+ wordHistory.get(s).current.add(question[0]);
  s.lastQuestionGenre=question[2];
  return question;
 }
@@ -281,7 +293,7 @@ function spawn(s){if(s.status!=='playing'||s.boss||s.midboss||s.kills>=20||s.foe
  const maxHp=Math.round((base.tier===1?9:base.tier===2?14:20)*(0.78+0.22*s.players.length));
  const f={...base,uid:s.nextEnemy++,remaining:base.life*factor,maxLife:base.life*factor,hp:maxHp,maxHp,questionIndex:idx,word:question[0],english:question[1],genre:question[2]??null,label:question[3]??null};s.foes.push(f);}
 function emit(s,text,kind='info',player=null,targetUid=null,spell=null){s.events.push({id:++s.eventSeq,text,kind,player,targetUid,spell});if(s.events.length>12)s.events.shift();}
-function init(s){matchQuestions.set(s,new Set());s.runTheme=RUN_TOPICS[Math.floor(rand(s)*RUN_TOPICS.length)][0];s.questionBandOffset=Math.floor(rand(s)*6);for(let i=0;i<5;i++)spawn(s);emit(s,'冒険が始まった！','start');return s;}
+function init(s){matchQuestions.set(s,new Set());s.questionBandOffset=Math.floor(rand(s)*6);for(let i=0;i<5;i++)spawn(s);emit(s,'冒険が始まった！','start');return s;}
 const BOSS_PARTS=[
  {id:'head',name:'頭',hp:9,words:BOSS_WORDS},
  {id:'torso',name:'胴体',hp:6,words:[
@@ -349,8 +361,10 @@ const MIDBOSS_BEAST_WORDS=[
  ['つのでどあをあけたらちょうつがいがこわれた','さいがあるくとしたのかいからくじょうがくる','いわをどけたらなくしたかぎがでてきた','おもすぎてえれべーたーにのれません'],
  ['うみへびはうきわをみっつつかいます','しおみずでうがいをしたらしょっぱかった','およぎおわったらたおるをわすれた','うみへびのしっぽにわかめがからまった']
 ];
+const sharedLongPrompts=[...new Set(TOPIC_QUESTIONS.map(q=>q[0]).filter(word=>word.length>=10))];
+const sharedShortPrompts=[...new Set(TOPIC_QUESTIONS.map(q=>q[0]).filter(word=>word.length>=5&&word.length<=8))];
 function midbossPromptPool(s){
- return [...MIDBOSS_SHORT_WORDS,...MIDBOSS_COMEDY_WORDS,...MIDBOSS_BEAST_WORDS[s.round-1]];
+ return [...MIDBOSS_SHORT_WORDS,...MIDBOSS_COMEDY_WORDS,...MIDBOSS_BEAST_WORDS[s.round-1],...sharedLongPrompts,...sharedShortPrompts];
 }
 const usedMidbossWords=new WeakMap();
 const WEAPONS={
@@ -370,7 +384,7 @@ function registeredMidbossQuestions(s){
 function midbossWords(s){
  const extras=registeredMidbossQuestions(s).map(q=>q[0]);
  const words=[];
- const pools=[MIDBOSS_SHORT_WORDS,MIDBOSS_BEAST_WORDS[s.round-1],MIDBOSS_COMEDY_WORDS,extras];
+ const pools=[[...MIDBOSS_SHORT_WORDS,...sharedShortPrompts],[...MIDBOSS_BEAST_WORDS[s.round-1],...sharedLongPrompts],[...MIDBOSS_COMEDY_WORDS,...sharedLongPrompts],extras];
  for(const pool of pools){
   const eligible=distinctMidbossWords(pool,words);
   words.push(chooseWord(s,eligible.length?eligible:distinctMidbossWords(midbossPromptPool(s),words)));
@@ -443,14 +457,14 @@ const rotatingBossWords=[
  'きゅうけいのあとでさぎょうにもどる','あたらしいぺーじをひらく','えきでかいすうけんをかう',
  'こしょうしたでんきゅうをとりかえる','のこったおかずをつめる','ともだちにたんじょうびのれんらくをする'
 ];
-const priestAttackWords=[...new Set([...PRIEST_STRIKES,...rotatingBossWords.filter((_,i)=>i%2===0)])];
-const finalAttackWords=[...new Set([...BOSS_PARTS.flatMap(part=>part.words),...rotatingBossWords.filter((_,i)=>i%2===1)])];
+const priestAttackWords=[...new Set([...PRIEST_STRIKES,...rotatingBossWords.filter((_,i)=>i%2===0),...sharedLongPrompts.filter((_,i)=>i%2===0)])];
+const finalAttackWords=[...new Set([...BOSS_PARTS.flatMap(part=>part.words),...rotatingBossWords.filter((_,i)=>i%2===1),...sharedLongPrompts.filter((_,i)=>i%2===1)])];
 const bossWordDecks=new WeakMap();
 function drawBossWord(s,pool,blocked=[]){
  if(!bossWordDecks.has(s))bossWordDecks.set(s,new Map());
  const decks=bossWordDecks.get(s);
  const used=decks.get(pool)??new Set();
- const eligible=pool.filter(word=>!blocked.includes(word));
+ const eligible=distinctMidbossWords(pool,blocked.filter(Boolean));
  let fresh=eligible.filter(word=>!used.has(word));
  if(!fresh.length){
   used.clear();
@@ -466,17 +480,30 @@ const PRIEST_TRAPS=[
  {word:'らいていのさばき',kind:'harm',spell:'thundaga',value:15},
  {word:'ひょうけつのらくいん',kind:'harm',spell:'blizzara',value:12},
  {word:'せいれいのいぶき',kind:'heal',spell:'curaga',value:14},
- {word:'しんえんのいやし',kind:'heal',spell:'cura',value:14}
+ {word:'しんえんのいやし',kind:'heal',spell:'cura',value:14},
+ {word:'あかつきのひばしら',kind:'harm',spell:'firaga',value:12},
+ {word:'くろくものいなずま',kind:'harm',spell:'thundaga',value:15},
+ {word:'いてつくつきのかげ',kind:'harm',spell:'blizzara',value:12},
+ {word:'こもれびのしゅくふく',kind:'heal',spell:'curaga',value:14},
+ {word:'ほしあかりのめぐみ',kind:'heal',spell:'cura',value:14}
 ];
+function distinctTraps(traps,strikes){
+ const words=distinctMidbossWords(traps.map(trap=>trap.word),strikes);
+ return traps.filter(trap=>words.includes(trap.word));
+}
 function priestChoices(s){
  const strikes=[];
- for(let i=0;i<5;i++)strikes.push(drawBossWord(s,priestAttackWords,[...strikes,...(s.boss?.choices??[]).map(choice=>choice.word)]));
+ for(let i=0;i<5;i++)strikes.push(drawBossWord(s,priestAttackWords,[...strikes,...PRIEST_TRAPS.map(trap=>trap.word),...(s.boss?.choices??[]).map(choice=>choice.word)]));
  const harmful=PRIEST_TRAPS.filter(item=>item.kind==='harm');
  const healing=PRIEST_TRAPS.filter(item=>item.kind==='heal');
  const pool=[
   ...strikes.map(word=>({word,kind:'strike'})),
-  ...Array.from({length:2},()=>harmful.splice(Math.floor(rand(s)*harmful.length),1)[0]),
-  healing[Math.floor(rand(s)*healing.length)]
+  ...Array.from({length:2},()=>{
+   const trap=chooseWord(s,distinctTraps(harmful,strikes),item=>item.word);
+   harmful.splice(harmful.indexOf(trap),1);
+   return trap;
+  }),
+  chooseWord(s,distinctTraps(healing,strikes),item=>item.word)
  ];
  return Array.from({length:pool.length},()=>pool.splice(Math.floor(rand(s)*pool.length),1)[0]);
 }
@@ -685,7 +712,8 @@ function beginBoss(s){
  });
  const maxHp=parts.reduce((sum,part)=>sum+part.hp,0);
  const name=CAMPAIGN[s.round-1].boss;
- s.boss={name,art:`campaign-art/after-${s.round}.webp`,maxHp,hp:maxHp,parts,introRemaining:3.5,remaining:.15,attackCycle:9,phase:1,weakPart:null,pendingPart:null,lastPart:null,windup:0,guarded:false,finalSpells:FINAL_SPELLS.map(spell=>rollFinalSpell(s,spell))};
+ s.boss={name,art:`campaign-art/after-${s.round}.webp`,maxHp,hp:maxHp,parts,introRemaining:3.5,remaining:.15,attackCycle:9,phase:1,weakPart:null,pendingPart:null,lastPart:null,windup:0,guarded:false,finalSpells:[]};
+ for(const spell of FINAL_SPELLS)s.boss.finalSpells.push(rollFinalSpell(s,spell));
  emit(s,`WARNING！ ${name} 降臨！`,'boss');
 }
 function rotateBossWord(s,part){
@@ -1035,5 +1063,5 @@ function previewFinal(s,form){
  return s;
 }
 function snapshot(s){return JSON.parse(JSON.stringify(s));}
-return {normalizeRegisteredWords,yakuWords,ENEMIES,QUESTIONS,SPELLS,WEAPONS,ENGLISH,BOSS_WORDS,normalizeReviewWords,missRanking,availableBossRewards,availableFinalSpells,handleText,variants,accepts,isPrefix,complete,display,make,init,tick,handle,snapshot,emit,previewFinal};
+return {playedWords,normalizeRegisteredWords,yakuWords,ENEMIES,QUESTIONS,SPELLS,WEAPONS,ENGLISH,BOSS_WORDS,normalizeReviewWords,missRanking,availableBossRewards,availableFinalSpells,handleText,variants,accepts,isPrefix,complete,display,make,init,tick,handle,snapshot,emit,previewFinal};
 });
