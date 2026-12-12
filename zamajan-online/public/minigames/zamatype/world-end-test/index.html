@@ -341,7 +341,7 @@ function advanceQuestion(){
   if(row<queue[phase].length)return false;
   if(phase===forms.length-1){finish(true);return true;}
   phase++;mode='shift';elapsed=0;row=0;
-  if(phase===1)remaining=180;
+  remaining=180;
   music.pause();$('entry').disabled=true;$('pause').disabled=true;
   $('overlay').hidden=true;return true;
 }
