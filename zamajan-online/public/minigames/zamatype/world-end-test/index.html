@@ -66,7 +66,7 @@ new ResizeObserver(()=>{
  ctx.setTransform(dpr,0,0,dpr,0,0);
 }).observe(canvas);
 const stars=Array.from({length:110},()=>[Math.random(),Math.random(),Math.random()]);
-const collapseLength=6.2;
+const collapseLength=6.2, fractureAt=1.85;
 const vertices=Array.from({length:6},(_,y)=>Array.from({length:9},(_,x)=>[
  (x+(x===0||x===8?0:.68*(Math.random()-.5)))/8,
  (y+(y===0||y===5?0:.68*(Math.random()-.5)))/5
@@ -88,13 +88,13 @@ function cover(image,w,h){
 }
 function fracture(w,h,time){
  const motion=reduced?0:time;
- const breaking=ease((time-1.85)/2.65);
+ const breaking=ease((time-fractureAt)/2.65);
  const cracks=ease((time-.45)/1.35);
  const arrival=ease((time-3.2)/2.6);
  ctx.save();ctx.globalAlpha=arrival;cover(landscape,w,h);ctx.restore();
  if(!breaking)cover(cathedral,w,h);
  for(const {points,cx,cy,drift} of fragments){
-  const amount=reduced?0:ease((motion-1.65-Math.abs(cx-.5)*1.25)/2.75);
+  const amount=reduced?0:ease((motion-fractureAt-Math.abs(cx-.5)*1.25)/2.75);
   const fall=amount*amount;
   ctx.save();
   ctx.globalAlpha=1-ease((time-3.25+drift*.5)/1.65);
@@ -148,6 +148,34 @@ const kanaReadings=[
 function normalizeJapanese(text){
  return text.normalize('NFKC').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s、。,.！!？?]/g,'');
 }
+const numeralReadings={2:['2','二','に'],3:['3','三','さん'],8:['8','八','はち']};
+function matchJapanese(answer,question){
+ const written=normalizeJapanese(question.label);
+ if(answer===written||answer===question.kana)return true;
+ const parts=written.match(/[一-龯々]+|[0-9]|[^一-龯々0-9]+/g)??[];
+ const memo=new Map();
+ function match(index,kanaAt,inputAt){
+  if(index===parts.length)return kanaAt===question.kana.length&&inputAt===answer.length;
+  const key=index+':'+kanaAt+':'+inputAt;
+  if(memo.has(key))return memo.get(key);
+  const part=parts[index],isKanji=/^[一-龯々]/.test(part);
+  let found=false;
+  if(isKanji){
+   const same=answer.startsWith(part,inputAt);
+   for(let end=kanaAt+1;end<=question.kana.length&&!found;end++){
+    const reading=question.kana.slice(kanaAt,end);
+    if(!/^[ぁ-ゖー]+$/.test(reading))break;
+    found=(same&&match(index+1,end,inputAt+part.length))
+     ||(answer.startsWith(reading,inputAt)&&match(index+1,end,inputAt+reading.length));
+   }
+  }else if(question.kana.startsWith(part,kanaAt)){
+   found=(numeralReadings[part]??[part]).some(value=>answer.startsWith(value,inputAt)&&match(index+1,kanaAt+part.length,inputAt+value.length));
+  }
+  memo.set(key,found);
+  return found;
+ }
+ return match(0,0,0);
+}
 function makeQueue(){
  const byLength=[0,1,2].map(length=>shuffled(topics.map(([theme,prompts],index)=>{
   const [label,reading]=prompts[length];
@@ -184,21 +212,39 @@ function playMusic(){
  music.src=track;
  music.play().catch(()=>{$('hint').textContent='BGMを再生できませんでした。音量つまみを操作すると再試行できます。';});
 }
-let collapseSpoken=false;
-const speaker=globalThis.speechSynthesis;
-speaker?.getVoices();
-function speakCollapse(){
- if(collapseSpoken)return;
- collapseSpoken=true;
- if(!speaker||!globalThis.SpeechSynthesisUtterance)return;
- const line=new SpeechSynthesisUtterance('世界が、壊れる。');
- const voices=speaker.getVoices().filter(v=>/^ja(?:-|_|$)/i.test(v.lang));
- line.voice=voices.find(v=>/otoya|keita|ichiro|naoki|daichi|male|男性/i.test(v.name)&&!/female/i.test(v.name))??voices[0]??null;
- line.lang='ja-JP';line.pitch=.61;line.rate=.8;line.volume=.92;
- speaker.speak(line);
+const collapseSound=new Audio('sen_ge_garagara01.mp3');
+collapseSound.preload='auto';
+let soundPlayed=false,soundContext,soundBuffer,soundSource;
+const collapseBytes=fetch('sen_ge_garagara01.mp3').then(response=>{
+ if(!response.ok)throw Error('Collapse sound unavailable');
+ return response.arrayBuffer();
+}).catch(()=>null);
+function prepareCollapseSound(){
+ soundSource?.stop();
+ soundSource=null;
+ collapseSound.pause();
+ collapseSound.currentTime=0;
+ soundPlayed=false;
+ try{
+  const AudioContextClass=globalThis.AudioContext??globalThis.webkitAudioContext;
+  if(!AudioContextClass)return;
+  soundContext??=new AudioContextClass();
+  soundContext.resume().catch(()=>{});
+  if(!soundBuffer)collapseBytes.then(bytes=>bytes&&soundContext.decodeAudioData(bytes.slice(0))).then(buffer=>{soundBuffer=buffer;}).catch(()=>{});
+ }catch{}
+}
+function playCollapseSound(){
+ if(soundPlayed)return;
+ soundPlayed=true;
+ if(soundBuffer&&soundContext?.state==='running'){
+  soundSource=soundContext.createBufferSource();
+  soundSource.buffer=soundBuffer;
+  soundSource.connect(soundContext.destination);
+  soundSource.start();
+ }else{collapseSound.play().catch(()=>{});}
 }
 function start(){
- collapseSpoken=false;
+ prepareCollapseSound();
  queue=makeQueue();total=queue.flat().reduce((count,question)=>count+question.word.length,0);
  phase=row=cursor=misses=completed=elapsed=impact=0;
  remaining=180;paused=false;mode='collapse';
@@ -255,7 +301,7 @@ function submitJapanese(){
  if(mode!=='fight'||paused||composing||!entry.value.trim())return;
  const answer=normalizeJapanese(entry.value),q=queue[phase][row];
  resetEntry();
- if(answer===normalizeJapanese(q.label)||answer===q.kana){
+ if(matchJapanese(answer,q)){
   completed+=q.word.length-cursor;impact=1;advanceQuestion();
  }else if(/^[a-z0-9]+$/i.test(answer)){typeRoman(answer.toUpperCase());return;}
  else{misses++;}
@@ -329,8 +375,8 @@ function frame(now){
  if(!paused&&!document.hidden){
   elapsed+=dt;impact=Math.max(0,impact-dt*4);
   if(mode==='collapse'){
-   const caption=elapsed>=4.05?'世界の果て':elapsed>=1.8?'世界が壊れる':'聖堂に亀裂が走る';
-   if(elapsed>=1.8)speakCollapse();
+   const caption=elapsed>=4.05?'世界の果て':elapsed>=fractureAt?'世界が壊れる':'聖堂に亀裂が走る';
+   if(elapsed>=fractureAt)playCollapseSound();
    if($('headline').textContent!==caption)$('headline').textContent=caption;
    if(elapsed>=collapseLength)engage();
   }
