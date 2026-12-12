@@ -66,7 +66,7 @@ new ResizeObserver(()=>{
  ctx.setTransform(dpr,0,0,dpr,0,0);
 }).observe(canvas);
 const stars=Array.from({length:110},()=>[Math.random(),Math.random(),Math.random()]);
-const collapseLength=6.2, fractureAt=1.85;
+const collapseLength=6.2, fractureAt=1.85, revealAt=4.05;
 const vertices=Array.from({length:6},(_,y)=>Array.from({length:9},(_,x)=>[
  (x+(x===0||x===8?0:.68*(Math.random()-.5)))/8,
  (y+(y===0||y===5?0:.68*(Math.random()-.5)))/5
@@ -90,7 +90,7 @@ function fracture(w,h,time){
  const motion=reduced?0:time;
  const breaking=ease((time-fractureAt)/2.65);
  const cracks=ease((time-.45)/1.35);
- const arrival=ease((time-3.2)/2.6);
+ const arrival=ease((time-revealAt+.24)/1.65);
  ctx.save();ctx.globalAlpha=arrival;cover(landscape,w,h);ctx.restore();
  if(!breaking)cover(cathedral,w,h);
  for(const {points,cx,cy,drift} of fragments){
@@ -117,7 +117,7 @@ function fracture(w,h,time){
   ctx.restore();
  }
  if(!reduced){
-  const pulse=.48*Math.exp(-Math.pow((time-2.05)/.17,2));
+  const pulse=.48*Math.exp(-Math.pow((time-2.05)/.17,2))+.25*Math.exp(-Math.pow((time-revealAt)/.095,2));
   const ring=ease((time-1.78)/1.6);
   ctx.save();ctx.globalAlpha=pulse;ctx.fillStyle='#fff4db';ctx.fillRect(0,0,w,h);ctx.restore();
   if(ring>0&&ring<1){
@@ -233,14 +233,35 @@ function prepareCollapseSound(){
   if(!soundBuffer)collapseBytes.then(bytes=>bytes&&soundContext.decodeAudioData(bytes.slice(0))).then(buffer=>{soundBuffer=buffer;}).catch(()=>{});
  }catch{}
 }
+function playRevealCrack(at){
+ const ctx=soundContext,rate=ctx.sampleRate;
+ const buffer=ctx.createBuffer(1,Math.ceil(rate*.31),rate);
+ const samples=buffer.getChannelData(0);
+ let previous=0;
+ for(let i=0;i<samples.length;i++){
+  const t=i/rate,noise=Math.random()*2-1;
+  const tail=t>.064?.29*Math.exp(-(t-.064)*20):0;
+  samples[i]=(noise-previous)*(.34*Math.exp(-t*44)+tail);
+  previous=noise;
+ }
+ const crack=ctx.createBufferSource();
+ const filter=ctx.createBiquadFilter();
+ filter.type='bandpass';filter.frequency.value=1700;filter.Q.value=.65;
+ crack.buffer=buffer;
+ crack.connect(filter);filter.connect(ctx.destination);
+ crack.start(at);
+}
 function playCollapseSound(){
  if(soundPlayed)return;
  soundPlayed=true;
- if(soundBuffer&&soundContext?.state==='running'){
+ const ready=soundContext?.state==='running';
+ const at=ready?soundContext.currentTime:0;
+ if(ready)playRevealCrack(at);
+ if(soundBuffer&&ready){
   soundSource=soundContext.createBufferSource();
   soundSource.buffer=soundBuffer;
   soundSource.connect(soundContext.destination);
-  soundSource.start();
+  soundSource.start(at);
  }else{collapseSound.play().catch(()=>{});}
 }
 function start(){
@@ -375,8 +396,8 @@ function frame(now){
  if(!paused&&!document.hidden){
   elapsed+=dt;impact=Math.max(0,impact-dt*4);
   if(mode==='collapse'){
-   const caption=elapsed>=4.05?'世界の果て':elapsed>=fractureAt?'世界が壊れる':'聖堂に亀裂が走る';
-   if(elapsed>=fractureAt)playCollapseSound();
+   const caption=elapsed>=revealAt?'世界の果て':elapsed>=fractureAt?'世界が壊れる':'聖堂に亀裂が走る';
+   if(elapsed>=revealAt)playCollapseSound();
    if($('headline').textContent!==caption)$('headline').textContent=caption;
    if(elapsed>=collapseLength)engage();
   }
