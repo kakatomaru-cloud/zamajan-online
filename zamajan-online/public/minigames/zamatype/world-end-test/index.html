@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ザマタイプ｜世界の果て</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#050816;color:#f6f1e7;font:16px system-ui,sans-serif}button,input{font:inherit}button{cursor:pointer;background:#ffe0a6;color:#171223;border:0;padding:.72rem 1.2rem;font-weight:700}button:focus-visible,input:focus-visible{outline:2px solid #92fdff;outline-offset:3px}main{width:min(1040px,100%);margin:auto;padding:clamp(10px,3vw,32px)}header,.stats,.controls{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}header{color:#b6bad2;font-size:.85rem}header input{width:85px;vertical-align:middle}h1{font:600 clamp(2rem,7vw,4.8rem) Georgia,serif;margin:.15em 0 .25em;letter-spacing:.1em}.arena{position:relative;height:clamp(265px,47vh,510px);overflow:hidden;border:1px solid #42466d;background:#0a0a1b}canvas{display:block;width:100%;height:100%}.veil{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#08081865;padding:1.2rem}.veil strong{font-size:clamp(1.5rem,5vw,3rem);text-shadow:0 0 25px #000}.veil p{margin:.55em 0 1.1em}.veil button{justify-self:center}.panel{padding:1rem;background:#111425;border:1px solid #343955}.stats{font-size:.85rem;color:#dadcf0}.bar{height:5px;background:#343756;margin:.7rem 0 .9rem}.bar i{display:block;background:#7af3ff;height:100%;transition:width .15s}.bar.time i{background:#ffc974}.prompt{font:700 clamp(1.05rem,3.2vw,1.7rem) ui-monospace,monospace;letter-spacing:.045em;line-height:1.6;overflow-wrap:anywhere;min-height:2em}.done{color:#79edeb}.next{background:#ffe2ac;color:#171224}.controls input{flex:1;min-width:10rem;padding:.65rem;background:#080b18;color:white;border:1px solid #646992}.hint{color:#c2c5dd;font-size:.82rem;margin:.65em 0 0;min-height:1.5em} [hidden]{display:none!important}
+*{box-sizing:border-box}body{margin:0;background:#050816;color:#f6f1e7;font:16px system-ui,sans-serif}button,input{font:inherit}button{cursor:pointer;background:#ffe0a6;color:#171223;border:0;padding:.72rem 1.2rem;font-weight:700}button:focus-visible,input:focus-visible{outline:2px solid #92fdff;outline-offset:3px}main{width:min(1040px,100%);margin:auto;padding:clamp(10px,3vw,32px)}header,.stats,.controls{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}header{color:#b6bad2;font-size:.85rem}header input{width:85px;vertical-align:middle}h1{font:600 clamp(2rem,7vw,4.8rem) Georgia,serif;margin:.15em 0 .25em;letter-spacing:.1em}.arena{position:relative;height:clamp(265px,47vh,510px);overflow:hidden;border:1px solid #42466d;background:#0a0a1b}canvas{display:block;width:100%;height:100%}.veil{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#08081865;padding:1.2rem}.veil strong{font-size:clamp(1.5rem,5vw,3rem);text-shadow:0 0 25px #000}.veil p{margin:.55em 0 1.1em}.veil button{justify-self:center}.panel{padding:1rem;background:#111425;border:1px solid #343955}.stats{font-size:.85rem;color:#dadcf0}.bar{height:5px;background:#343756;margin:.7rem 0 .9rem}.bar i{display:block;background:#7af3ff;height:100%;transition:width .15s}.bar.time i{background:#ffc974}.label{font-weight:700;color:#ffde9e;line-height:1.55}.prompt{font:700 clamp(1.05rem,3.2vw,1.7rem) ui-monospace,monospace;letter-spacing:.045em;line-height:1.6;overflow-wrap:anywhere;min-height:2em}.done{color:#79edeb}.next{background:#ffe2ac;color:#171224}.controls input{flex:1;min-width:10rem;padding:.65rem;background:#080b18;color:white;border:1px solid #646992}.hint{color:#c2c5dd;font-size:.82rem;margin:.65em 0 0;min-height:1.5em} [hidden]{display:none!important}
 </style>
 <main>
 <header><span>ザマタイプ / 5周目クリア後</span><label>BGM <input id="volume" type="range" min="0" max="100" value="10"></label></header>
@@ -13,19 +13,42 @@
 <section class="panel" aria-label="戦闘">
 <div class="stats"><span id="form">開戦前</span><span id="progress">入力 0 / 0</span><span id="clock">残り 3:00</span><span id="miss">ミス 0</span></div>
 <div class="bar"><i id="bossBar" style="width:100%"></i></div><div class="bar time"><i id="timeBar" style="width:100%"></i></div>
-<div id="prompt" class="prompt">―</div>
+<div id="label" class="label"></div><div id="prompt" class="prompt">―</div>
 <div class="controls"><input id="entry" aria-label="お題の入力" placeholder="半角英数字で入力" autocomplete="off" autocapitalize="off" spellcheck="false" disabled><button id="pause" disabled>一時停止</button></div>
-<p id="hint" class="hint" role="status">英字を打ち、数字は表示順に入力します。Enterは不要です。</p>
+<p id="hint" class="hint" role="status">短文と長文をローマ字で入力します。数字入りのお題もあります。</p>
 </section>
 </main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const forms=[
- {name:'第一形態 · 断層',kind:'文字と数字を交互に刻め',color:'#76eef5',words:['SEKAI','HIKARI','KIOKU','JIKAN','KYOAKU','KAKERA','RAIMEI','HORIZON','RIFT','ABYSS','KYOUKAI','TRACE']},
- {name:'第二形態 · 反転',kind:'数字を逆順に入力し、反転を破れ',color:'#eb9bff',words:['KAGE','GYAKUTEN','SHINKAI','NEBULA','REVERSE','TOKEI','RASETSU','RINNE','MIRROR','KURAYAMI','MUGEN','AFTERIMAGE']},
- {name:'第三形態 · 終端',kind:'文字列の間に割り込む数字を打て',color:'#ffbf76',words:['SAIGO','SAISEI','ZANKYOU','TENCHI','SHINSEI','ECHO','ETERNITY','SEKAINOHATE','ZERO','ASHITA','KIBOU','ORIGIN']}
+ {name:'第一形態 · 断層',color:'#a0eaff'},
+ {name:'第二形態 · 反転',color:'#dcadff'},
+ {name:'第三形態 · 終端',color:'#ffcd83'}
 ];
+// Each theme has one short, medium, and long prompt.
+const topics=[
+ ['冒険',[
+  ['古い地図','furui chizu'],['夜明けの港で船を待つ','yoake no minato de fune wo matsu'],
+  ['旅人は最後の灯りを頼りに、谷の向こうの街を目指した。','tabibito wa saigo no akari wo tayori ni tani no mukou no machi wo mezashita']]],
+ ['仕事',[
+  ['資料を共有','shiryou wo kyouyuu'],['会議は午後3時に始まります','kaigi wa gogo 3 ji ni hajimarimasu'],
+  ['確認した資料をまとめ、明日の打ち合わせまでに担当者へ送ってください。','kakunin shita shiryou wo matome ashita no uchiawase made ni tantousha e okutte kudasai']]],
+ ['日常',[
+  ['朝の散歩','asa no sanpo'],['窓を開けて風を入れる','mado wo akete kaze wo ireru'],
+  ['雨が上がるのを待って、近所のパン屋まで歩くことにした。','ame ga agaru no wo matte kinjo no panya made aruku koto ni shita']]],
+ ['料理',[
+  ['だしを取る','dashi wo toru'],['米2合に具材とだしを加える','kome 2 gou ni guzai to dashi wo kuwaeru'],
+  ['鍋が温まったら弱火にして、玉ねぎが透き通るまでゆっくり炒める。','nabe ga atatamattara yowabi ni shite tamanegi ga sukitooru made yukkuri itameru']]],
+ ['科学',[
+  ['月の満ち欠け','tsuki no michikake'],['望遠鏡で土星の輪を観察する','bouenkyou de dosei no wa wo kansatsu suru'],
+  ['遠い星から届く光を調べると、星の温度や成分を知る手がかりが得られる。','tooi hoshi kara todoku hikari wo shiraberu to hoshi no ondo ya seibun wo shiru tegakari ga erareru']]],
+ ['交通',[
+  ['次の停車駅','tsugi no teisha eki'],['列車は8番ホームから出発する','ressha wa 8 ban hoomu kara shuppatsu suru'],
+  ['乗り換えまで時間があるので、駅前の案内所で街の地図を受け取った。','norikae made jikan ga aru node ekimae no annaijo de machi no chizu wo uketotta']]]
+];
+const landscape=new Image();
+landscape.src='world-end.webp';
 const music=new Audio();
 music.loop=true;
 music.volume=.1;
@@ -41,18 +64,20 @@ new ResizeObserver(()=>{
 }).observe(canvas);
 const stars=Array.from({length:110},()=>[Math.random(),Math.random(),Math.random()]);
 const shards=Array.from({length:46},()=>[Math.random(),Math.random(),Math.random()]);
-function digits(){return Array.from({length:4},()=>Math.floor(Math.random()*10)).join('');}
+function shuffled(items){
+ const result=[...items];
+ for(let i=result.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [result[i],result[j]]=[result[j],result[i]];
+ }
+ return result;
+}
 function makeQueue(){
- return forms.map(({words},index)=>{
-  const shuffled=[...words];
-  for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
-  return Array.from({length:6},(_,i)=>{
-   const a=shuffled[i*2],b=shuffled[i*2+1],n=digits(),m=digits();
-   if(index===0)return a+n+b+m;
-   if(index===1)return a+[...n].reverse().join('')+b+[...m].reverse().join('');
-   return [...a+b].map((letter,j)=>letter+(j%2===0?(n+m)[j/2%8]:'')).join('')+m;
-  });
- });
+ const byLength=[0,1,2].map(length=>shuffled(topics.map(([theme,prompts])=>{
+  const [label,reading]=prompts[length];
+  return {theme,label,word:reading.replaceAll(' ','').toUpperCase()};
+ })));
+ return forms.map((_,index)=>shuffled(byLength.flatMap(group=>group.slice(index*2,index*2+2))));
 }
 function update(){
  $('form').textContent=mode==='fight'?forms[phase].name:mode==='collapse'?'世界崩壊':mode==='shift'?'形態変化':mode==='won'?'撃破':'開戦前';
@@ -61,19 +86,17 @@ function update(){
  const seconds=Math.ceil(remaining);
  $('clock').textContent='残り '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
  $('timeBar').style.width=remaining/180*100+'%';
- const rows=queue[phase]??[],word=rows[row]??'';
- const phaseLength=rows.reduce((n,line)=>n+line.length,0);
- const phaseDone=rows.slice(0,row).reduce((n,line)=>n+line.length,0)+cursor;
+ const rows=queue[phase]??[],question=rows[row],word=question?.word??'';
+ const phaseLength=rows.reduce((n,line)=>n+line.word.length,0);
+ const phaseDone=rows.slice(0,row).reduce((n,line)=>n+line.word.length,0)+cursor;
  $('bossBar').style.width=(phaseLength?Math.max(0,1-phaseDone/phaseLength):1)*100+'%';
- if(mode!=='fight'){$('prompt').textContent='―';return;}
+ if(mode!=='fight'||!question){$('prompt').textContent='―';$('label').textContent='';return;}
+ $('label').textContent=question.theme+' · '+question.label;
  const done=document.createElement('span'),next=document.createElement('span');
  done.className='done';next.className='next';
  done.textContent=word.slice(0,cursor);next.textContent=word[cursor]??'';
  $('prompt').replaceChildren(done,next,word.slice(cursor+1));
- if(phase===1){
-  const cipher=word.replace(/\d+/g,group=>[...group].reverse().join(''));
-  $('hint').textContent='反転前の暗号 '+cipher+'。数字のまとまりごとに逆順に入力。';
- }
+
 }
 function show(title,subtitle,button){
  $('overlay').hidden=false;$('headline').textContent=title;$('subtitle').textContent=subtitle;
@@ -85,7 +108,7 @@ function playMusic(){
  music.play().catch(()=>{$('hint').textContent='BGMを再生できませんでした。音量つまみを操作すると再試行できます。';});
 }
 function start(){
- queue=makeQueue();total=queue.flat().join('').length;
+ queue=makeQueue();total=queue.flat().reduce((count,question)=>count+question.word.length,0);
  phase=row=cursor=misses=completed=elapsed=impact=0;
  remaining=180;paused=false;mode='collapse';
  // Unlock the audio element inside the same gesture that starts the test.
@@ -99,7 +122,7 @@ function engage(){
  mode='fight';elapsed=0;row=cursor=0;
  music.muted=false;playMusic();
  $('overlay').hidden=true;$('entry').disabled=false;$('pause').disabled=false;
- $('hint').textContent=forms[phase].kind+'。光っている次の1文字を入力。';
+ $('hint').textContent='表示されたローマ字と数字を入力。空白・Enterは不要です。';
  $('entry').focus({preventScroll:true});update();
 }
 function finish(won){
@@ -116,13 +139,13 @@ $('pause').addEventListener('click',()=>{
 });
 $('entry').addEventListener('input',event=>{
  if(event.isComposing)return;
- const value=$('entry').value.normalize('NFKC').toUpperCase();
+ const value=$('entry').value.normalize('NFKC').toUpperCase().replace(/\s/g,'');
  $('entry').value='';
  if(mode!=='fight'||paused)return;
  for(const char of value){
-  if(char!==queue[phase][row][cursor]){misses++;continue;}
+  if(char!==queue[phase][row].word[cursor]){misses++;continue;}
   cursor++;completed++;impact=1;
-  if(cursor<queue[phase][row].length)continue;
+  if(cursor<queue[phase][row].word.length)continue;
   cursor=0;row++;
   if(row<queue[phase].length)continue;
   if(phase===forms.length-1){finish(true);return;}
@@ -134,10 +157,19 @@ $('entry').addEventListener('input',event=>{
 });
 function draw(time){
  const w=width,h=height,x=w/2,y=h*.49,t=reduced?0:time,scale=Math.min(w,h);
+ if(w<2||h<2)return;
  const color=forms[phase].color;
  const bg=ctx.createRadialGradient(x,y,5,x,y,w*.7);
  bg.addColorStop(0,['#203452','#321445','#593122'][phase]);bg.addColorStop(1,'#050612');
  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ if(landscape.complete&&landscape.naturalWidth){
+  const zoom=Math.max(w/landscape.naturalWidth,h/landscape.naturalHeight)*(1.04+.035*phase);
+  const iw=landscape.naturalWidth*zoom,ih=landscape.naturalHeight*zoom;
+  const px=(w-iw)/2+Math.sin(t*.48)*w*.014,py=(h-ih)/2+Math.sin(t*.62)*h*.012;
+  ctx.drawImage(landscape,px,py,iw,ih);
+  ctx.fillStyle=['#0c1d3522','#45135f51','#792c2047'][phase];
+  ctx.fillRect(0,0,w,h);
+ }
  for(const [u,v,s] of stars){
   ctx.globalAlpha=.2+s*.65;ctx.fillStyle=color;
   ctx.fillRect((u*w+t*(10+s*64))%w,(v*h+t*(s+1)*7)%h,1+s*2,1+s*2);
@@ -160,14 +192,15 @@ function draw(time){
  }
  if(mode==='won')return;
  ctx.save();ctx.translate(x,y+Math.sin(t*2)*h*.04);ctx.strokeStyle=color;ctx.shadowColor=color;ctx.shadowBlur=16+impact*22;
- const radius=scale*(.17+phase*.017);
+ const radius=scale*(.24+phase*.027);
  for(let ring=0;ring<4;ring++){
   ctx.save();ctx.rotate(t*(ring%2?-.5:.6)+ring*.7);
   ctx.beginPath();ctx.ellipse(0,0,radius*(1.1+ring*.25),radius*(.37+ring*.11),0,0,Math.PI*2);
-  ctx.globalAlpha=.75-ring*.14;ctx.lineWidth=1+ring*.6;ctx.stroke();ctx.restore();
+  ctx.globalAlpha=.29-ring*.045;ctx.lineWidth=1+ring*.6;ctx.stroke();ctx.restore();
  }
  ctx.globalAlpha=1;
  const count=[6,4,9][phase];
+ if(landscape.complete&&landscape.naturalWidth){ctx.restore();return;}
  ctx.rotate(t*.31);ctx.beginPath();
  for(let i=0;i<count*2;i++){
   const a=i*Math.PI/count,r=radius*(i%2?.49:1)*(1+impact*.12);
