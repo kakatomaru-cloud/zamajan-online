@@ -52,7 +52,8 @@ const landscape=new Image();
 landscape.src='world-end.webp';
 const cathedral=new Image();
 cathedral.src='../boss-sanctuary.webp';
-const music=new Audio();
+const music=new Audio('lastboss1.mp3');
+music.preload='auto';
 music.loop=true;
 music.volume=.1;
 let mode='ready',phase=0,row=0,cursor=0,misses=0,elapsed=0,remaining=180,last=null,impact=0,paused=false,queue=[],total=0,completed=0;
@@ -207,10 +208,22 @@ function show(title,subtitle,button){
  $('overlay').hidden=false;$('headline').textContent=title;$('subtitle').textContent=subtitle;
  $('start').hidden=!button;if(button)$('start').textContent=button;
 }
+function resumeMusic(){
+ music.play().catch(()=>{$('hint').textContent='BGMを再生できませんでした。音量つまみを操作すると再試行できます。';});
+}
+let firstTrackStarted=false;
+function startFractureMusic(){
+ if(firstTrackStarted)return;
+ firstTrackStarted=true;
+ music.currentTime=0;
+ music.muted=false;
+ resumeMusic();
+}
 function playMusic(){
  const track='lastboss'+(phase+1)+'.mp3';
- music.src=track;
- music.play().catch(()=>{$('hint').textContent='BGMを再生できませんでした。音量つまみを操作すると再試行できます。';});
+ if(!music.src.endsWith('/'+track)&&music.getAttribute('src')!==track)music.src=track;
+ else music.currentTime=0;
+ resumeMusic();
 }
 const collapseSound=new Audio('sen_ge_garagara01.mp3');
 collapseSound.preload='auto';
@@ -273,7 +286,9 @@ function start(){
  phase=row=cursor=misses=completed=elapsed=impact=0;
  remaining=180;paused=false;mode='collapse';
  // Unlock the audio element inside the same gesture that starts the test.
- music.src='lastboss1.mp3';music.muted=true;
+ firstTrackStarted=false;
+ if(music.getAttribute('src')!=='lastboss1.mp3')music.src='lastboss1.mp3';
+ music.currentTime=0;music.muted=true;
  const attempt=music.play();attempt?.catch(()=>{});
  $('entry').disabled=true;$('pause').disabled=true;$('pause').textContent='一時停止';
  $('overlay').classList.add('cutscene');
@@ -282,7 +297,8 @@ function start(){
 }
 function engage(){
  mode='fight';elapsed=0;row=cursor=0;resetEntry();
- music.muted=false;playMusic();
+ if(phase===0)startFractureMusic();
+ else playMusic();
  $('overlay').classList.remove('cutscene');$('overlay').hidden=true;$('entry').disabled=false;$('pause').disabled=false;
  $('hint').textContent='日本語は変換確定後にEnterか送信。ローマ字はそのまま入力。';
  $('entry').focus({preventScroll:true});update();
@@ -400,7 +416,7 @@ function frame(now){
   elapsed+=dt;impact=Math.max(0,impact-dt*4);
   if(mode==='collapse'){
    const caption=elapsed>=revealAt?'世界の果て':elapsed>=fractureAt?'世界が壊れる':'聖堂に亀裂が走る';
-   if(elapsed>=fractureAt)playFractureCrack();
+   if(elapsed>=fractureAt){playFractureCrack();startFractureMusic();}
    if(elapsed>=revealAt)playCollapseSound();
    if($('headline').textContent!==caption)$('headline').textContent=caption;
    if(elapsed>=collapseLength)engage();
