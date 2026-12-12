@@ -214,7 +214,7 @@ function playMusic(){
 }
 const collapseSound=new Audio('sen_ge_garagara01.mp3');
 collapseSound.preload='auto';
-let soundPlayed=false,soundContext,soundBuffer,soundSource;
+let crackPlayed=false,soundPlayed=false,soundContext,soundBuffer,soundSource;
 const collapseBytes=fetch('sen_ge_garagara01.mp3').then(response=>{
  if(!response.ok)throw Error('Collapse sound unavailable');
  return response.arrayBuffer();
@@ -225,6 +225,7 @@ function prepareCollapseSound(){
  collapseSound.pause();
  collapseSound.currentTime=0;
  soundPlayed=false;
+ crackPlayed=false;
  try{
   const AudioContextClass=globalThis.AudioContext??globalThis.webkitAudioContext;
   if(!AudioContextClass)return;
@@ -233,7 +234,10 @@ function prepareCollapseSound(){
   if(!soundBuffer)collapseBytes.then(bytes=>bytes&&soundContext.decodeAudioData(bytes.slice(0))).then(buffer=>{soundBuffer=buffer;}).catch(()=>{});
  }catch{}
 }
-function playRevealCrack(at){
+function playFractureCrack(){
+ if(crackPlayed||soundContext?.state!=='running')return;
+ crackPlayed=true;
+ const at=soundContext.currentTime;
  const ctx=soundContext,rate=ctx.sampleRate;
  const buffer=ctx.createBuffer(1,Math.ceil(rate*.31),rate);
  const samples=buffer.getChannelData(0);
@@ -256,7 +260,6 @@ function playCollapseSound(){
  soundPlayed=true;
  const ready=soundContext?.state==='running';
  const at=ready?soundContext.currentTime:0;
- if(ready)playRevealCrack(at);
  if(soundBuffer&&ready){
   soundSource=soundContext.createBufferSource();
   soundSource.buffer=soundBuffer;
@@ -397,6 +400,7 @@ function frame(now){
   elapsed+=dt;impact=Math.max(0,impact-dt*4);
   if(mode==='collapse'){
    const caption=elapsed>=revealAt?'世界の果て':elapsed>=fractureAt?'世界が壊れる':'聖堂に亀裂が走る';
+   if(elapsed>=fractureAt)playFractureCrack();
    if(elapsed>=revealAt)playCollapseSound();
    if($('headline').textContent!==caption)$('headline').textContent=caption;
    if(elapsed>=collapseLength)engage();
