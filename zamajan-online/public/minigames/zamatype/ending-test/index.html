@@ -5,12 +5,18 @@
 <title>ザマタイプ｜エンディングテスト</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#f4ead7;background:#0b0c16;font:16px system-ui,sans-serif}main{max-width:920px;margin:auto;padding:clamp(12px,4vw,52px)}header{color:#ecd5a2;letter-spacing:.13em}h1{font:600 clamp(1.75rem,6vw,3.4rem) serif;margin:.15em 0 .65em}.stage{position:relative;background:linear-gradient(#090e24d8,#101329eb),url('../world-end-test/world-end-ruin.webp') center/cover;border:1px solid #80694a}.stage:after{content:'';pointer-events:none;position:absolute;inset:0;background:linear-gradient(#0a0e1dbb,transparent 16%,transparent 82%,#0a0e1dbb)}#scroll{height:clamp(230px,52svh,520px);overflow:auto;overscroll-behavior:contain;scrollbar-color:#897554 #171a2b}#story{max-width:42em;margin:auto;padding:clamp(36px,7vh,76px) clamp(16px,5vw,64px)}p.line{font:clamp(1rem,2.6vw,1.38rem)/1.95 serif;margin:0 0 1.55em;scroll-margin:2rem;color:#f6eedf}.line:not(.current){opacity:.82}.ink{color:#85fff0;font-weight:700;text-shadow:0 0 10px #79e8cf46}.next{border-bottom:2px solid #ffd892}.controls,.typing{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;margin-top:.8rem}button,textarea{font:inherit}button{border:1px solid #ba9e73;background:#eddbb6;color:#201828;padding:.5rem .85rem;cursor:pointer}button:disabled{opacity:.45}button:focus-visible,textarea:focus-visible{outline:2px solid #71fad7;outline-offset:2px}textarea{flex:1;min-width:12rem;min-height:3rem;resize:vertical;padding:.55rem;background:#161a2d;color:white;border:1px solid #726648}.hint{font-size:.84rem;color:#e0cfae;margin:.6rem 0}.tag{color:#8df5df}.typing[hidden]{display:none}
+.result[hidden],.stage[hidden],.controls[hidden]{display:none}
+.result{min-height:clamp(230px,52svh,520px);display:grid;place-content:center;text-align:center;padding:1.5rem;background:radial-gradient(ellipse at 50% 80%,#35152166,transparent 68%),linear-gradient(#060711b3,#090710f2),url('../world-end-test/world-end-ruin.webp') center/cover;border:1px solid #7f474e;animation:result-in .85s ease-out}
+.result small{color:#ffafb0;letter-spacing:.3em}.result h2{font:700 clamp(1.6rem,6vw,3.4rem) serif;margin:.65em 0 1em;color:#fff0e3}.result button{justify-self:center}
+body.game-over h1,body.game-over #hint{display:none}
+@keyframes result-in{from{opacity:0}to{opacity:1}}@media(prefers-reduced-motion:reduce){.result{animation:none}}
 </style>
 <main>
 <header>ザマタイプ ／ 世界の果て 撃破</header>
 <h1>夜明けを継ぐ者たち</h1>
 <div class="stage"><div id="scroll" tabindex="0" aria-label="エンディング原稿"><article id="story"></article></div></div>
-<div class="controls"><button id="start">エンディング開始</button><button id="pause" disabled>一時停止</button><button id="follow" disabled>スクロール位置へ</button><label>BGM <input id="volume" type="range" min="0" max="100" value="24"></label></div>
+<section id="result" class="result" aria-labelledby="resultTitle" hidden><small>GAME OVER</small><h2 id="resultTitle">世界は救われなかった</h2><button id="retry">もう一度挑戦</button></section>
+<div class="controls" id="controls"><button id="start">エンディング開始</button><button id="pause" disabled>一時停止</button><button id="follow" disabled>スクロール位置へ</button><label>BGM <input id="volume" type="range" min="0" max="100" value="24"></label></div>
 <div class="typing" id="typing" hidden><textarea id="entry" rows="2" aria-label="物語を入力" placeholder="黄色い下線の段落を入力"></textarea><button id="send">入力を確定</button></div>
 <p id="hint" class="hint" role="status">音楽が終わるまでに、最後の段落まで入力してください。</p>
 <audio id="music" src="ending.mp3" preload="auto"></audio>
@@ -64,7 +70,9 @@ function nextRead(){
  if(!manual)follow(read);
 }
 function start(){
- document.querySelector('h1').textContent='夜明けを継ぐ者たち';
+ document.body.classList.remove('game-over');
+ $('result').hidden=true;
+ document.querySelector('.stage').hidden=$('controls').hidden=false;
  typed=read=elapsed=last=0;started=true;paused=readingDone=manual=composing=false;imeAt=-Infinity;
  if(music.getAttribute('src')!=='ending.mp3')music.src='ending.mp3';
  music.currentTime=0;music.play().catch(()=>{$('hint').textContent='音楽を再生できませんでした。';});
@@ -82,8 +90,10 @@ function resolveEnding(){
   $('hint').textContent='全文入力完了。世界は救われた。';
   return;
  }
- document.querySelector('h1').textContent='世界は救われなかった';
- $('hint').textContent='時間切れ ／ GAME OVER';
+ document.body.classList.add('game-over');
+ document.querySelector('.stage').hidden=$('controls').hidden=$('typing').hidden=true;
+ $('result').hidden=false;
+ $('retry').focus({preventScroll:true});
  music.src='../game-over.mp3';
  music.play().catch(()=>{});
 }
@@ -97,6 +107,7 @@ function frame(now){
  requestAnimationFrame(frame);
 }
 $('start').onclick=start;
+$('retry').onclick=start;
 $('follow').onclick=()=>{manual=false;follow(Math.min(read,story.length-1));};
 $('pause').onclick=()=>{
  if(!started)return;
