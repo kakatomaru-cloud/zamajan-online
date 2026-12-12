@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ザマタイプ｜エンディングテスト</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f4ead7;background:#0b0c16;font:16px system-ui,sans-serif}main{max-width:920px;margin:auto;padding:clamp(12px,4vw,52px)}header{color:#ecd5a2;letter-spacing:.13em}h1{font:600 clamp(1.75rem,6vw,3.4rem) serif;margin:.15em 0 .65em}.stage{position:relative;background:linear-gradient(#090e24d8,#101329eb),url('../world-end-test/world-end-ruin.webp') center/cover;border:1px solid #80694a}.stage:after{content:'';pointer-events:none;position:absolute;inset:0;background:linear-gradient(#0a0e1dbb,transparent 16%,transparent 82%,#0a0e1dbb)}#scroll{height:clamp(230px,52svh,520px);overflow:auto;overscroll-behavior:contain;scrollbar-color:#897554 #171a2b}#story{max-width:42em;margin:auto;padding:clamp(36px,7vh,76px) clamp(16px,5vw,64px)}p.line{font:clamp(1rem,2.6vw,1.38rem)/1.95 serif;margin:0 0 1.55em;scroll-margin:2rem;color:#f6eedf}.line:not(.current){opacity:.82}.ink{color:#85fff0;font-weight:700;text-shadow:0 0 10px #79e8cf46}.next{border-bottom:2px solid #ffd892}.controls,.typing{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;margin-top:.8rem}button,textarea{font:inherit}button{border:1px solid #ba9e73;background:#eddbb6;color:#201828;padding:.5rem .85rem;cursor:pointer}button:disabled{opacity:.45}button:focus-visible,textarea:focus-visible{outline:2px solid #71fad7;outline-offset:2px}textarea{flex:1;min-width:12rem;min-height:3rem;resize:vertical;padding:.55rem;background:#161a2d;color:white;border:1px solid #726648}.hint{font-size:.84rem;color:#e0cfae;margin:.6rem 0}.tag{color:#8df5df}.typing[hidden]{display:none}
+</style>
+<main>
+<header>ザマタイプ ／ 世界の果て 撃破</header>
+<h1>夜明けを継ぐ者たち</h1>
+<div class="stage"><div id="scroll" tabindex="0" aria-label="エンディング原稿"><article id="story"></article></div></div>
+<div class="controls"><button id="start">エンディング開始</button><button id="pause" disabled>一時停止</button><button id="follow" disabled>朗読位置へ</button><label><input id="voice" type="checkbox" checked> ナレーション</label><label>BGM <input id="volume" type="range" min="0" max="100" value="24"></label></div>
+<div class="typing" id="typing" hidden><textarea id="entry" rows="2" aria-label="物語を入力" placeholder="黄色い下線の段落を入力"></textarea><button id="send">入力を確定</button></div>
+<p id="hint" class="hint" role="status">開始すると、音楽とナレーションに合わせて物語が流れます。</p>
+<audio id="music" src="ending.mp3" preload="auto" loop></audio>
+</main>
+<script>
+const story=[
+'世界は救われた。しかし心の中に闇がある限り、世界に再び夜が訪れることを、旅人たちは知っていた。闇は遠い彼方からやって来る怪物ではない。言えなかった言葉や、助けを求める声から目をそらした記憶にも、静かに根を張るものだからだ。',
+'最後の一撃が届いたとき、「世界の果て」は声を上げなかった。砕けた冠の下から、ひとすじの光がこぼれた。それは、倒れた王がかつて帰るはずだった場所を思い出したかのように、長い夜の向こうへと消えていった。',
+'崩れた聖堂から出ると、東の空に細い金色の線が引かれていた。鐘楼を失った町には、朝を告げる鐘の音が届かない。代わりに、どこかで井戸のつるべが鳴り、戸を開けた人が、通りの向こうの隣人に声をかけた。',
+'それからの日々は、英雄譚に残るほど華やかではなかった。川に渡し板を置き、泥の中から鍋を拾い、焼けた塀のそばに名前のない花を植えた。小さな仕事が一つ終わるたび、町から失われたものの輪郭が、少しずつ見えてきた。',
+'広場には、帰らなかった人のための席が一つ残された。誰もその椅子を片づけようとは言わなかった。雨が降れば軒下へ運び、晴れたらまた外に置く。そうしているうちに、座る人のいない椅子の隣で、人々はよく話をするようになった。',
+'ある夕方、まだ字を習い始めたばかりの子が、旅人に尋ねた。夜がもう一度来たら、今度は誰が戦うの。旅人は剣の柄から手を離し、少し考えて答えた。誰か一人に任せず、いちばん近くで困っている人に、まず声をかけよう。',
+'子どもは返事のかわりに、手にしていた紙を広げた。そこには、遠くにいる友だちへの手紙が、覚えたての字で書かれていた。雨でにじんだ行もあったが、最後の一行だけは読めた。明日、会いに行く。旅人はその一行を、ゆっくり読み返した。',
+'やがて仲間たちは別々の道を歩き始めた。港に残って舟を直す者もいれば、焼けた森の向こうまで薬を届ける者もいた。旅の途中で書いた手紙には、勝利の話より、食事や天気や、誰かが無事だったという知らせのほうが多かった。',
+'遠い場所では、いまも雨の夜に灯りが消える。そのたびに誰かが扉をたたき、隣の明かりを分けてもらう。世界を救った日のことを知らない人も、差し出された火を手に、次の家まで歩いていく。旅人たちが守りたかったのは、その光景だった。',
+'夜明けの街道で、旅人は最後に一度だけ振り返った。窓の明かりの下で、例の子が新しい手紙を書いている。今度の宛先は見えなかった。旅人は手を振り、まだ誰の足跡もない朝の道へ踏み出した。'
+];
+const $=id=>document.getElementById(id), music=$('music'), speech=window.speechSynthesis;
+const lines=story.map(text=>{const p=document.createElement('p');p.className='line';p.textContent=text;$('story').append(p);return p;});
+const norm=c=>c.normalize('NFKC').replace(/[\s、。,.！？!?「」]/g,'');
+let typed=0,read=0,run=0,started=false,paused=false,readingDone=false,job=null,elapsed=0,last=0,manual=false,composing=false,imeAt=-Infinity;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+speech?.getVoices();
+function follow(index){const target=lines[index],view=$('scroll');if(target)view.scrollTo({top:target.offsetTop-view.offsetTop-36,behavior:reduced?'instant':'smooth'});}
+function paint(index,count){
+ const target=lines[index],chars=[...story[index]],done=document.createElement('span'),next=document.createElement('span');
+ done.className='ink';next.className='next';
+ done.textContent=chars.slice(0,count).join('');next.textContent=chars[count]??'';
+ target.replaceChildren(done,next,chars.slice(count+1).join(''));
+}
+function progress(value,text){
+ const answer=norm(value),chars=[...text];let count=0,offset=0;
+ for(const char of chars){
+  const expected=norm(char);
+  if(expected&&!answer.startsWith(expected,offset))break;
+  offset+=expected.length;count++;
+ }
+ return {count,complete:answer===norm(text)};
+}
+function updateInput(commit=false){
+ if(!started||paused||composing||typed>=story.length)return;
+ const result=progress($('entry').value,story[typed]);
+ paint(typed,result.count);
+ if(commit&&result.complete){
+  lines[typed].classList.remove('current');typed++;$('entry').value='';
+  if(typed===story.length){
+   $('entry').disabled=$('send').disabled=true;
+   $('hint').textContent='全文の入力が完了しました。';return;
+  }
+  lines[typed].classList.add('current');paint(typed,0);
+ }
+ $('hint').textContent='入力 '+(typed+1)+' / '+story.length+' 段落 · 変換確定後にEnterか「入力を確定」';
+}
+function stopSpeech(){const previous=job;job=null;if(previous)speech?.cancel();}
+function nextRead(){
+ read++;elapsed=0;
+ if(read>=story.length){readingDone=true;return;}
+ readParagraph();
+}
+function readParagraph(){
+ if(!manual)follow(read);
+ if(!$('voice').checked||!speech||!window.SpeechSynthesisUtterance)return;
+ const token=run,utterance=new SpeechSynthesisUtterance(story[read]);
+ const voices=speech.getVoices().filter(v=>/^ja/i.test(v.lang));
+ utterance.voice=voices.find(v=>/otoya|keita|ichiro|daichi|naoki/i.test(v.name))??voices[0]??null;
+ utterance.lang='ja-JP';utterance.rate=.91;utterance.pitch=.86;utterance.volume=.95;
+ job=utterance;
+ utterance.onend=()=>{if(token===run&&job===utterance){job=null;nextRead();}};
+ utterance.onerror=()=>{if(token===run&&job===utterance)job=null;};
+ speech.speak(utterance);
+}
+function start(){
+ run++;stopSpeech();typed=read=elapsed=last=0;started=true;paused=readingDone=manual=composing=false;imeAt=-Infinity;
+ music.currentTime=0;music.play().catch(()=>{$('hint').textContent='音楽を再生できませんでした。';});
+ lines.forEach((p,i)=>{p.classList.toggle('current',i===0);p.textContent=story[i];});
+ $('typing').hidden=false;$('entry').value='';$('entry').disabled=$('send').disabled=$('pause').disabled=false;
+ $('follow').disabled=false;$('pause').textContent='一時停止';$('start').textContent='最初から再生';
+ paint(0,0);updateInput();readParagraph();
+}
+function frame(now){
+ const dt=last?Math.min(.1,(now-last)/1000):0;last=now;
+ if(started&&!paused&&!readingDone){
+  elapsed+=dt;
+  if(!job&&elapsed>Math.max(5,story[read].length/6.3))nextRead();
+ }
+ requestAnimationFrame(frame);
+}
+$('start').onclick=start;
+$('follow').onclick=()=>{manual=false;follow(Math.min(read,story.length-1));};
+$('pause').onclick=()=>{
+ if(!started)return;
+ paused=!paused;$('pause').textContent=paused?'再開':'一時停止';
+ $('entry').disabled=paused||typed===story.length;$('send').disabled=$('entry').disabled;
+ if(paused){music.pause();if(job)speech.pause();}
+ else{music.play().catch(()=>{});if(job)speech.resume();}
+};
+$('voice').onchange=()=>{if(!started||readingDone)return;if(!$('voice').checked)stopSpeech();else if(!paused){elapsed=0;readParagraph();}};
+music.volume=.24;$('volume').oninput=event=>{music.volume=Number(event.target.value)/100;};
+$('entry').addEventListener('compositionstart',()=>{composing=true;});
+$('entry').addEventListener('compositionend',()=>{composing=false;imeAt=performance.now();updateInput();});
+$('entry').addEventListener('input',event=>{if(event.isComposing)return;manual=true;follow(typed);updateInput();});
+$('entry').addEventListener('keydown',event=>{
+ if(event.key!=='Enter'||event.isComposing||composing||event.keyCode===229)return;
+ event.preventDefault();if(performance.now()-imeAt<30||event.repeat)return;
+ manual=true;updateInput(true);follow(typed);
+});
+$('send').onclick=()=>{manual=true;updateInput(true);follow(typed);$('entry').focus();};
+requestAnimationFrame(frame);
+</script>
+</html>
