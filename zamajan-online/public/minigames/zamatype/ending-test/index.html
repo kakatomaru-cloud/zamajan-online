@@ -12,16 +12,16 @@
 <div class="stage"><div id="scroll" tabindex="0" aria-label="エンディング原稿"><article id="story"></article></div></div>
 <div class="controls"><button id="start">エンディング開始</button><button id="pause" disabled>一時停止</button><button id="follow" disabled>スクロール位置へ</button><label>BGM <input id="volume" type="range" min="0" max="100" value="24"></label></div>
 <div class="typing" id="typing" hidden><textarea id="entry" rows="2" aria-label="物語を入力" placeholder="黄色い下線の段落を入力"></textarea><button id="send">入力を確定</button></div>
-<p id="hint" class="hint" role="status">開始すると、音楽とともに物語が流れます。</p>
-<audio id="music" src="ending.mp3" preload="auto" loop></audio>
+<p id="hint" class="hint" role="status">音楽が終わるまでに、最後の段落まで入力してください。</p>
+<audio id="music" src="ending.mp3" preload="auto"></audio>
 </main>
 <script>
 const story=[
- "世界は救われた。長い夜を越えた町に朝日が差し、崩れた聖堂の石を、ひとつずつ照らしていく。人々は扉を開け、会えずにいた人の名を呼んだ。返事が聞こえるたび、戦いが終わったのだと、ようやく思えた。",
- "しかし、世界が再び闇に包まれる日は来るかもしれない。悲しみが深い夜には、隣にいる人の顔さえ見えなくなる。恐れから扉を閉ざし、差し伸べられた手に気づかないこともある。闇は、そんな小さなすき間から広がっていく。",
- "だから旅人たちは、平穏な今のうちに、心に光を育てようと約束した。困っている人の話を最後まで聞くこと。間違えたら、明日まで待たずに謝ること。自分の灯りが消えそうな夜には、誰かに助けを求めること。そのどれもが、心に火をともす。",
- "ある夕暮れ、町の子どもが旅人から受け取った灯りを、坂の上の家まで運んだ。戸口で待っていた老人は、その火で自分のろうそくをともし、道を行く人のために窓辺へ置いた。小さな光は、手渡すたびに増えていった。",
- "いつかまた、夜が世界を覆うだろう。そのとき、誰かが窓の灯りを見つけ、もう一歩だけ歩けるように。朝を迎えた今日から、私たちは心の光を育てていく。次の夜明けを、まだ知らない誰かへ手渡すために。"
+ "世界は救われた。町に朝日が差し、聖堂の石を照らした。人々は扉を開け、会えずにいた人の名を呼んだ。返事が聞こえるたび、戦いが終わったのだと、思えた。",
+ "しかし、世界が再び闇に包まれる日は来るかもしれない。恐れから心を閉ざし、差し伸べられた手さえ見えなくなる夜がある。闇はすき間から広がっていく。",
+ "だから旅人たちは、平穏な今のうちに、心に光を育てようと約束した。困っている人の話を聞くこと。間違えたら、明日まで待たずに謝ること。自分の灯りが消えそうな夜には、誰かに助けを求めること。",
+ "町の子どもが坂の上の家まで灯りを運んだ。戸口で待っていた老人は、その火でろうそくをともし、道を行く人のために窓辺へ置いた。光は手渡すたびに増えていった。",
+ "いつかまた、夜が世界を覆うだろう。そのとき、誰かが窓の灯りを見つけ、歩けるように。朝を迎えた今日から、私たちは心の光を育てていく。次の夜明けを、まだ知らない誰かへ手渡すために。"
 ];
 const $=id=>document.getElementById(id), music=$('music');
 const lines=story.map(text=>{const p=document.createElement('p');p.className='line';p.textContent=text;$('story').append(p);return p;});
@@ -64,13 +64,30 @@ function nextRead(){
  if(!manual)follow(read);
 }
 function start(){
+ document.querySelector('h1').textContent='夜明けを継ぐ者たち';
  typed=read=elapsed=last=0;started=true;paused=readingDone=manual=composing=false;imeAt=-Infinity;
+ if(music.getAttribute('src')!=='ending.mp3')music.src='ending.mp3';
  music.currentTime=0;music.play().catch(()=>{$('hint').textContent='音楽を再生できませんでした。';});
  lines.forEach((p,i)=>{p.classList.toggle('current',i===0);p.textContent=story[i];});
  $('typing').hidden=false;$('entry').value='';$('entry').disabled=$('send').disabled=$('pause').disabled=false;
  $('follow').disabled=false;$('pause').textContent='一時停止';$('start').textContent='最初から再生';
  paint(0,0);updateInput();follow(0);
 }
+function resolveEnding(){
+ if(!started)return;
+ if(!composing&&!paused&&typed===story.length-1&&progress($('entry').value,story[typed]).complete)updateInput(true);
+ started=false;readingDone=true;
+ $('entry').disabled=$('send').disabled=$('pause').disabled=true;
+ if(typed===story.length){
+  $('hint').textContent='全文入力完了。世界は救われた。';
+  return;
+ }
+ document.querySelector('h1').textContent='世界は救われなかった';
+ $('hint').textContent='時間切れ ／ GAME OVER';
+ music.src='../game-over.mp3';
+ music.play().catch(()=>{});
+}
+music.addEventListener('ended',resolveEnding);
 function frame(now){
  const dt=last?Math.min(.1,(now-last)/1000):0;last=now;
  if(started&&!paused&&!readingDone){
