@@ -189,7 +189,7 @@ function makeQueue(){
 }
 function update(){
  $('submit').disabled=mode!=='fight'||paused;
- $('form').textContent=mode==='fight'?forms[phase].name:mode==='collapse'?'世界崩壊':mode==='shift'?'形態変化':mode==='won'?'撃破':'開戦前';
+ $('form').textContent=mode==='fight'?forms[phase].name:mode==='collapse'?'世界崩壊':mode==='shift'?'':mode==='won'?'撃破':'開戦前';
  $('progress').textContent='入力 '+completed+' / '+total;
  $('miss').textContent='ミス '+misses;
  const seconds=Math.ceil(remaining);
@@ -343,7 +343,7 @@ function advanceQuestion(){
   phase++;mode='shift';elapsed=0;row=0;
   if(phase===1)remaining=180;
   music.pause();$('entry').disabled=true;$('pause').disabled=true;
-  show(forms[phase].name,'世界の法則が書き換わる');return true;
+  $('overlay').hidden=true;return true;
 }
 
 function submitJapanese(){
@@ -375,6 +375,40 @@ entry.addEventListener('keydown',event=>{
  }
 });
 $('submit').addEventListener('click',submitJapanese);
+const shiftDuration=1.8;
+function drawFormShift(w,h){
+ const progress=Math.min(1,elapsed/shiftDuration);
+ const previous=landscapes[phase-1],next=landscapes[phase];
+ cover(previous,w,h);
+ if(reduced){
+  ctx.save();ctx.globalAlpha=ease(progress);cover(next,w,h);ctx.restore();
+  return;
+ }
+ if(phase===1){
+  const strips=9,stripWidth=w/strips;
+  for(let i=0;i<strips;i++){
+   const edge=Math.abs(i-(strips-1)/2);
+   const opened=ease((progress-.1-edge*.055)/.57);
+   if(!opened)continue;
+   const left=i*stripWidth+stripWidth*(1-opened)*.5;
+   ctx.save();ctx.beginPath();ctx.rect(left,0,stripWidth*opened+1,h);ctx.clip();
+   cover(next,w,h);ctx.restore();
+   if(opened<1){
+    ctx.fillStyle='#d6b0ffbb';ctx.fillRect(left,0,2,h);
+   }
+  }
+ }else{
+  const threshold=ease((progress-.05)/.85);
+  ctx.save();ctx.globalAlpha=threshold;cover(next,w,h);ctx.restore();
+  for(const [u,v,seed] of stars){
+   const lift=threshold*(14+seed*85);
+   ctx.globalAlpha=Math.sin(progress*Math.PI)*(.25+.65*seed);
+   ctx.fillStyle=seed>.45?'#ffdfa2':'#a6ffe7';
+   ctx.fillRect(u*w+Math.sin(progress*4+seed)*lift*.22,v*h-lift,1+seed*3,1+seed*3);
+  }
+  ctx.globalAlpha=1;
+ }
+}
 function draw(time){
  const landscape=landscapes[phase].naturalWidth?landscapes[phase]:landscapes[0];
  const w=width,h=height,x=w/2,y=h*.49,t=reduced?0:time,scale=Math.min(w,h);
@@ -383,6 +417,7 @@ function draw(time){
  const bg=ctx.createRadialGradient(x,y,5,x,y,w*.7);
  bg.addColorStop(0,['#203452','#321445','#593122'][phase]);bg.addColorStop(1,'#050612');
  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ if(mode==='shift'){drawFormShift(w,h);return;}
  if(mode!=='collapse'&&mode!=='ready'&&landscape.complete&&landscape.naturalWidth){
   const zoom=Math.max(w/landscape.naturalWidth,h/landscape.naturalHeight)*(1.04+.035*phase);
   const iw=landscape.naturalWidth*zoom,ih=landscape.naturalHeight*zoom;
@@ -439,7 +474,7 @@ function frame(now){
    if($('headline').textContent!==caption)$('headline').textContent=caption;
    if(elapsed>=collapseLength)engage();
   }
-  if(mode==='shift'&&elapsed>=1.8)engage();
+  if(mode==='shift'&&elapsed>=shiftDuration)engage();
   if(mode==='fight'){
    const before=Math.ceil(remaining);remaining=Math.max(0,remaining-dt);
    if(remaining===0)finish(false);
