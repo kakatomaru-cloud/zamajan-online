@@ -48,8 +48,11 @@ const topics=[
   ['次の停車駅','tsugi no teisha eki'],['列車は8番ホームから出発する','ressha wa 8 ban hoomu kara shuppatsu suru'],
   ['乗り換えまで時間があるので、駅前の案内所で街の地図を受け取った。','norikae made jikan ga aru node ekimae no annaijo de machi no chizu wo uketotta']]]
 ];
-const landscape=new Image();
-landscape.src='world-end.webp';
+const landscapes=['world-end.webp','world-end-reversal.webp','world-end-ruin.webp'].map(path=>{
+ const image=new Image();
+ image.src=path;
+ return image;
+});
 const cathedral=new Image();
 cathedral.src='../boss-sanctuary.webp';
 const music=new Audio('lastboss1.mp3');
@@ -92,7 +95,7 @@ function fracture(w,h,time){
  const breaking=ease((time-fractureAt)/2.65);
  const cracks=ease((time-.45)/1.35);
  const arrival=ease((time-revealAt+.24)/1.65);
- ctx.save();ctx.globalAlpha=arrival;cover(landscape,w,h);ctx.restore();
+ ctx.save();ctx.globalAlpha=arrival;cover(landscapes[0],w,h);ctx.restore();
  if(!breaking)cover(cathedral,w,h);
  for(const {points,cx,cy,drift} of fragments){
   const amount=reduced?0:ease((motion-fractureAt-Math.abs(cx-.5)*1.25)/2.75);
@@ -288,7 +291,7 @@ function start(){
  // Unlock the audio element inside the same gesture that starts the test.
  firstTrackStarted=false;
  if(music.getAttribute('src')!=='lastboss1.mp3')music.src='lastboss1.mp3';
- music.currentTime=0;music.muted=true;
+ music.loop=true;music.currentTime=0;music.muted=true;
  const attempt=music.play();attempt?.catch(()=>{});
  $('entry').disabled=true;$('pause').disabled=true;$('pause').textContent='一時停止';
  $('overlay').classList.add('cutscene');
@@ -305,7 +308,12 @@ function engage(){
 }
 function finish(won){
  mode=won?'won':'lost';$('entry').disabled=true;$('pause').disabled=true;music.pause();
- show(won?'世界の果て 撃破':'世界が閉じた',completed+' / '+total+'文字入力 · ミス '+misses+'回','崩壊から再挑戦');update();
+ if(!won){
+  music.loop=false;
+  music.src='../game-over.mp3';
+  resumeMusic();
+ }
+ show(won?'世界の果て 撃破':'時間切れ · GAME OVER',completed+' / '+total+'文字入力 · ミス '+misses+'回','崩壊から再挑戦');update();
 }
 $('start').addEventListener('click',start);
 $('volume').addEventListener('input',e=>{music.volume=Number(e.target.value)/100;if(mode==='fight'&&!paused&&music.paused)music.play().catch(()=>{});});
@@ -333,6 +341,7 @@ function advanceQuestion(){
   if(row<queue[phase].length)return false;
   if(phase===forms.length-1){finish(true);return true;}
   phase++;mode='shift';elapsed=0;row=0;
+  if(phase===1)remaining=180;
   music.pause();$('entry').disabled=true;$('pause').disabled=true;
   show(forms[phase].name,'世界の法則が書き換わる');return true;
 }
@@ -367,6 +376,7 @@ entry.addEventListener('keydown',event=>{
 });
 $('submit').addEventListener('click',submitJapanese);
 function draw(time){
+ const landscape=landscapes[phase].naturalWidth?landscapes[phase]:landscapes[0];
  const w=width,h=height,x=w/2,y=h*.49,t=reduced?0:time,scale=Math.min(w,h);
  if(w<2||h<2)return;
  const color=forms[phase].color;
@@ -380,6 +390,14 @@ function draw(time){
   ctx.drawImage(landscape,px,py,iw,ih);
   ctx.fillStyle=['#0c1d3522','#45135f51','#792c2047'][phase];
   ctx.fillRect(0,0,w,h);
+  if(phase===2){
+   for(let ray=0;ray<4;ray++){
+    const center=(.23+ray*.18+Math.sin(t*.57+ray)*.075)*w;
+    const glow=ctx.createLinearGradient(center-w*.12,0,center+w*.12,0);
+    glow.addColorStop(0,'#7efce900');glow.addColorStop(.5,'#b4ffdf29');glow.addColorStop(1,'#7efce900');
+    ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+   }
+  }
  }
  for(const [u,v,s] of stars){
   ctx.globalAlpha=.2+s*.65;ctx.fillStyle=color;
