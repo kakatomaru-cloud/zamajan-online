@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ザマタイプ｜世界の果て</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#050816;color:#f6f1e7;font:16px system-ui,sans-serif}button,input{font:inherit}button{cursor:pointer;background:#ffe0a6;color:#171223;border:0;padding:.72rem 1.2rem;font-weight:700}button:focus-visible,input:focus-visible{outline:2px solid #92fdff;outline-offset:3px}main{width:min(1040px,100%);margin:auto;padding:clamp(10px,3vw,32px)}header,.stats,.controls{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}header{color:#b6bad2;font-size:.85rem}header input{width:85px;vertical-align:middle}h1{font:600 clamp(2rem,7vw,4.8rem) Georgia,serif;margin:.15em 0 .25em;letter-spacing:.1em}.arena{position:relative;height:clamp(265px,47vh,510px);overflow:hidden;border:1px solid #42466d;background:#0a0a1b}canvas{display:block;width:100%;height:100%}.veil{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#08081865;padding:1.2rem}.veil strong{font-size:clamp(1.5rem,5vw,3rem);text-shadow:0 0 25px #000}.veil p{margin:.55em 0 1.1em}.veil button{justify-self:center}.panel{padding:1rem;background:#111425;border:1px solid #343955}.stats{font-size:.85rem;color:#dadcf0}.bar{height:5px;background:#343756;margin:.7rem 0 .9rem}.bar i{display:block;background:#7af3ff;height:100%;transition:width .15s}.bar.time i{background:#ffc974}.label{font-weight:700;color:#ffde9e;line-height:1.55}.prompt{font:700 clamp(1.05rem,3.2vw,1.7rem) ui-monospace,monospace;letter-spacing:.045em;line-height:1.6;overflow-wrap:anywhere;min-height:2em}.done{color:#79edeb}.next{background:#ffe2ac;color:#171224}.controls input{flex:1;min-width:10rem;padding:.65rem;background:#080b18;color:white;border:1px solid #646992}.hint{color:#c2c5dd;font-size:.82rem;margin:.65em 0 0;min-height:1.5em} [hidden]{display:none!important}
+*{box-sizing:border-box}body{margin:0;background:#050816;color:#f6f1e7;font:16px system-ui,sans-serif}button,input{font:inherit}button{cursor:pointer;background:#ffe0a6;color:#171223;border:0;padding:.72rem 1.2rem;font-weight:700}button:focus-visible,input:focus-visible{outline:2px solid #92fdff;outline-offset:3px}main{width:min(1040px,100%);margin:auto;padding:clamp(10px,3vw,32px)}header,.stats,.controls{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}header{color:#b6bad2;font-size:.85rem}header input{width:85px;vertical-align:middle}h1{font:600 clamp(2rem,7vw,4.8rem) Georgia,serif;margin:.15em 0 .25em;letter-spacing:.1em}.arena{position:relative;height:clamp(265px,47vh,510px);overflow:hidden;border:1px solid #42466d;background:#0a0a1b}canvas{display:block;width:100%;height:100%}.veil{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#08081865;padding:1.2rem}.veil.cutscene{align-content:end;background:none;padding-bottom:0}.veil.cutscene strong{font-family:serif;letter-spacing:.12em;color:#ffe5b7}.veil strong{font-size:clamp(1.5rem,5vw,3rem);text-shadow:0 0 25px #000}.veil p{margin:.55em 0 1.1em}.veil button{justify-self:center}.panel{padding:1rem;background:#111425;border:1px solid #343955}.stats{font-size:.85rem;color:#dadcf0}.bar{height:5px;background:#343756;margin:.7rem 0 .9rem}.bar i{display:block;background:#7af3ff;height:100%;transition:width .15s}.bar.time i{background:#ffc974}.label{font-weight:700;color:#ffde9e;line-height:1.55}.prompt{font:700 clamp(1.05rem,3.2vw,1.7rem) ui-monospace,monospace;letter-spacing:.045em;line-height:1.6;overflow-wrap:anywhere;min-height:2em}.done{color:#79edeb}.next{background:#ffe2ac;color:#171224}.controls input{flex:1;min-width:10rem;padding:.65rem;background:#080b18;color:white;border:1px solid #646992}.hint{color:#c2c5dd;font-size:.82rem;margin:.65em 0 0;min-height:1.5em} [hidden]{display:none!important}
 </style>
 <main>
 <header><span>ザマタイプ / 5周目クリア後</span><label>BGM <input id="volume" type="range" min="0" max="100" value="10"></label></header>
@@ -49,6 +49,8 @@ const topics=[
 ];
 const landscape=new Image();
 landscape.src='world-end.webp';
+const cathedral=new Image();
+cathedral.src='../boss-sanctuary.webp';
 const music=new Audio();
 music.loop=true;
 music.volume=.1;
@@ -63,7 +65,69 @@ new ResizeObserver(()=>{
  ctx.setTransform(dpr,0,0,dpr,0,0);
 }).observe(canvas);
 const stars=Array.from({length:110},()=>[Math.random(),Math.random(),Math.random()]);
-const shards=Array.from({length:46},()=>[Math.random(),Math.random(),Math.random()]);
+const collapseLength=6.2;
+const vertices=Array.from({length:6},(_,y)=>Array.from({length:9},(_,x)=>[
+ (x+(x===0||x===8?0:.68*(Math.random()-.5)))/8,
+ (y+(y===0||y===5?0:.68*(Math.random()-.5)))/5
+]));
+const fragments=[];
+for(let y=0;y<5;y++)for(let x=0;x<8;x++){
+ const a=vertices[y][x],b=vertices[y][x+1],c=vertices[y+1][x],d=vertices[y+1][x+1];
+ for(const points of (x+y)%2?[[a,b,c],[b,d,c]]:[[a,b,d],[a,d,c]]){
+  const cx=points.reduce((sum,p)=>sum+p[0],0)/3,cy=points.reduce((sum,p)=>sum+p[1],0)/3;
+  fragments.push({points,cx,cy,drift:Math.random()-.5});
+ }
+}
+const ease=value=>(value=Math.max(0,Math.min(1,value)),value*value*(3-2*value));
+function cover(image,w,h){
+ if(!image.complete||!image.naturalWidth)return;
+ const zoom=Math.max(w/image.naturalWidth,h/image.naturalHeight);
+ const iw=image.naturalWidth*zoom,ih=image.naturalHeight*zoom;
+ ctx.drawImage(image,(w-iw)/2,(h-ih)/2,iw,ih);
+}
+function fracture(w,h,time){
+ const motion=reduced?0:time;
+ const breaking=ease((time-1.85)/2.65);
+ const cracks=ease((time-.45)/1.35);
+ const arrival=ease((time-3.2)/2.6);
+ ctx.save();ctx.globalAlpha=arrival;cover(landscape,w,h);ctx.restore();
+ if(!breaking)cover(cathedral,w,h);
+ for(const {points,cx,cy,drift} of fragments){
+  const amount=reduced?0:ease((motion-1.65-Math.abs(cx-.5)*1.25)/2.75);
+  const fall=amount*amount;
+  ctx.save();
+  ctx.globalAlpha=1-ease((time-3.25+drift*.5)/1.65);
+  ctx.translate((cx-.5)*w*amount*1.04,h*fall*(.42+cy*.71));
+  ctx.translate(cx*w,cy*h);
+  ctx.rotate(amount*drift*1.8);
+  ctx.translate(-cx*w,-cy*h);
+  ctx.beginPath();
+  points.forEach(([x,y],i)=>i?ctx.lineTo(x*w,y*h):ctx.moveTo(x*w,y*h));
+  ctx.closePath();
+  if(breaking){
+   ctx.save();ctx.clip();ctx.fillStyle='#191429';ctx.fillRect(0,0,w,h);cover(cathedral,w,h);ctx.restore();
+  }
+  const wave=ease(cracks*1.9-Math.hypot(cx-.5,cy-.48)*1.1);
+  if(wave){
+   ctx.globalAlpha*=wave;
+   ctx.strokeStyle='#ffdca5';ctx.shadowColor='#ff7d41';ctx.shadowBlur=8;
+   ctx.lineWidth=1.1+amount*2;ctx.stroke();
+  }
+  ctx.restore();
+ }
+ if(!reduced){
+  const pulse=.48*Math.exp(-Math.pow((time-2.05)/.17,2));
+  const ring=ease((time-1.78)/1.6);
+  ctx.save();ctx.globalAlpha=pulse;ctx.fillStyle='#fff4db';ctx.fillRect(0,0,w,h);ctx.restore();
+  if(ring>0&&ring<1){
+   ctx.save();ctx.globalAlpha=(1-ring)*.65;ctx.strokeStyle='#ffe1ab';ctx.lineWidth=3;
+   ctx.beginPath();ctx.ellipse(w*.5,h*.48,Math.max(1,w*.72*ring),Math.max(1,h*.64*ring),0,0,Math.PI*2);ctx.stroke();ctx.restore();
+  }
+ }
+ const shade=ctx.createLinearGradient(0,h*.7,0,h);
+ shade.addColorStop(0,'#07091300');shade.addColorStop(1,'#070913d9');
+ ctx.fillStyle=shade;ctx.fillRect(0,h*.7,w,h*.3);
+}
 function shuffled(items){
  const result=[...items];
  for(let i=result.length-1;i>0;i--){
@@ -115,13 +179,14 @@ function start(){
  music.src='lastboss1.mp3';music.muted=true;
  const attempt=music.play();attempt?.catch(()=>{});
  $('entry').disabled=true;$('pause').disabled=true;$('pause').textContent='一時停止';
- show('世界が崩れる','5周目の戦場が、光の断層に引き裂かれていく');
+ $('overlay').classList.add('cutscene');
+ show('聖堂に亀裂が走る','');
  update();
 }
 function engage(){
  mode='fight';elapsed=0;row=cursor=0;
  music.muted=false;playMusic();
- $('overlay').hidden=true;$('entry').disabled=false;$('pause').disabled=false;
+ $('overlay').classList.remove('cutscene');$('overlay').hidden=true;$('entry').disabled=false;$('pause').disabled=false;
  $('hint').textContent='表示されたローマ字と数字を入力。空白・Enterは不要です。';
  $('entry').focus({preventScroll:true});update();
 }
@@ -162,7 +227,7 @@ function draw(time){
  const bg=ctx.createRadialGradient(x,y,5,x,y,w*.7);
  bg.addColorStop(0,['#203452','#321445','#593122'][phase]);bg.addColorStop(1,'#050612');
  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
- if(landscape.complete&&landscape.naturalWidth){
+ if(mode!=='collapse'&&mode!=='ready'&&landscape.complete&&landscape.naturalWidth){
   const zoom=Math.max(w/landscape.naturalWidth,h/landscape.naturalHeight)*(1.04+.035*phase);
   const iw=landscape.naturalWidth*zoom,ih=landscape.naturalHeight*zoom;
   const px=(w-iw)/2+Math.sin(t*.48)*w*.014,py=(h-ih)/2+Math.sin(t*.62)*h*.012;
@@ -176,18 +241,7 @@ function draw(time){
  }
  ctx.globalAlpha=1;
  if(mode==='collapse'||mode==='ready'){
-  const split=mode==='ready'?0:Math.min(1,elapsed/5);
-  for(const [u,v,s] of shards){
-   const px=u*w+(u-.5)*split*w*.75,py=v*h+split*split*h*(.2+s);
-   const size=scale*(.035+s*.15);
-   ctx.save();ctx.translate(px,py);ctx.rotate(u*3+split*s*7);
-   ctx.fillStyle=s>.55?'#526ba5':'#232848';ctx.strokeStyle='#9bd7fc';
-   ctx.beginPath();ctx.moveTo(-size,-size*.2);ctx.lineTo(size*.45,-size*.62);ctx.lineTo(size,size*.75);ctx.lineTo(-size*.5,size*.55);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
-  }
-  ctx.save();ctx.strokeStyle='#e5feff';ctx.shadowColor='#4fdcff';ctx.shadowBlur=20;
-  ctx.lineWidth=2+split*4;ctx.beginPath();
-  for(let i=0;i<=12;i++){const px=x+Math.sin(i*2.13)*w*(.015+split*.09);i?ctx.lineTo(px,i*h/12):ctx.moveTo(px,0);}
-  ctx.stroke();ctx.restore();
+  fracture(w,h,mode==='collapse'?elapsed:0);
   return;
  }
  if(mode==='won')return;
@@ -214,7 +268,11 @@ function frame(now){
  const dt=last===null?0:Math.min(.1,(now-last)/1000);last=now;
  if(!paused&&!document.hidden){
   elapsed+=dt;impact=Math.max(0,impact-dt*4);
-  if(mode==='collapse'&&elapsed>=5.2)engage();
+  if(mode==='collapse'){
+   const caption=elapsed>=4.05?'世界の果て':elapsed>=1.8?'世界が砕ける':'聖堂に亀裂が走る';
+   if($('headline').textContent!==caption)$('headline').textContent=caption;
+   if(elapsed>=collapseLength)engage();
+  }
   if(mode==='shift'&&elapsed>=1.8)engage();
   if(mode==='fight'){
    const before=Math.ceil(remaining);remaining=Math.max(0,remaining-dt);
