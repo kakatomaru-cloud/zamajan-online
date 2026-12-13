@@ -45,26 +45,7 @@ const forms=[
  {name:'第三形態 · 終端',color:'#ffcd83'}
 ];
 // Each theme has one short, medium, and long prompt.
-const topics=[
- ['冒険',[
-  ['古い地図','furui chizu'],['夜明けの港で船を待つ','yoake no minato de fune wo matsu'],
-  ['旅人は最後の灯りを頼りに、谷の向こうの街を目指した。','tabibito wa saigo no akari wo tayori ni tani no mukou no machi wo mezashita']]],
- ['仕事',[
-  ['資料を共有','shiryou wo kyouyuu'],['会議は午後3時に始まります','kaigi wa gogo 3 ji ni hajimarimasu'],
-  ['確認した資料をまとめ、明日の打ち合わせまでに担当者へ送ってください。','kakunin shita shiryou wo matome ashita no uchiawase made ni tantousha e okutte kudasai']]],
- ['日常',[
-  ['朝の散歩','asa no sanpo'],['窓を開けて風を入れる','mado wo akete kaze wo ireru'],
-  ['雨が上がるのを待って、近所のパン屋まで歩くことにした。','ame ga agaru no wo matte kinjo no panya made aruku koto ni shita']]],
- ['料理',[
-  ['だしを取る','dashi wo toru'],['米2合に具材とだしを加える','kome 2 gou ni guzai to dashi wo kuwaeru'],
-  ['鍋が温まったら弱火にして、玉ねぎが透き通るまでゆっくり炒める。','nabe ga atatamattara yowabi ni shite tamanegi ga sukitooru made yukkuri itameru']]],
- ['科学',[
-  ['月の満ち欠け','tsuki no michikake'],['望遠鏡で土星の輪を観察する','bouenkyou de dosei no wa wo kansatsu suru'],
-  ['遠い星から届く光を調べると、星の温度や成分を知る手がかりが得られる。','tooi hoshi kara todoku hikari wo shiraberu to hoshi no ondo ya seibun wo shiru tegakari ga erareru']]],
- ['交通',[
-  ['次の停車駅','tsugi no teisha eki'],['列車は8番ホームから出発する','ressha wa 8 ban hoomu kara shuppatsu suru'],
-  ['乗り換えまで時間があるので、駅前の案内所で街の地図を受け取った。','norikae made jikan ga aru node ekimae no annaijo de machi no chizu wo uketotta']]]
-];
+const trainingTopics=[["仕事",[["資料","しりょう","shiryou"],["議事録","ぎじろく","gijiroku"],["契約書","けいやくしょ","keiyakusho"],["見積書","みつもりしょ","mitsumorisho"]],[["確認する","かくにんする","kakunin suru"],["整理する","せいりする","seiri suru"],["共有する","きょうゆうする","kyouyuu suru"]]],["料理",[["玉ねぎ","たまねぎ","tamanegi"],["人参","にんじん","ninjin"],["大根","だいこん","daikon"],["かぼちゃ","かぼちゃ","kabocha"]],[["薄く切る","うすくきる","usuku kiru"],["弱火で煮る","よわびでにる","yowabi de niru"],["丁寧に洗う","ていねいにあらう","teinei ni arau"]]],["冒険",[["古い地図","ふるいちず","furui chizu"],["旅の日記","たびのにっき","tabi no nikki"],["星の記録","ほしのきろく","hoshi no kiroku"],["王国の手紙","おうこくのてがみ","oukoku no tegami"]],[["読み返す","よみかえす","yomikaesu"],["書き写す","かきうつす","kakiutsusu"],["取り出す","とりだす","toridasu"]]],["交通",[["時刻表","じこくひょう","jikokuhyou"],["案内板","あんないばん","annaiban"],["路線図","ろせんず","rosenzu"],["切符","きっぷ","kippu"]],[["見直す","みなおす","minaosu"],["探す","さがす","sagasu"],["確かめる","たしかめる","tashikameru"]]],["自然",[["月の形","つきのかたち","tsuki no katachi"],["雲の流れ","くものながれ","kumo no nagare"],["波の動き","なみのうごき","nami no ugoki"],["鳥の姿","とりのすがた","tori no sugata"]],[["観察する","かんさつする","kansatsu suru"],["記録する","きろくする","kiroku suru"],["思い出す","おもいだす","omoidasu"]]],["日常",[["雑誌","ざっし","zasshi"],["写真","しゃしん","shashin"],["手帳","てちょう","techou"],["小説","しょうせつ","shousetsu"]],[["机に置く","つくえにおく","tsukue ni oku"],["箱にしまう","はこにしまう","hako ni shimau"],["棚から出す","たなからだす","tana kara dasu"]]],["学習",[["練習問題","れんしゅうもんだい","renshuu mondai"],["今日の課題","きょうのかだい","kyou no kadai"],["授業の内容","じゅぎょうのないよう","jugyou no naiyou"],["漢字の読み方","かんじのよみかた","kanji no yomikata"]],[["復習する","ふくしゅうする","fukushuu suru"],["調べ直す","しらべなおす","shirabenaosu"],["もう一度確認する","もういちどかくにんする","mou ichido kakunin suru"]]],["創作",[["物語の結末","ものがたりのけつまつ","monogatari no ketsumatsu"],["登場人物","とうじょうじんぶつ","toujou jinbutsu"],["絵の構図","えのこうず","e no kouzu"],["曲の始まり","きょくのはじまり","kyoku no hajimari"]],[["考える","かんがえる","kangaeru"],["見直す","みなおす","minaosu"],["工夫する","くふうする","kufuu suru"]]]];
 const landscapes=['world-end.webp','world-end-reversal.webp','world-end-ruin.webp'].map(path=>{
  const image=new Image();
  image.src=path;
@@ -158,14 +139,6 @@ function shuffled(items){
  }
  return result;
 }
-const kanaReadings=[
- ['ふるいちず','よあけのみなとでふねをまつ','たびびとはさいごのあかりをたよりにたにのむこうのまちをめざした'],
- ['しりょうをきょうゆう','かいぎはごご3じにはじまります','かくにんしたしりょうをまとめあしたのうちあわせまでにたんとうしゃへおくってください'],
- ['あさのさんぽ','まどをあけてかぜをいれる','あめがあがるのをまってきんじょのぱんやまであるくことにした'],
- ['だしをとる','こめ2ごうにぐざいとだしをくわえる','なべがあたたまったらよわびにしてたまねぎがすきとおるまでゆっくりいためる'],
- ['つきのみちかけ','ぼうえんきょうでどせいのわをかんさつする','とおいほしからとどくひかりをしらべるとほしのおんどやせいぶんをしるてがかりがえられる'],
- ['つぎのていしゃえき','れっしゃは8ばんほーむからしゅっぱつする','のりかえまでじかんがあるのでえきまえのあんないじょでまちのちずをうけとった']
-];
 function normalizeJapanese(text){
  return text.normalize('NFKC').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s、。,.！!？?]/g,'');
 }
@@ -197,12 +170,56 @@ function matchJapanese(answer,question){
  }
  return match(0,0,0);
 }
+const trainingOpeners=[
+ ['朝のうちに','あさのうちに','asa no uchi ni'],
+ ['午後3時までに','ごご3じまでに','gogo 3 ji made ni'],
+ ['時間を決めて','じかんをきめて','jikan wo kimete'],
+ ['落ち着いてから','おちついてから','ochitsuite kara']
+];
+const trainingClosers=[
+ ['終わったら、次に何をするか考えておこう。','おわったらつぎになにをするかかんがえておこう','owattara tsugi ni nani wo suru ka kangaete okou'],
+ ['時間が足りなければ、残りは明日に回そう。','じかんがたりなければのこりはあしたにまわそう','jikan ga tarinakereba nokori wa ashita ni mawasou'],
+ ['一度でうまくいかなくても、やり方を見直せばいい。','いちどでうまくいかなくてもやりかたをみなおせばいい','ichido de umaku ikanakutemo yarikata wo minaoseba ii'],
+ ['途中で気づいたことは、忘れないように書き残そう。','とちゅうできづいたことはわすれないようにかきのこそう','tochuu de kizuita koto wa wasurenai you ni kakinokosou']
+];
+const topicHistoryKey='zamatype:world-end-practice-prompts';
+let previousPrompts=new Set();
+try{
+ const saved=JSON.parse(sessionStorage.getItem(topicHistoryKey)??'[]');
+ if(Array.isArray(saved))previousPrompts=new Set(saved);
+}catch{}
+function trainingPool(length){
+ const pool=[];
+ function add(theme,parts){
+  const [label,kana,roman]=[0,1,2].map(index=>parts.map(part=>part[index]).join(index===2?' ':''));
+  pool.push({theme,label,kana,word:roman.replaceAll(' ','').toUpperCase()});
+ }
+ for(const [theme,nouns,actions] of trainingTopics)for(const noun of nouns){
+  if(length===0){add(theme,[noun]);continue;}
+  for(const action of actions)for(const opener of trainingOpeners){
+   const sentence=[opener,noun,['を','を','wo'],action,['。','','']];
+   const plan=[noun,['を','を','wo'],action,['予定です。','よていです','yotei desu']];
+   if(length===1){
+    add(theme,sentence);
+    if(opener===trainingOpeners[0])add(theme,plan);
+   }else{
+    for(const closer of trainingClosers)add(theme,[...sentence,closer]);
+    if(opener===trainingOpeners[0])for(const closer of trainingClosers)add(theme,[...plan,closer]);
+   }
+  }
+ }
+ return pool;
+}
 function makeQueue(){
- const byLength=[0,1,2].map(length=>shuffled(topics.map(([theme,prompts],index)=>{
-  const [label,reading]=prompts[length];
-  return {theme,label,kana:kanaReadings[index][length],word:reading.replaceAll(' ','').toUpperCase()};
- })));
- return forms.map((_,index)=>shuffled(byLength.flatMap(group=>group.slice(index*2,index*2+2))));
+ const byLength=[0,1,2].map(length=>{
+  const pool=trainingPool(length);
+  const fresh=pool.filter(question=>!previousPrompts.has(question.label));
+  return shuffled(fresh.length>=6?fresh:pool).slice(0,6);
+ });
+ const queue=forms.map((_,index)=>shuffled(byLength.flatMap(group=>group.slice(index*2,index*2+2))));
+ previousPrompts=new Set(queue.flat().map(question=>question.label));
+ try{sessionStorage.setItem(topicHistoryKey,JSON.stringify([...previousPrompts]));}catch{}
+ return queue;
 }
 function update(){
  $('submit').disabled=mode!=='fight'||paused;
