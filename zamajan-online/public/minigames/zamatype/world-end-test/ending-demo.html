@@ -512,13 +512,54 @@ function openEnding(music){
  document.getElementById('battleScreen').hidden=true;
  host.hidden=false;
 
-const story=[
- "世界は救われた。町に朝日が差し、聖堂の石を照らした。人々は扉を開け、会えずにいた人の名を呼んだ。返事が聞こえるたび、戦いが終わったのだと、思えた。",
- "しかし、世界が再び闇に包まれる日は来るかもしれない。恐れから心を閉ざし、差し伸べられた手さえ見えなくなる夜がある。闇はすき間から広がっていく。",
- "だから旅人たちは、平穏な今のうちに、心に光を育てようと約束した。困っている人の話を聞くこと。間違えたら、明日まで待たずに謝ること。自分の灯りが消えそうな夜には、誰かに助けを求めること。",
- "町の子どもが坂の上の家まで灯りを運んだ。戸口で待っていた老人は、その火でろうそくをともし、道を行く人のために窓辺へ置いた。光は手渡すたびに増えていった。",
- "いつかまた、夜が世界を覆うだろう。そのとき、誰かが窓の灯りを見つけ、歩けるように。朝を迎えた今日から、私たちは心の光を育てていく。次の夜明けを、まだ知らない誰かへ手渡すために。"
+const endingParagraphs=[
+ [
+  "世界は救われた。町に朝日が差し、聖堂の石を照らした。人々は扉を開け、会えずにいた人の名を呼んだ。返事が聞こえるたび、戦いが終わったのだと、思えた。",
+  "世界は救われた。夜明けの港では、戻ってきた舟の綱を人々が手を取り合って結んだ。海にはまだ黒い雲が残っていたが、波の向こうから、朝の光が一筋だけ届いた。",
+  "世界は救われた。谷の底にある小さな村で、ひびの入った鐘が鳴った。畑を離れた人々は広場に集まり、長い夜のあいだ会えなかった家族の顔を確かめ合った。"
+ ],
+ [
+  "しかし、世界が再び闇に包まれる日は来るかもしれない。恐れから心を閉ざし、差し伸べられた手さえ見えなくなる夜がある。闇はすき間から広がっていく。",
+  "それでも、次の夜が来ないと約束できる者はいなかった。悲しみから友にきつい言葉をぶつけ、そのまま別れてしまう日もある。闇は、そうした沈黙の中にも忍び込む。",
+  "やがて世界が再び闇に覆われることもあるだろう。道に迷った者の声が届いても、自分を守ることで精いっぱいの夜がある。戦いのあとにも、そうした夜は残る。"
+ ],
+ [
+  "だから旅人たちは、平穏な今のうちに、心に光を育てようと約束した。困っている人の話を聞くこと。間違えたら、明日まで待たずに謝ること。自分の灯りが消えそうな夜には、誰かに助けを求めること。",
+  "旅人たちは、闇が戻る日まで待たず、心に光を育てようと決めた。すれ違った友に自分から会いに行く。疲れた人には椅子を出す。ひとりで抱えきれない悲しみには、誰かの手を借りるところから始める。",
+  "平穏な日のうちに心の光を育てたいと、旅人の一人が仲間に話した。困った人を見かけたら、手を貸せるか尋ねる。疑わしい話を聞いたら、決めつける前に本人の言葉を待つ。できることを一つずつ続けた。"
+ ],
+ [
+  "町の子どもが坂の上の家まで灯りを運んだ。戸口で待っていた老人は、その火でろうそくをともし、道を行く人のために窓辺へ置いた。光は手渡すたびに増えていった。",
+  "雨の晩、橋のたもとで帰り道を見失った子がいた。パン屋が軒先の灯りを持ち出し、その子を家まで送り届けた。翌日、その家の人は橋の手すりに小さな灯りを取りつけた。",
+  "冬の支度が始まったころ、旅人は一人暮らしの老人の戸をたたいた。薪を半分渡すつもりだったが、老人は湯を沸かし、旅人の冷えた手を温めてくれた。二人は炉辺で夜を過ごした。"
+ ],
+ [
+  "いつかまた、夜が世界を覆うだろう。そのとき、誰かが窓の灯りを見つけ、歩けるように。朝を迎えた今日から、私たちは心の光を育てていく。次の夜明けを、まだ知らない誰かへ手渡すために。",
+  "いつかまた空が暗くなる。そのとき、最後の灯りを守るのは英雄とは限らない。今日、誰かを気にかけたあなたかもしれない。次の夜明けまで、どうか心の火を絶やさずにいてほしい。",
+  "旅人たちは朝の街道へ歩き出した。次に闇が訪れるまでの時間を、誰かを思いやるために使おう。そうして育てた光があれば、ずっと遠くにいる人とも、同じ朝を迎えられるかもしれない。"
+ ]
 ];
+const endingVersions=endingParagraphs.reduce((versions,paragraphs)=>
+ versions.flatMap(version=>paragraphs.map(paragraph=>[...version,paragraph])),[[]]
+).filter(version=>version.join('').length===400);
+const endingOrderKey='zamatype:ending-remaining-versions';
+let endingOrder=[],lastEnding=-1,story=endingVersions[0];
+try{
+ const saved=JSON.parse(sessionStorage.getItem(endingOrderKey)??'null');
+ if(saved&&Array.isArray(saved.order)){
+  endingOrder=[...new Set(saved.order.filter(index=>Number.isInteger(index)&&index>=0&&index<endingVersions.length))];
+  lastEnding=Number.isInteger(saved.last)?saved.last:-1;
+ }
+}catch{}
+function nextEndingStory(){
+ if(!endingOrder.length)endingOrder=endingVersions.map((_,index)=>index);
+ const choices=endingOrder.length>1?endingOrder.filter(index=>index!==lastEnding):endingOrder;
+ const chosen=choices[Math.floor(Math.random()*choices.length)];
+ endingOrder.splice(endingOrder.indexOf(chosen),1);
+ lastEnding=chosen;
+ try{sessionStorage.setItem(endingOrderKey,JSON.stringify({order:endingOrder,last:lastEnding}));}catch{}
+ return endingVersions[chosen];
+}
 const $=id=>root.getElementById(id);
 const lines=story.map(text=>{const p=document.createElement('p');p.className='line';p.textContent=text;$('story').append(p);return p;});
 const norm=c=>c.normalize('NFKC').replace(/[\s、。,.！？!?「」]/g,'');
@@ -560,6 +601,7 @@ function nextRead(){
  if(!manual)follow(read);
 }
 function start(){
+ story=nextEndingStory();
  music.loop=false;music.muted=false;
  host.classList.remove('game-over');
  $('result').hidden=true;
