@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ザマタイプ｜世界の果て</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#050816;color:#f6f1e7;font:16px system-ui,sans-serif}button,input{font:inherit}button{cursor:pointer;background:#ffe0a6;color:#171223;border:0;padding:.72rem 1.2rem;font-weight:700}button:focus-visible,input:focus-visible{outline:2px solid #92fdff;outline-offset:3px}main{width:min(1040px,100%);margin:auto;padding:clamp(10px,3vw,32px)}header,.stats,.controls{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}header{color:#b6bad2;font-size:.85rem}header input{width:85px;vertical-align:middle}h1{font:600 clamp(2rem,7vw,4.8rem) Georgia,serif;margin:.15em 0 .25em;letter-spacing:.1em}.arena{position:relative;height:clamp(265px,47vh,510px);overflow:hidden;border:1px solid #42466d;background:#0a0a1b}canvas{display:block;width:100%;height:100%}.veil{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#08081865;padding:1.2rem}.veil.cutscene{align-content:end;background:none;padding-bottom:0}.veil.cutscene strong{font-family:serif;letter-spacing:.12em;color:#ffe5b7}.veil strong{font-size:clamp(1.5rem,5vw,3rem);text-shadow:0 0 25px #000}.veil p{margin:.55em 0 1.1em}.veil button{justify-self:center}.panel{padding:1rem;background:#111425;border:1px solid #343955}.stats{font-size:.85rem;color:#dadcf0}.bar{height:5px;background:#343756;margin:.7rem 0 .9rem}.bar i{display:block;background:#7af3ff;height:100%;transition:width .15s}.bar.time i{background:#ffc974}.label{font-weight:700;color:#ffde9e;line-height:1.55}.prompt{font:700 clamp(1.05rem,3.2vw,1.7rem) ui-monospace,monospace;letter-spacing:.045em;line-height:1.6;overflow-wrap:anywhere;min-height:2em}.done{color:#79edeb}.next{background:#ffe2ac;color:#171224}.controls input{flex:1;min-width:10rem;padding:.65rem;background:#080b18;color:white;border:1px solid #646992}.hint{color:#c2c5dd;font-size:.82rem;margin:.65em 0 0;min-height:1.5em} [hidden]{display:none!important}
+html{scrollbar-gutter:stable}.arena{height:clamp(265px,47svh,510px)}.question{block-size:clamp(142px,23svh,185px);overflow:auto;scrollbar-gutter:stable}.question #theme{min-height:1.25rem;color:#babed4;font-size:.8rem}.question .label{font-size:clamp(1.22rem,3.2vw,2.04rem);color:#ffe6af;overflow-wrap:anywhere}.question .prompt{font-size:clamp(.72rem,1.5vw,1rem);color:#bbc1d7;letter-spacing:.035em}.hint{min-height:2.8em}
+</style>
+<template id="endingTemplate"><style>
+*{box-sizing:border-box}:host{display:block;margin:0;color:#f4ead7;background:#0b0c16;font:16px system-ui,sans-serif}main{max-width:920px;margin:auto;padding:clamp(12px,4vw,52px)}header{color:#ecd5a2;letter-spacing:.13em}h1{font:600 clamp(1.75rem,6vw,3.4rem) serif;margin:.15em 0 .65em}.stage{position:relative;background:linear-gradient(#090e24d8,#101329eb),url('world-end-ruin.webp') center/cover;border:1px solid #80694a}.stage:after{content:'';pointer-events:none;position:absolute;inset:0;background:linear-gradient(#0a0e1dbb,transparent 16%,transparent 82%,#0a0e1dbb)}#scroll{height:clamp(230px,52svh,520px);overflow:auto;overscroll-behavior:contain;scrollbar-color:#897554 #171a2b}#story{max-width:42em;margin:auto;padding:clamp(36px,7vh,76px) clamp(16px,5vw,64px)}p.line{font:clamp(1rem,2.6vw,1.38rem)/1.95 serif;margin:0 0 1.55em;scroll-margin:2rem;color:#f6eedf}.line:not(.current){opacity:.82}.ink{color:#85fff0;font-weight:700;text-shadow:0 0 10px #79e8cf46}.next{border-bottom:2px solid #ffd892}.controls,.typing{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;margin-top:.8rem}button,textarea{font:inherit}button{border:1px solid #ba9e73;background:#eddbb6;color:#201828;padding:.5rem .85rem;cursor:pointer}button:disabled{opacity:.45}button:focus-visible,textarea:focus-visible{outline:2px solid #71fad7;outline-offset:2px}textarea{flex:1;min-width:12rem;min-height:3rem;resize:vertical;padding:.55rem;background:#161a2d;color:white;border:1px solid #726648}.hint{font-size:.84rem;color:#e0cfae;margin:.6rem 0}.tag{color:#8df5df}.typing[hidden]{display:none}
+.result[hidden],.stage[hidden],.controls[hidden]{display:none}
+.result{min-height:clamp(230px,52svh,520px);display:grid;place-content:center;text-align:center;padding:1.5rem;background:radial-gradient(ellipse at 50% 80%,#35152166,transparent 68%),linear-gradient(#060711b3,#090710f2),url('world-end-ruin.webp') center/cover;border:1px solid #7f474e;animation:result-in .85s ease-out}
+.result small{color:#ffafb0;letter-spacing:.3em}.result h2{font:700 clamp(1.6rem,6vw,3.4rem) serif;margin:.65em 0 1em;color:#fff0e3}.result button{justify-self:center}
+:host(.game-over) h1,:host(.game-over) #hint{display:none}
+@keyframes result-in{from{opacity:0}to{opacity:1}}@media(prefers-reduced-motion:reduce){.result{animation:none}}
+</style><main>
+<header>ザマタイプ ／ 世界の果て 撃破</header>
+<h1>夜明けを継ぐ者たち</h1>
+<div class="stage"><div id="scroll" tabindex="0" aria-label="エンディング原稿"><article id="story"></article></div></div>
+<section id="result" class="result" aria-labelledby="resultTitle" hidden><small>GAME OVER</small><h2 id="resultTitle">世界は救われなかった</h2><button id="retry">もう一度挑戦</button></section>
+<div class="controls" id="controls"><button id="start">エンディング開始</button><button id="pause" disabled>一時停止</button><button id="follow" disabled>スクロール位置へ</button><label>BGM <input id="volume" type="range" min="0" max="100"></label></div>
+<div class="typing" id="typing" hidden><textarea id="entry" rows="2" aria-label="物語を入力" placeholder="黄色い下線の段落を入力"></textarea><button id="send">入力を確定</button></div>
+<p id="hint" class="hint" role="status">音楽が終わるまでに、最後の段落まで入力してください。</p>
+
+</main></template><div id="endingHost" hidden></div>
+<main id="battleScreen">
+<header><span>ザマタイプ / 5周目クリア後</span><label>BGM <input id="volume" type="range" min="0" max="100" value="10"></label></header>
+<h1>世界の果て</h1>
+<div class="arena"><canvas id="scene" aria-hidden="true"></canvas><div class="veil" id="overlay"><strong id="headline">5周目のボスを撃破</strong><p id="subtitle">崩れ始めた世界の向こうへ</p><button id="start">崩壊から開始</button></div></div>
+<section class="panel" aria-label="戦闘">
+<div class="stats"><span id="form">開戦前</span><span id="progress">入力 0 / 0</span><span id="clock">残り 3:00</span><span id="miss">ミス 0</span></div>
+<div class="bar"><i id="bossBar" style="width:100%"></i></div><div class="bar time"><i id="timeBar" style="width:100%"></i></div>
+<div class="question"><div id="theme"></div><div id="label" class="label">―</div><div id="prompt" class="prompt"></div></div>
+<div class="controls"><input id="entry" aria-label="お題の入力" placeholder="日本語・ローマ字で入力" enterkeyhint="send" autocomplete="off" autocapitalize="off" spellcheck="false" disabled><button id="submit" disabled>送信</button><button id="pause" disabled>一時停止</button></div>
+<p id="hint" class="hint" role="status">日本語は変換確定後にEnterか送信。ローマ字はそのまま入力。</p>
+</section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const forms=[
+ {name:'第一形態 · 断層',color:'#a0eaff'},
+ {name:'第二形態 · 反転',color:'#dcadff'},
+ {name:'第三形態 · 終端',color:'#ffcd83'}
+];
+// Each theme has one short, medium, and long prompt.
+const trainingTopics=[["仕事",[["資料","しりょう","shiryou"],["議事録","ぎじろく","gijiroku"],["契約書","けいやくしょ","keiyakusho"],["見積書","みつもりしょ","mitsumorisho"]],[["確認する","かくにんする","kakunin suru"],["整理する","せいりする","seiri suru"],["共有する","きょうゆうする","kyouyuu suru"]]],["料理",[["玉ねぎ","たまねぎ","tamanegi"],["人参","にんじん","ninjin"],["大根","だいこん","daikon"],["かぼちゃ","かぼちゃ","kabocha"]],[["薄く切る","うすくきる","usuku kiru"],["弱火で煮る","よわびでにる","yowabi de niru"],["丁寧に洗う","ていねいにあらう","teinei ni arau"]]],["冒険",[["古い地図","ふるいちず","furui chizu"],["旅の日記","たびのにっき","tabi no nikki"],["星の記録","ほしのきろく","hoshi no kiroku"],["王国の手紙","おうこくのてがみ","oukoku no tegami"]],[["読み返す","よみかえす","yomikaesu"],["書き写す","かきうつす","kakiutsusu"],["取り出す","とりだす","toridasu"]]],["交通",[["時刻表","じこくひょう","jikokuhyou"],["案内板","あんないばん","annaiban"],["路線図","ろせんず","rosenzu"],["切符","きっぷ","kippu"]],[["見直す","みなおす","minaosu"],["探す","さがす","sagasu"],["確かめる","たしかめる","tashikameru"]]],["自然",[["月の形","つきのかたち","tsuki no katachi"],["雲の流れ","くものながれ","kumo no nagare"],["波の動き","なみのうごき","nami no ugoki"],["鳥の姿","とりのすがた","tori no sugata"]],[["観察する","かんさつする","kansatsu suru"],["記録する","きろくする","kiroku suru"],["思い出す","おもいだす","omoidasu"]]],["日常",[["雑誌","ざっし","zasshi"],["写真","しゃしん","shashin"],["手帳","てちょう","techou"],["小説","しょうせつ","shousetsu"]],[["机に置く","つくえにおく","tsukue ni oku"],["箱にしまう","はこにしまう","hako ni shimau"],["棚から出す","たなからだす","tana kara dasu"]]],["学習",[["練習問題","れんしゅうもんだい","renshuu mondai"],["今日の課題","きょうのかだい","kyou no kadai"],["授業の内容","じゅぎょうのないよう","jugyou no naiyou"],["漢字の読み方","かんじのよみかた","kanji no yomikata"]],[["復習する","ふくしゅうする","fukushuu suru"],["調べ直す","しらべなおす","shirabenaosu"],["もう一度確認する","もういちどかくにんする","mou ichido kakunin suru"]]],["創作",[["物語の結末","ものがたりのけつまつ","monogatari no ketsumatsu"],["登場人物","とうじょうじんぶつ","toujou jinbutsu"],["絵の構図","えのこうず","e no kouzu"],["曲の始まり","きょくのはじまり","kyoku no hajimari"]],[["考える","かんがえる","kangaeru"],["見直す","みなおす","minaosu"],["工夫する","くふうする","kufuu suru"]]]];
+const landscapes=['world-end.webp','world-end-reversal.webp','world-end-ruin.webp'].map(path=>{
+ const image=new Image();
+ image.src=path;
+ return image;
+});
+const cathedral=new Image();
+cathedral.src='../boss-sanctuary.webp';
+const music=new Audio('lastboss1.mp3');
+music.preload='auto';
+music.loop=true;
+music.volume=.1;
+let mode='ready',phase=0,row=0,cursor=0,misses=0,elapsed=0,remaining=180,last=null,impact=0,paused=false,queue=[],total=0,completed=0;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas=$('scene'),ctx=canvas.getContext('2d');
+let width=1,height=1;
+new ResizeObserver(()=>{
+ const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);
+ width=rect.width;height=rect.height;
+ canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+}).observe(canvas);
+const stars=Array.from({length:110},()=>[Math.random(),Math.random(),Math.random()]);
+const collapseLength=6.2, fractureAt=1.85, revealAt=4.05;
+const vertices=Array.from({length:6},(_,y)=>Array.from({length:9},(_,x)=>[
+ (x+(x===0||x===8?0:.68*(Math.random()-.5)))/8,
+ (y+(y===0||y===5?0:.68*(Math.random()-.5)))/5
+]));
+const fragments=[];
+for(let y=0;y<5;y++)for(let x=0;x<8;x++){
+ const a=vertices[y][x],b=vertices[y][x+1],c=vertices[y+1][x],d=vertices[y+1][x+1];
+ for(const points of (x+y)%2?[[a,b,c],[b,d,c]]:[[a,b,d],[a,d,c]]){
+  const cx=points.reduce((sum,p)=>sum+p[0],0)/3,cy=points.reduce((sum,p)=>sum+p[1],0)/3;
+  fragments.push({points,cx,cy,drift:Math.random()-.5});
+ }
+}
+const ease=value=>(value=Math.max(0,Math.min(1,value)),value*value*(3-2*value));
+function cover(image,w,h){
+ if(!image.complete||!image.naturalWidth)return;
+ const zoom=Math.max(w/image.naturalWidth,h/image.naturalHeight);
+ const iw=image.naturalWidth*zoom,ih=image.naturalHeight*zoom;
+ ctx.drawImage(image,(w-iw)/2,(h-ih)/2,iw,ih);
+}
+function fracture(w,h,time){
+ const motion=reduced?0:time;
+ const breaking=ease((time-fractureAt)/2.65);
+ const cracks=ease((time-.45)/1.35);
+ const arrival=ease((time-revealAt+.24)/1.65);
+ ctx.save();ctx.globalAlpha=arrival;cover(landscapes[0],w,h);ctx.restore();
+ if(!breaking)cover(cathedral,w,h);
+ for(const {points,cx,cy,drift} of fragments){
+  const amount=reduced?0:ease((motion-fractureAt-Math.abs(cx-.5)*1.25)/2.75);
+  const fall=amount*amount;
+  ctx.save();
+  ctx.globalAlpha=1-ease((time-3.25+drift*.5)/1.65);
+  ctx.translate((cx-.5)*w*amount*1.04,h*fall*(.42+cy*.71));
+  ctx.translate(cx*w,cy*h);
+  ctx.rotate(amount*drift*1.8);
+  ctx.translate(-cx*w,-cy*h);
+  ctx.beginPath();
+  points.forEach(([x,y],i)=>i?ctx.lineTo(x*w,y*h):ctx.moveTo(x*w,y*h));
+  ctx.closePath();
+  if(breaking){
+   ctx.save();ctx.clip();ctx.fillStyle='#191429';ctx.fillRect(0,0,w,h);cover(cathedral,w,h);ctx.restore();
+  }
+  const wave=ease(cracks*1.9-Math.hypot(cx-.5,cy-.48)*1.1);
+  if(wave){
+   ctx.globalAlpha*=wave;
+   ctx.strokeStyle='#ffdca5';ctx.shadowColor='#ff7d41';ctx.shadowBlur=8;
+   ctx.lineWidth=1.1+amount*2;ctx.stroke();
+  }
+  ctx.restore();
+ }
+ if(!reduced){
+  const pulse=.48*Math.exp(-Math.pow((time-2.05)/.17,2))+.25*Math.exp(-Math.pow((time-revealAt)/.095,2));
+  const ring=ease((time-1.78)/1.6);
+  ctx.save();ctx.globalAlpha=pulse;ctx.fillStyle='#fff4db';ctx.fillRect(0,0,w,h);ctx.restore();
+  if(ring>0&&ring<1){
+   ctx.save();ctx.globalAlpha=(1-ring)*.65;ctx.strokeStyle='#ffe1ab';ctx.lineWidth=3;
+   ctx.beginPath();ctx.ellipse(w*.5,h*.48,Math.max(1,w*.72*ring),Math.max(1,h*.64*ring),0,0,Math.PI*2);ctx.stroke();ctx.restore();
+  }
+ }
+ const shade=ctx.createLinearGradient(0,h*.7,0,h);
+ shade.addColorStop(0,'#07091300');shade.addColorStop(1,'#070913d9');
+ ctx.fillStyle=shade;ctx.fillRect(0,h*.7,w,h*.3);
+}
+function shuffled(items){
+ const result=[...items];
+ for(let i=result.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [result[i],result[j]]=[result[j],result[i]];
+ }
+ return result;
+}
+function normalizeJapanese(text){
+ return text.normalize('NFKC').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s、。,.！!？?]/g,'');
+}
+const numeralReadings={2:['2','二','に'],3:['3','三','さん'],8:['8','八','はち']};
+function matchJapanese(answer,question){
+ const written=normalizeJapanese(question.label);
+ if(answer===written||answer===question.kana)return true;
+ const parts=written.match(/[一-龯々]+|[0-9]|[^一-龯々0-9]+/g)??[];
+ const memo=new Map();
+ function match(index,kanaAt,inputAt){
+  if(index===parts.length)return kanaAt===question.kana.length&&inputAt===answer.length;
+  const key=index+':'+kanaAt+':'+inputAt;
+  if(memo.has(key))return memo.get(key);
+  const part=parts[index],isKanji=/^[一-龯々]/.test(part);
+  let found=false;
+  if(isKanji){
+   const same=answer.startsWith(part,inputAt);
+   for(let end=kanaAt+1;end<=question.kana.length&&!found;end++){
+    const reading=question.kana.slice(kanaAt,end);
+    if(!/^[ぁ-ゖー]+$/.test(reading))break;
+    found=(same&&match(index+1,end,inputAt+part.length))
+     ||(answer.startsWith(reading,inputAt)&&match(index+1,end,inputAt+reading.length));
+   }
+  }else if(question.kana.startsWith(part,kanaAt)){
+   found=(numeralReadings[part]??[part]).some(value=>answer.startsWith(value,inputAt)&&match(index+1,kanaAt+part.length,inputAt+value.length));
+  }
+  memo.set(key,found);
+  return found;
+ }
+ return match(0,0,0);
+}
+const trainingOpeners=[
+ ['朝のうちに','あさのうちに','asa no uchi ni'],
+ ['午後3時までに','ごご3じまでに','gogo 3 ji made ni'],
+ ['時間を決めて','じかんをきめて','jikan wo kimete'],
+ ['落ち着いてから','おちついてから','ochitsuite kara']
+];
+const trainingClosers=[
+ ['終わったら、次に何をするか考えておこう。','おわったらつぎになにをするかかんがえておこう','owattara tsugi ni nani wo suru ka kangaete okou'],
+ ['時間が足りなければ、残りは明日に回そう。','じかんがたりなければのこりはあしたにまわそう','jikan ga tarinakereba nokori wa ashita ni mawasou'],
+ ['一度でうまくいかなくても、やり方を見直せばいい。','いちどでうまくいかなくてもやりかたをみなおせばいい','ichido de umaku ikanakutemo yarikata wo minaoseba ii'],
+ ['途中で気づいたことは、忘れないように書き残そう。','とちゅうできづいたことはわすれないようにかきのこそう','tochuu de kizuita koto wa wasurenai you ni kakinokosou']
+];
+const topicHistoryKey='zamatype:world-end-practice-prompts';
+let previousPrompts=new Set();
+try{
+ const saved=JSON.parse(sessionStorage.getItem(topicHistoryKey)??'[]');
+ if(Array.isArray(saved))previousPrompts=new Set(saved);
+}catch{}
+function trainingPool(length){
+ const pool=[];
+ function add(theme,parts){
+  const [label,kana,roman]=[0,1,2].map(index=>parts.map(part=>part[index]).join(index===2?' ':''));
+  pool.push({theme,label,kana,word:roman.replaceAll(' ','').toUpperCase()});
+ }
+ for(const [theme,nouns,actions] of trainingTopics)for(const noun of nouns){
+  if(length===0){add(theme,[noun]);continue;}
+  for(const action of actions)for(const opener of trainingOpeners){
+   const sentence=[opener,noun,['を','を','wo'],action,['。','','']];
+   const plan=[noun,['を','を','wo'],action,['予定です。','よていです','yotei desu']];
+   if(length===1){
+    add(theme,sentence);
+    if(opener===trainingOpeners[0])add(theme,plan);
+   }else{
+    for(const closer of trainingClosers)add(theme,[...sentence,closer]);
+    if(opener===trainingOpeners[0])for(const closer of trainingClosers)add(theme,[...plan,closer]);
+   }
+  }
+ }
+ return pool;
+}
+function makeQueue(){
+ const byLength=[0,1,2].map(length=>{
+  const pool=trainingPool(length);
+  const fresh=pool.filter(question=>!previousPrompts.has(question.label));
+  return shuffled(fresh.length>=6?fresh:pool).slice(0,6);
+ });
+ const queue=forms.map((_,index)=>shuffled(byLength.flatMap(group=>group.slice(index*2,index*2+2))));
+ previousPrompts=new Set(queue.flat().map(question=>question.label));
+ try{sessionStorage.setItem(topicHistoryKey,JSON.stringify([...previousPrompts]));}catch{}
+ return queue;
+}
+function update(){
+ $('submit').disabled=mode!=='fight'||paused;
+ $('form').textContent=mode==='fight'?forms[phase].name:mode==='collapse'?'世界崩壊':mode==='shift'?'':mode==='won'?'撃破':'開戦前';
+ $('progress').textContent='入力 '+completed+' / '+total;
+ $('miss').textContent='ミス '+misses;
+ const seconds=Math.ceil(remaining);
+ $('clock').textContent='残り '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+ $('timeBar').style.width=remaining/180*100+'%';
+ const rows=queue[phase]??[],question=rows[row],word=question?.word??'';
+ const phaseLength=rows.reduce((n,line)=>n+line.word.length,0);
+ const phaseDone=rows.slice(0,row).reduce((n,line)=>n+line.word.length,0)+cursor;
+ $('bossBar').style.width=(phaseLength?Math.max(0,1-phaseDone/phaseLength):1)*100+'%';
+ if(mode!=='fight'||!question){$('prompt').textContent='';$('label').textContent='―';$('theme').textContent='';return;}
+ $('theme').textContent=question.theme;$('label').textContent=question.label;
+ const done=document.createElement('span'),next=document.createElement('span');
+ done.className='done';next.className='next';
+ done.textContent=word.slice(0,cursor);next.textContent=word[cursor]??'';
+ $('prompt').replaceChildren(done,next,word.slice(cursor+1));
+
+}
+function show(title,subtitle,button){
+ $('overlay').hidden=false;$('headline').textContent=title;$('subtitle').textContent=subtitle;
+ $('start').hidden=!button;if(button)$('start').textContent=button;
+}
+function resumeMusic(){
+ music.play().catch(()=>{$('hint').textContent='BGMを再生できませんでした。音量つまみを操作すると再試行できます。';});
+}
+let firstTrackStarted=false;
+function startFractureMusic(){
+ if(firstTrackStarted)return;
+ firstTrackStarted=true;
+ music.currentTime=0;
+ music.muted=false;
+ resumeMusic();
+}
+function playMusic(){
+ const track='lastboss'+(phase+1)+'.mp3';
+ if(!music.src.endsWith('/'+track)&&music.getAttribute('src')!==track)music.src=track;
+ else music.currentTime=0;
+ resumeMusic();
+}
+const collapseSound=new Audio('sen_ge_garagara01.mp3');
+collapseSound.preload='auto';
+let crackPlayed=false,soundPlayed=false,soundContext,soundBuffer,soundSource;
+const collapseBytes=fetch('sen_ge_garagara01.mp3').then(response=>{
+ if(!response.ok)throw Error('Collapse sound unavailable');
+ return response.arrayBuffer();
+}).catch(()=>null);
+function prepareCollapseSound(){
+ soundSource?.stop();
+ soundSource=null;
+ collapseSound.pause();
+ collapseSound.currentTime=0;
+ soundPlayed=false;
+ crackPlayed=false;
+ try{
+  const AudioContextClass=globalThis.AudioContext??globalThis.webkitAudioContext;
+  if(!AudioContextClass)return;
+  soundContext??=new AudioContextClass();
+  soundContext.resume().catch(()=>{});
+  if(!soundBuffer)collapseBytes.then(bytes=>bytes&&soundContext.decodeAudioData(bytes.slice(0))).then(buffer=>{soundBuffer=buffer;}).catch(()=>{});
+ }catch{}
+}
+function playFractureCrack(){
+ if(crackPlayed||soundContext?.state!=='running')return;
+ crackPlayed=true;
+ const at=soundContext.currentTime;
+ const ctx=soundContext,rate=ctx.sampleRate;
+ const buffer=ctx.createBuffer(1,Math.ceil(rate*.31),rate);
+ const samples=buffer.getChannelData(0);
+ let previous=0;
+ for(let i=0;i<samples.length;i++){
+  const t=i/rate,noise=Math.random()*2-1;
+  const tail=t>.064?.29*Math.exp(-(t-.064)*20):0;
+  samples[i]=(noise-previous)*(.34*Math.exp(-t*44)+tail);
+  previous=noise;
+ }
+ const crack=ctx.createBufferSource();
+ const filter=ctx.createBiquadFilter();
+ filter.type='bandpass';filter.frequency.value=1700;filter.Q.value=.65;
+ crack.buffer=buffer;
+ crack.connect(filter);filter.connect(ctx.destination);
+ crack.start(at);
+}
+function playCollapseSound(){
+ if(soundPlayed)return;
+ soundPlayed=true;
+ const ready=soundContext?.state==='running';
+ const at=ready?soundContext.currentTime:0;
+ if(soundBuffer&&ready){
+  soundSource=soundContext.createBufferSource();
+  soundSource.buffer=soundBuffer;
+  soundSource.connect(soundContext.destination);
+  soundSource.start(at);
+ }else{collapseSound.play().catch(()=>{});}
+}
+function start(){
+ prepareCollapseSound();
+ queue=makeQueue();total=queue.flat().reduce((count,question)=>count+question.word.length,0);
+ phase=row=cursor=misses=completed=elapsed=impact=0;
+ remaining=180;paused=false;mode='collapse';
+ // Unlock the audio element inside the same gesture that starts the test.
+ firstTrackStarted=false;
+ if(music.getAttribute('src')!=='lastboss1.mp3')music.src='lastboss1.mp3';
+ music.loop=true;music.currentTime=0;music.muted=true;
+ const attempt=music.play();attempt?.catch(()=>{});
+ $('entry').disabled=true;$('pause').disabled=true;$('pause').textContent='一時停止';
+ $('overlay').classList.add('cutscene');
+ show('聖堂に亀裂が走る','');
+ update();
+}
+function engage(){
+ mode='fight';elapsed=0;row=cursor=0;resetEntry();
+ if(phase===0)startFractureMusic();
+ else playMusic();
+ $('overlay').classList.remove('cutscene');$('overlay').hidden=true;$('entry').disabled=false;$('pause').disabled=false;
+ $('hint').textContent='日本語は変換確定後にEnterか送信。ローマ字はそのまま入力。';
+ $('entry').focus({preventScroll:true});update();
+}
+function finish(won){
+ mode=won?'won':'lost';$('entry').disabled=true;$('pause').disabled=true;music.pause();
+ if(won){openEnding(music);return;}
+ if(!won){
+  music.loop=false;
+  music.src='../game-over.mp3';
+  resumeMusic();
+ }
+ show('時間切れ · GAME OVER',completed+' / '+total+'文字入力 · ミス '+misses+'回','崩壊から再挑戦');update();
+}
+$('start').addEventListener('click',start);
+$('volume').addEventListener('input',e=>{music.volume=Number(e.target.value)/100;if(mode==='fight'&&!paused&&music.paused)music.play().catch(()=>{});});
+$('pause').addEventListener('click',()=>{
+ if(mode!=='fight')return;
+ paused=!paused;$('entry').disabled=paused;$('pause').textContent=paused?'再開':'一時停止';
+ $('submit').disabled=paused;
+ if(paused){music.pause();show('一時停止','下の「再開」で戦闘に戻る');}
+ else{$('overlay').hidden=true;music.play().catch(()=>{});$('entry').focus();}
+});
+const entry=$('entry');
+let composing=false,draft=false,imeEndedAt=-Infinity;
+function resetEntry(){entry.value='';composing=false;draft=false;imeEndedAt=-Infinity;}
+function typeRoman(value){
+ for(const char of value){
+  if(char!==queue[phase][row].word[cursor]){misses++;continue;}
+  cursor++;completed++;impact=1;
+  if(cursor<queue[phase][row].word.length)continue;
+  if(advanceQuestion())break;
+ }
+ update();
+}
+function advanceQuestion(){
+  cursor=0;row++;
+  if(row<queue[phase].length)return false;
+  if(phase===forms.length-1){finish(true);return true;}
+  phase++;mode='shift';elapsed=0;row=0;
+  remaining=180;
+  music.pause();$('entry').disabled=true;$('pause').disabled=true;
+  $('overlay').hidden=true;return true;
+}
+
+function submitJapanese(){
+ if(mode!=='fight'||paused||composing||!entry.value.trim())return;
+ const answer=normalizeJapanese(entry.value),q=queue[phase][row];
+ resetEntry();
+ if(matchJapanese(answer,q)){
+  completed+=q.word.length-cursor;impact=1;advanceQuestion();
+ }else if(/^[a-z0-9]+$/i.test(answer)){typeRoman(answer.toUpperCase());return;}
+ else{misses++;}
+ update();
+ if(mode==='fight')entry.focus({preventScroll:true});
+}
+entry.addEventListener('compositionstart',()=>{composing=true;draft=true;});
+entry.addEventListener('compositionend',()=>{composing=false;imeEndedAt=performance.now();});
+entry.addEventListener('input',event=>{
+ if(mode!=='fight'||paused||composing||event.isComposing)return;
+ if(!entry.value){draft=false;return;}
+ if(draft||/[^\x00-\x7f]/.test(entry.value)){draft=true;return;}
+ const value=entry.value.toUpperCase().replace(/\s/g,'');entry.value='';
+ typeRoman(value);
+});
+entry.addEventListener('keydown',event=>{
+ if(event.isComposing||composing||event.keyCode===229)return;
+ if(event.key==='Escape'){resetEntry();return;}
+ if(event.key==='Enter'){
+  event.preventDefault();
+  if(!event.repeat&&performance.now()-imeEndedAt>=30)submitJapanese();
+ }
+});
+$('submit').addEventListener('click',submitJapanese);
+const shiftDuration=1.8;
+function drawFormShift(w,h){
+ const progress=Math.min(1,elapsed/shiftDuration);
+ const previous=landscapes[phase-1],next=landscapes[phase];
+ cover(previous,w,h);
+ if(reduced){
+  ctx.save();ctx.globalAlpha=ease(progress);cover(next,w,h);ctx.restore();
+  return;
+ }
+ if(phase===1){
+  const strips=9,stripWidth=w/strips;
+  for(let i=0;i<strips;i++){
+   const edge=Math.abs(i-(strips-1)/2);
+   const opened=ease((progress-.1-edge*.055)/.57);
+   if(!opened)continue;
+   const left=i*stripWidth+stripWidth*(1-opened)*.5;
+   ctx.save();ctx.beginPath();ctx.rect(left,0,stripWidth*opened+1,h);ctx.clip();
+   cover(next,w,h);ctx.restore();
+   if(opened<1){
+    ctx.fillStyle='#d6b0ffbb';ctx.fillRect(left,0,2,h);
+   }
+  }
+ }else{
+  const threshold=ease((progress-.05)/.85);
+  ctx.save();ctx.globalAlpha=threshold;cover(next,w,h);ctx.restore();
+  for(const [u,v,seed] of stars){
+   const lift=threshold*(14+seed*85);
+   ctx.globalAlpha=Math.sin(progress*Math.PI)*(.25+.65*seed);
+   ctx.fillStyle=seed>.45?'#ffdfa2':'#a6ffe7';
+   ctx.fillRect(u*w+Math.sin(progress*4+seed)*lift*.22,v*h-lift,1+seed*3,1+seed*3);
+  }
+  ctx.globalAlpha=1;
+ }
+}
+function draw(time){
+ const landscape=landscapes[phase].naturalWidth?landscapes[phase]:landscapes[0];
+ const w=width,h=height,x=w/2,y=h*.49,t=reduced?0:time,scale=Math.min(w,h);
+ if(w<2||h<2)return;
+ const color=forms[phase].color;
+ const bg=ctx.createRadialGradient(x,y,5,x,y,w*.7);
+ bg.addColorStop(0,['#203452','#321445','#593122'][phase]);bg.addColorStop(1,'#050612');
+ ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ if(mode==='shift'){drawFormShift(w,h);return;}
+ if(mode!=='collapse'&&mode!=='ready'&&landscape.complete&&landscape.naturalWidth){
+  const zoom=Math.max(w/landscape.naturalWidth,h/landscape.naturalHeight)*(1.04+.035*phase);
+  const iw=landscape.naturalWidth*zoom,ih=landscape.naturalHeight*zoom;
+  const px=(w-iw)/2+Math.sin(t*.48)*w*.014,py=(h-ih)/2+Math.sin(t*.62)*h*.012;
+  ctx.drawImage(landscape,px,py,iw,ih);
+  ctx.fillStyle=['#0c1d3522','#45135f51','#792c2047'][phase];
+  ctx.fillRect(0,0,w,h);
+  if(phase===2){
+   for(let ray=0;ray<4;ray++){
+    const center=(.23+ray*.18+Math.sin(t*.57+ray)*.075)*w;
+    const glow=ctx.createLinearGradient(center-w*.12,0,center+w*.12,0);
+    glow.addColorStop(0,'#7efce900');glow.addColorStop(.5,'#b4ffdf29');glow.addColorStop(1,'#7efce900');
+    ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+   }
+  }
+ }
+ for(const [u,v,s] of stars){
+  ctx.globalAlpha=.2+s*.65;ctx.fillStyle=color;
+  ctx.fillRect((u*w+t*(10+s*64))%w,(v*h+t*(s+1)*7)%h,1+s*2,1+s*2);
+ }
+ ctx.globalAlpha=1;
+ if(mode==='collapse'||mode==='ready'){
+  fracture(w,h,mode==='collapse'?elapsed:0);
+  return;
+ }
+ if(mode==='won')return;
+ ctx.save();ctx.translate(x,y+Math.sin(t*2)*h*.04);ctx.strokeStyle=color;ctx.shadowColor=color;ctx.shadowBlur=16+impact*22;
+ const radius=scale*(.24+phase*.027);
+ for(let ring=0;ring<4;ring++){
+  ctx.save();ctx.rotate(t*(ring%2?-.5:.6)+ring*.7);
+  ctx.beginPath();ctx.ellipse(0,0,radius*(1.1+ring*.25),radius*(.37+ring*.11),0,0,Math.PI*2);
+  ctx.globalAlpha=.29-ring*.045;ctx.lineWidth=1+ring*.6;ctx.stroke();ctx.restore();
+ }
+ ctx.globalAlpha=1;
+ const count=[6,4,9][phase];
+ if(landscape.complete&&landscape.naturalWidth){ctx.restore();return;}
+ ctx.rotate(t*.31);ctx.beginPath();
+ for(let i=0;i<count*2;i++){
+  const a=i*Math.PI/count,r=radius*(i%2?.49:1)*(1+impact*.12);
+  i?ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r):ctx.moveTo(r,0);
+ }
+ ctx.closePath();ctx.fillStyle=['#0d253d','#2f103e','#492817'][phase];ctx.fill();ctx.lineWidth=3;ctx.stroke();
+ ctx.rotate(-t*.31);ctx.fillStyle='#fff3dc';ctx.beginPath();ctx.ellipse(0,0,radius*.52,radius*.21,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#120e22';ctx.beginPath();ctx.ellipse(Math.sin(t*1.8)*radius*.2,0,radius*.09,radius*.19,0,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+function frame(now){
+ if(mode==='won')return;
+ const dt=last===null?0:Math.min(.1,(now-last)/1000);last=now;
+ if(!paused&&!document.hidden){
+  elapsed+=dt;impact=Math.max(0,impact-dt*4);
+  if(mode==='collapse'){
+   const caption=elapsed>=revealAt?'世界の果て':elapsed>=fractureAt?'世界が壊れる':'聖堂に亀裂が走る';
+   if(elapsed>=fractureAt){playFractureCrack();startFractureMusic();}
+   if(elapsed>=revealAt)playCollapseSound();
+   if($('headline').textContent!==caption)$('headline').textContent=caption;
+   if(elapsed>=collapseLength)engage();
+  }
+  if(mode==='shift'&&elapsed>=shiftDuration)engage();
+  if(mode==='fight'){
+   const before=Math.ceil(remaining);remaining=Math.max(0,remaining-dt);
+   if(remaining===0)finish(false);
+   else if(before!==Math.ceil(remaining))update();
+  }
+ }
+ draw(paused?0:now/1000);requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+<script>
+function openEnding(music){
+ const host=document.getElementById('endingHost');
+ const root=host.attachShadow({mode:'open'});
+ root.append(document.getElementById('endingTemplate').content.cloneNode(true));
+ document.getElementById('battleScreen').hidden=true;
+ host.hidden=false;
+
+const endingParagraphs=[
+ [
+  "世界は救われた。町に朝日が差し、聖堂の石を照らした。人々は扉を開け、会えずにいた人の名を呼んだ。返事が聞こえるたび、戦いが終わったのだと、思えた。",
+  "世界は救われた。夜明けの港では、戻ってきた舟の綱を人々が手を取り合って結んだ。海にはまだ黒い雲が残っていたが、波の向こうから、朝の光が一筋だけ届いた。",
+  "世界は救われた。谷の底にある小さな村で、ひびの入った鐘が鳴った。畑を離れた人々は広場に集まり、長い夜のあいだ会えなかった家族の顔を確かめ合った。"
+ ],
+ [
+  "しかし、世界が再び闇に包まれる日は来るかもしれない。恐れから心を閉ざし、差し伸べられた手さえ見えなくなる夜がある。闇はすき間から広がっていく。",
+  "それでも、次の夜が来ないと約束できる者はいなかった。悲しみから友にきつい言葉をぶつけ、そのまま別れてしまう日もある。闇は、そうした沈黙の中にも忍び込む。",
+  "やがて世界が再び闇に覆われることもあるだろう。道に迷った者の声が届いても、自分を守ることで精いっぱいの夜がある。戦いのあとにも、そうした夜は残る。"
+ ],
+ [
+  "だから旅人たちは、平穏な今のうちに、心に光を育てようと約束した。困っている人の話を聞くこと。間違えたら、明日まで待たずに謝ること。自分の灯りが消えそうな夜には、誰かに助けを求めること。",
+  "旅人たちは、闇が戻る日まで待たず、心に光を育てようと決めた。すれ違った友に自分から会いに行く。疲れた人には椅子を出す。ひとりで抱えきれない悲しみには、誰かの手を借りるところから始める。",
+  "平穏な日のうちに心の光を育てたいと、旅人の一人が仲間に話した。困った人を見かけたら、手を貸せるか尋ねる。疑わしい話を聞いたら、決めつける前に本人の言葉を待つ。できることを一つずつ続けた。"
+ ],
+ [
+  "町の子どもが坂の上の家まで灯りを運んだ。戸口で待っていた老人は、その火でろうそくをともし、道を行く人のために窓辺へ置いた。光は手渡すたびに増えていった。",
+  "雨の晩、橋のたもとで帰り道を見失った子がいた。パン屋が軒先の灯りを持ち出し、その子を家まで送り届けた。翌日、その家の人は橋の手すりに小さな灯りを取りつけた。",
+  "冬の支度が始まったころ、旅人は一人暮らしの老人の戸をたたいた。薪を半分渡すつもりだったが、老人は湯を沸かし、旅人の冷えた手を温めてくれた。二人は炉辺で夜を過ごした。"
+ ],
+ [
+  "いつかまた、夜が世界を覆うだろう。そのとき、誰かが窓の灯りを見つけ、歩けるように。朝を迎えた今日から、私たちは心の光を育てていく。次の夜明けを、まだ知らない誰かへ手渡すために。",
+  "いつかまた空が暗くなる。そのとき、最後の灯りを守るのは英雄とは限らない。今日、誰かを気にかけたあなたかもしれない。次の夜明けまで、どうか心の火を絶やさずにいてほしい。",
+  "旅人たちは朝の街道へ歩き出した。次に闇が訪れるまでの時間を、誰かを思いやるために使おう。そうして育てた光があれば、ずっと遠くにいる人とも、同じ朝を迎えられるかもしれない。"
+ ]
+];
+const endingVersions=endingParagraphs.reduce((versions,paragraphs)=>
+ versions.flatMap(version=>paragraphs.map(paragraph=>[...version,paragraph])),[[]]
+).filter(version=>version.join('').length===400);
+const endingOrderKey='zamatype:ending-remaining-versions';
+let endingOrder=[],lastEnding=-1,story=endingVersions[0];
+try{
+ const saved=JSON.parse(sessionStorage.getItem(endingOrderKey)??'null');
+ if(saved&&Array.isArray(saved.order)){
+  endingOrder=[...new Set(saved.order.filter(index=>Number.isInteger(index)&&index>=0&&index<endingVersions.length))];
+  lastEnding=Number.isInteger(saved.last)?saved.last:-1;
+ }
+}catch{}
+function nextEndingStory(){
+ if(!endingOrder.length)endingOrder=endingVersions.map((_,index)=>index);
+ const choices=endingOrder.length>1?endingOrder.filter(index=>index!==lastEnding):endingOrder;
+ const chosen=choices[Math.floor(Math.random()*choices.length)];
+ endingOrder.splice(endingOrder.indexOf(chosen),1);
+ lastEnding=chosen;
+ try{sessionStorage.setItem(endingOrderKey,JSON.stringify({order:endingOrder,last:lastEnding}));}catch{}
+ return endingVersions[chosen];
+}
+const $=id=>root.getElementById(id);
+const lines=story.map(text=>{const p=document.createElement('p');p.className='line';p.textContent=text;$('story').append(p);return p;});
+const norm=c=>c.normalize('NFKC').replace(/[\s、。,.！？!?「」]/g,'');
+let typed=0,read=0,started=false,paused=false,readingDone=false,elapsed=0,last=0,manual=false,composing=false,imeAt=-Infinity;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function follow(index){const target=lines[index],view=$('scroll');if(target)view.scrollTo({top:target.offsetTop-view.offsetTop-36,behavior:reduced?'instant':'smooth'});}
+function paint(index,count){
+ const target=lines[index],chars=[...story[index]],done=document.createElement('span'),next=document.createElement('span');
+ done.className='ink';next.className='next';
+ done.textContent=chars.slice(0,count).join('');next.textContent=chars[count]??'';
+ target.replaceChildren(done,next,chars.slice(count+1).join(''));
+}
+function progress(value,text){
+ const answer=norm(value),chars=[...text];let count=0,offset=0;
+ for(const char of chars){
+  const expected=norm(char);
+  if(expected&&!answer.startsWith(expected,offset))break;
+  offset+=expected.length;count++;
+ }
+ return {count,complete:answer===norm(text)};
+}
+function updateInput(commit=false){
+ if(!started||paused||composing||typed>=story.length)return;
+ const result=progress($('entry').value,story[typed]);
+ paint(typed,result.count);
+ if(commit&&result.complete){
+  lines[typed].classList.remove('current');typed++;$('entry').value='';
+  if(typed===story.length){
+   $('entry').disabled=$('send').disabled=true;
+   $('hint').textContent='全文の入力が完了しました。';return;
+  }
+  lines[typed].classList.add('current');paint(typed,0);
+ }
+ $('hint').textContent='入力 '+(typed+1)+' / '+story.length+' 段落 · 変換確定後にEnterか「入力を確定」';
+}
+function nextRead(){
+ read++;elapsed=0;
+ if(read>=story.length){readingDone=true;return;}
+ if(!manual)follow(read);
+}
+function start(){
+ story=nextEndingStory();
+ music.loop=false;music.muted=false;
+ host.classList.remove('game-over');
+ $('result').hidden=true;
+ root.querySelector('.stage').hidden=$('controls').hidden=false;
+ typed=read=elapsed=last=0;started=true;paused=readingDone=manual=composing=false;imeAt=-Infinity;
+ if(music.getAttribute('src')!=='ending.mp3')music.src='ending.mp3';
+ music.currentTime=0;music.play().catch(()=>{$('hint').textContent='音楽を再生できませんでした。';});
+ lines.forEach((p,i)=>{p.classList.toggle('current',i===0);p.textContent=story[i];});
+ $('typing').hidden=false;$('entry').value='';$('entry').disabled=$('send').disabled=$('pause').disabled=false;
+ $('follow').disabled=false;$('pause').textContent='一時停止';$('start').textContent='最初から再生';
+ paint(0,0);updateInput();follow(0);
+}
+function resolveEnding(){
+ if(!started)return;
+ if(!composing&&!paused&&typed===story.length-1&&progress($('entry').value,story[typed]).complete)updateInput(true);
+ started=false;readingDone=true;
+ $('entry').disabled=$('send').disabled=$('pause').disabled=true;
+ if(typed===story.length){
+  $('hint').textContent='全文入力完了。世界は救われた。';
+  return;
+ }
+ host.classList.add('game-over');
+ root.querySelector('.stage').hidden=$('controls').hidden=$('typing').hidden=true;
+ $('result').hidden=false;
+ $('retry').focus({preventScroll:true});
+ music.src='../game-over.mp3';
+ music.play().catch(()=>{});
+}
+music.addEventListener('ended',resolveEnding);
+function frame(now){
+ const dt=last?Math.min(.1,(now-last)/1000):0;last=now;
+ if(started&&!paused&&!readingDone){
+  elapsed+=dt;
+  if(elapsed>Math.max(6,story[read].length/7))nextRead();
+ }
+ requestAnimationFrame(frame);
+}
+$('start').onclick=start;
+$('retry').onclick=start;
+$('follow').onclick=()=>{manual=false;follow(Math.min(read,story.length-1));};
+$('pause').onclick=()=>{
+ if(!started)return;
+ paused=!paused;$('pause').textContent=paused?'再開':'一時停止';
+ $('entry').disabled=paused||typed===story.length;$('send').disabled=$('entry').disabled;
+ if(paused)music.pause();
+ else music.play().catch(()=>{});
+};
+$('volume').value=Math.round(music.volume*100);$('volume').oninput=event=>{music.volume=Number(event.target.value)/100;};
+$('entry').addEventListener('compositionstart',()=>{composing=true;});
+$('entry').addEventListener('compositionend',()=>{composing=false;imeAt=performance.now();updateInput();});
+$('entry').addEventListener('input',event=>{if(event.isComposing)return;manual=true;follow(typed);updateInput();});
+$('entry').addEventListener('keydown',event=>{
+ if(event.key!=='Enter'||event.isComposing||composing||event.keyCode===229)return;
+ event.preventDefault();if(performance.now()-imeAt<30||event.repeat)return;
+ manual=true;updateInput(true);follow(typed);
+});
+$('send').onclick=()=>{manual=true;updateInput(true);follow(typed);$('entry').focus();};
+requestAnimationFrame(frame);
+
+ start();
+ $('entry').focus({preventScroll:true});
+ window.scrollTo(0,0);
+}
+</script>
+</html>
