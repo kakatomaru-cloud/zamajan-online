@@ -152,3 +152,8 @@
 - 対象: `public/minigames/zamatype/battle.html`。ゲームオーバー画面に本人の入力文字数と一時停止を除いたプレイ時間を表示する。入力文字数はミスを含めて送信したテキストを集計し、日本語は変換確定後の送信時に数える。再戦ごとに両方をリセットする。
 - 検証: JavaScript構文、入力文字数、停止・再開をまたぐ時間表示、勝利時の非表示、再戦時のリセットを確認。
 - [コミット固定テスト版](https://rawcdn.githack.com/kakatomaru-cloud/zamajan-online/f0eb31f4c91a143d54e78a621049f1d4f42016a4/zamajan-online/public/minigames/zamatype/battle.html)
+
+## 5周目撃破から世界の果てへの遷移
+
+- 5周目の撃破演出から崩壊を自動開始する。自動遷移時は「崩壊から開始」を表示しない。直接起動と敗北後の再挑戦では既存のボタンを表示する。
+- 遷移URL、自動開始、直接起動を検証。 [崩壊の自動開始テスト](https://rawcdn.githack.com/kakatomaru-cloud/zamajan-online/76400e4a0219a6901637dd584ec663959ca7d6d7/zamajan-online/public/minigames/zamatype/finale/index.html?continuous=1)
