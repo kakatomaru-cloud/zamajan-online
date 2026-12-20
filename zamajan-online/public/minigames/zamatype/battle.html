@@ -1045,21 +1045,21 @@ function finish(){
   if(!zamaVictoryStarted||state?.result!=='victory')return;
   showResult();
   zamaVictoryStarted=false;
-  openFinale();
+  openFinale(true);
  },reduced?1400:4200);
 }
-function openFinale(){
+function openFinale(continuous=false){
  if(state?.status!=='ended'||state.result!=='victory')return;
  const dialog=$('finaleDialog');
  if(dialog.open)return;
  const frame=document.createElement('iframe');
  frame.title='世界の果てとエンディング';
- frame.src='finale/index.html';
+ frame.src=continuous?'finale/index.html?continuous=1':'finale/index.html';
  frame.allow='autoplay';
  dialog.append(frame);
  dialog.showModal();
 }
-$('continueFinale').addEventListener('click',openFinale);
+$('continueFinale').addEventListener('click',()=>openFinale());
 $('finaleBack').addEventListener('click',()=>$('finaleDialog').close());
 $('finaleDialog').addEventListener('close',event=>{
  if(!event.currentTarget.open)event.currentTarget.querySelector('iframe')?.remove();
