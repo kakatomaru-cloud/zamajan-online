@@ -18,15 +18,15 @@ function callApi(path,query={},header=''){return new Promise((resolve,reject)=>{
 const context={document:{getElementById:id=>ids[id],querySelectorAll:()=>[],createElement:tag=>new El(tag)},localStorage:{getItem:k=>local[k]||null,setItem:(k,v)=>local[k]=v},fetch:async url=>{const u=new URL(url,'http://localhost');const {status,data}=await callApi(u.pathname,Object.fromEntries(u.searchParams));return {ok:status===200,json:async()=>data}},URL,URLSearchParams,AbortController,Intl,Date,Math,console,confirm:()=>true};vm.createContext(context);vm.runInContext(fs.readFileSync(__dirname+'/public/minigames/pc-compare/app.js','utf8'),context);
 const tick=()=>new Promise(r=>setImmediate(r)),ev={preventDefault(){},target:{reset(){}}};
 (async()=>{
- await tick();ids.message.value='FF14をWQHDで快適に、25万円以内、RTX 5070、Ryzen 7、メモリ32GB SSD 1TB デスクトップ';ids.chatForm.events.submit(ev);
+ await tick();ids.message.value='FF14をWQHDで快適に、25万円以内、RTX 5070、Ryzen 7、メモリ32GB SSD 1TB デスクトップ';ids.search.onclick();
  for(const [id,value] of Object.entries({game:'FF14',budget:'250000',gpu:'RTX 5070',cpu:'Ryzen 7',ram:'32',ssd:'1000',type:'desktop',resolution:'WQHD'}))assert.equal(ids[id].value,value,id);
- ids.criteria.events.submit(ev);await tick();await tick();
+ await tick();await tick();assert.equal(ids.shopArea.hidden,false);
  assert.equal(ids.results.children.length,2);assert.equal(lastRequest.searchParams.get('price_to'),'250000');assert.equal(lastRequest.searchParams.get('genre_category_id'),'49349');assert.equal(lastRequest.searchParams.get('in_stock'),'true');
  const compare=card=>card.children.at(-1).children[0].onclick();
  compare(ids.results.children[0]);compare(ids.results.children[1]);assert.match(ids.comparison.innerText,/RTX 5070/);assert.match(ids.comparison.innerText,/RTX 5060/);
  ids.sort.value='price';ids.sort.onchange();assert.match(ids.results.children[0].innerText,/150,000/);
  ids.filter.value='verified';ids.filter.onchange();assert.equal(ids.results.children.length,1);ids.filter.value='all';ids.filter.onchange();
- ids.mName.value='手動候補テスト';ids.mPrice.value='199000';ids.mUrl.value='https://example.com/pc';ids.manualForm.onsubmit(ev);assert.equal(ids.results.children.length,3);assert.match(ids.selectedCount.textContent,/3\/5/);
+ ids.mName.value='手動候補テスト';ids.mPrice.value='199000';ids.mUrl.value='https://example.com/pc';ids.manualForm.onsubmit(ev);assert.equal(ids.results.children.length,3);assert.match(ids.selectedCount.textContent,/3\/5/);assert.equal(ids.comparePanel.hidden,false);
  const persisted=JSON.parse(Object.values(local)[0]);assert.equal(persisted.snapshots.length,2);assert.equal(persisted.manual.length,1);
  const missing={};register({get:(url,fn)=>missing[url]=fn},{appId:'',fetchImpl:()=>{throw Error('should not call')}});
  let errorCode;await missing['/api/pc-compare/search']({query:{q:'ゲーミングPC'},get:()=>''},{set:()=>{},status:n=>({json:obj=>{errorCode=n;assert.equal(obj.code,'NOT_CONFIGURED')}})});assert.equal(errorCode,503);
