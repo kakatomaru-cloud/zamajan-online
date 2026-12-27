@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id),key='zj-pc-compare-v1';
 const fields=['game','budget','type','gpu','cpu','ram','ssd','resolution','condition','free'];
 const defaults={game:'',budget:'',type:'',gpu:'',cpu:'',ram:'',ssd:'',resolution:'',condition:'new',free:''};
-const initial='こんにちは、PC博士じゃ！遊びたいゲームや予算を教えてくれれば、PC選びをお手伝いするぞ。';
+const initial='パソコンから生まれたPC博士じゃ！ゲームや予算を教えてくれれば、PC選びをお手伝いするぞ。';
 const load=()=>{try{return JSON.parse(localStorage.getItem(key))||{}}catch{return {}}};
 const saved=load();let criteria={...defaults,...saved.criteria},logs=Array.isArray(saved.logs)?saved.logs.slice(-50):[{role:'ai',text:initial}];
 let autoGuide=saved.autoGuide!==false;
