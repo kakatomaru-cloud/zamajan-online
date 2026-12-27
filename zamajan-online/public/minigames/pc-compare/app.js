@@ -7,7 +7,7 @@ const initial='こんにちは！PC選びを一緒に整理しましょう。遊
 const load=()=>{try{return JSON.parse(localStorage.getItem(key))||{}}catch{return {}}};
 const saved=load();let criteria={...defaults,...saved.criteria},logs=Array.isArray(saved.logs)?saved.logs.slice(-50):[{role:'ai',text:initial}];
 let autoGuide=saved.autoGuide!==false;
-let manual=Array.isArray(saved.manual)?saved.manual:[],offers=Array.isArray(saved.snapshots)?saved.snapshots.map(p=>({...p,source:'Yahoo!ショッピング（保存候補）',stock:'取得時在庫あり・現在は未確認'})):[],selected=Array.isArray(saved.selected)?saved.selected.slice(0,5):[],checkedAt='',clientId='',configured=false,searching=false,requestId=0,controller=null;
+let manual=Array.isArray(saved.manual)?saved.manual:[],offers=Array.isArray(saved.snapshots)?saved.snapshots.map(p=>({...p,source:'Yahoo!ショッピング（保存候補）',stock:'取得時在庫あり・現在は未確認'})):[],selected=Array.isArray(saved.selected)?saved.selected.slice(0,5):[],checkedAt='',clientId='',configured=false,serverAvailable=false,searching=false,requestId=0,controller=null;
 const str=x=>String(x??''),n=x=>Number(x)||0,normalize=x=>str(x).normalize('NFKC').toLowerCase().replace(/\s+/g,'');
 const money=x=>n(x)>0?new Intl.NumberFormat('ja-JP',{style:'currency',currency:'JPY',maximumFractionDigits:0}).format(x):'未確認';
 const capacity=x=>n(x)>0?(n(x)>=1000?n(x)/1000+' TB':n(x)+' GB'):'未確認';
@@ -114,9 +114,9 @@ function renderComparison(){
  for(const [label,fn,best] of rows){const tr=node('tr');tr.append(node('th','',label));for(const p of list){const td=node('td',best?.(p)?'best':'');if(label==='販売ページ'&&safeUrl(p.url))td.append(link('商品を見る',p.url));else td.textContent=fn(p);tr.append(td)}body.append(tr)}table.append(body);wrap.append(table)
 }
 function providerStatus(active,txt){$('provider').textContent=txt;$('provider').classList.toggle('ok',active)}
-async function status(){try{const response=await fetch('/api/pc-compare/status',{cache:'no-store'});if(!response.ok)throw Error();const data=await response.json();configured=!!data.configured;providerStatus(configured,configured?'自動販売検索：接続済':'自動販売検索：未設定');if(!configured)$('connect').open=true}catch{providerStatus(false,'販売サイト検索モード');$('connect').open=true}}
+async function status(){try{const response=await fetch('/api/pc-compare/status',{cache:'no-store'});if(!response.ok)throw Error();const data=await response.json();serverAvailable=true;configured=!!data.configured;providerStatus(configured,configured?'自動販売検索：接続済':'自動販売検索：未設定');if(!configured)$('connect').open=true}catch{serverAvailable=false;providerStatus(false,'販売サイト検索モード');$('connect').open=true;$('clientId').disabled=true;$('setClient').disabled=true;$('clientMsg').textContent='静的テスト版ではClient ID設定・自動検索を利用できません。販売サイト検索・手動比較は利用できます。';}}
 async function search(){
- readFields();if(searching)controller?.abort();const id=++requestId;controller=new AbortController();searching=true;$('search').disabled=true;$('search').textContent='検索中…';$('notice').textContent='販売情報を取得しています…';$('resultMeta').textContent='検索中';const q=queryString();
+ readFields();if(!serverAvailable){$('notice').textContent='静的テスト版では自動販売検索を利用できません。下の販売サイト検索・手動比較をご利用ください。';$('resultMeta').textContent='販売サイト検索モード';return}if(searching)controller?.abort();const id=++requestId;controller=new AbortController();searching=true;$('search').disabled=true;$('search').textContent='検索中…';$('notice').textContent='販売情報を取得しています…';$('resultMeta').textContent='検索中';const q=queryString();
  const params=new URLSearchParams({q,budget:criteria.budget,condition:criteria.condition,type:criteria.type,sort:$('sort').value==='price'?'price':'match'});
  try{
  const response=await fetch('/api/pc-compare/search?'+params,{headers:clientId?{'X-PC-Compare-Client-ID':clientId}:{},cache:'no-store',signal:controller.signal});let data;try{data=await response.json()}catch{throw Error('自動販売検索はサーバー未接続です。販売サイトで直接探せます。')};if(!response.ok)throw Error(data.error||'販売情報の取得に失敗しました。');
@@ -137,7 +137,7 @@ $('applyGuide').onclick=()=>{const g=getGuide();for(const f of ['gpu','cpu','ram
 $('sort').onchange=renderResults;$('filter').onchange=renderResults;
 $('reset').onclick=()=>{if(!confirm('相談と検索条件を初期化しますか？保存した比較候補は残ります。'))return;criteria={...defaults};autoGuide=true;logs=[{role:'ai',text:initial}];writeFields();renderChat();save()};
 $('clearSelected').onclick=()=>{selected=[];renderResults();renderComparison();save()};
-$('setClient').onclick=()=>{const value=$('clientId').value.trim();$('clientId').value='';if(!value){clientId='';$('clientMsg').textContent='Client IDを解除しました。';if(!configured)providerStatus(false,'自動販売検索：未設定');return}if(!/^[a-zA-Z0-9._-]{10,200}$/.test(value)){$('clientMsg').textContent='Client IDの形式を確認してください。';return}clientId=value;$('clientMsg').textContent='このページでClient IDを使用します。検索時に接続を確認します。';providerStatus(false,'Client ID設定済・接続未確認')};
+$('setClient').onclick=()=>{if(!serverAvailable)return;const value=$('clientId').value.trim();$('clientId').value='';if(!value){clientId='';$('clientMsg').textContent='Client IDを解除しました。';if(!configured)providerStatus(false,'自動販売検索：未設定');return}if(!/^[a-zA-Z0-9._-]{10,200}$/.test(value)){$('clientMsg').textContent='Client IDの形式を確認してください。';return}clientId=value;$('clientMsg').textContent='このページでClient IDを使用します。検索時に接続を確認します。';providerStatus(false,'Client ID設定済・接続未確認')};
 $('manualForm').onsubmit=e=>{e.preventDefault();const name=$('mName').value.trim(),url=$('mUrl').value.trim();if(!name||url&&!safeUrl(url))return;
  const id='manual:'+Date.now()+':'+Math.random().toString(36).slice(2,8);manual.push({id,name,url,price:n($('mPrice').value),store:$('mStore').value.trim(),gpu:$('mGpu').value.trim(),cpu:$('mCpu').value.trim(),ram:n($('mRam').value),ssd:n($('mSsd').value),stock:'在庫未確認',condition:'未確認',source:'手動登録',description:''});if(selected.length<5)selected.push(id);e.target.reset();renderResults();renderComparison();save();$('notice').textContent='手動候補を追加しました。販売価格・在庫は元の商品ページで確認してください。'};
 writeFields();renderChat();status();
