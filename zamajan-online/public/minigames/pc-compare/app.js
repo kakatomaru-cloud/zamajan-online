@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id),key='zj-pc-compare-v1';
 const fields=['game','budget','type','gpu','cpu','ram','ssd','resolution','condition','free'];
 const defaults={game:'',budget:'',type:'',gpu:'',cpu:'',ram:'',ssd:'',resolution:'',condition:'new',free:''};
-const initial='遊びたいゲームや予算を教えてください。パーツの名前がわからなくても大丈夫です。';
+const initial='こんにちは、PC博士じゃ！遊びたいゲームや予算を教えてくれれば、PC選びをお手伝いするぞ。';
 const load=()=>{try{return JSON.parse(localStorage.getItem(key))||{}}catch{return {}}};
 const saved=load();let criteria={...defaults,...saved.criteria},logs=Array.isArray(saved.logs)?saved.logs.slice(-50):[{role:'ai',text:initial}];
 let autoGuide=saved.autoGuide!==false;
@@ -61,12 +61,12 @@ function takeMessage(raw,autoSearch=true){
  const changed=before!==JSON.stringify(criteria);
  if(!changed&&!/検索|比較|候補|おすすめ|どれ|選ぶ|提案|教えて|性能/.test(t)){pushFree(t);}
  writeFields();
- let answer='希望条件を更新しました。';
+ let answer='希望条件を整理したぞ！';
  const g=getGuide();
  if(g.gpu&&!criteria.gpu&&autoGuide)answer+=' '+g.name+'なら '+g.gpu+' を目安に探せます。';
  if(!criteria.game&&!criteria.gpu&&!criteria.cpu)answer+=' 遊びたいゲームは何ですか？';
  else if(!criteria.budget)answer+=' 予算も教えてください。';
- else answer+=' このまま「PCを探す」を押せばOKです。';
+ else answer+=autoSearch?' このまま「PCを探す」を押せばOKじゃ。':' この条件でPCを探すぞ。';
  chat('ai',answer);
  if(autoSearch&&/検索して|候補を(?:出|表示|検索)|比較して/.test(t))search();
 }
