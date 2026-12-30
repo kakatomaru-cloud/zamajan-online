@@ -50,8 +50,8 @@
     <div class="result-dialogue"><img class="mini-mascot" alt=""><div class="result-speech"><span class="speech-name">PC博士</span><p id="notice" role="status">相談画面で希望を教えてくれ！</p></div></div>
     <div id="demoBanner" class="demo-banner" hidden>🎮 操作サンプル：架空のPCです。実際の商品・価格ではありません。<button id="demoExit" type="button">サンプル終了</button></div>
     <div class="result-condition"><div id="resultConditions" class="query-area"></div><button id="backConsult" class="text-btn" type="button">✎ 条件を変える</button></div>
-    <div class="result-top"><h2>PC候補 <span id="resultMeta"></span></h2><div id="resultTools" class="result-tools" hidden><select id="sort" aria-label="並べ替え"><option value="match">条件に近い順</option><option value="price">安い順</option><option value="high">高い順</option></select><select id="filter" aria-label="候補表示"><option value="all">すべて</option><option value="noMiss">条件違いを除外</option><option value="verified">条件一致のみ</option></select></div></div>
-    <div id="results" class="results"></div>
+    <div class="result-top"><h2>PC候補 <span id="resultMeta"></span></h2><div id="resultTools" class="result-tools" hidden><select id="sort" aria-label="並べ替え"><option value="match">条件に近い順</option><option value="price">安い順</option><option value="high">高い順</option></select><select id="filter" aria-label="候補表示"><option value="all">すべて</option><option value="noMiss">条件違いを除外</option><option value="verified">条件一致のみ</option></select><select id="limit" aria-label="表示する候補数"><option value="10">10台</option><option value="5">5台</option><option value="20">20台</option><option value="0">全台</option></select></div></div><p id="shownCount" class="subtle" aria-live="polite"></p>
+    <div id="results" class="results"></div><p id="catalogInfo" class="footer-note" aria-live="polite"></p>
     <div id="shopArea" class="shop-area" hidden><h3>販売サイトで探す</h3><div id="links" class="links"></div></div>
     <details id="manual"><summary>見つけたPCを比較に追加</summary>
     <form id="manualForm" class="manual-form">
@@ -73,7 +73,7 @@
     <div id="comparison" class="table-scroll"></div><p class="footer-note">価格・在庫・仕様は販売ページで最終確認してください。</p>
     <button id="backResults" type="button" class="action-button talk">← PC候補に戻る</button>
   </section>
-  <footer class="game-footer"><details id="connect"><summary>販売検索の接続設定</summary><div class="settings-line" style="margin-top:10px"><span id="provider" class="provider">接続を確認中</span><a href="https://developer.yahoo.co.jp/webapi/shopping/v3/itemsearch.html" target="_blank" rel="noopener noreferrer" class="subtle">公式API案内</a></div><p class="subtle" style="margin-top:8px">自動検索にはYahoo!ショッピングのClient IDが必要です。入力値はこのページのメモリにだけ保持します。</p><div class="config-row"><input id="clientId" type="password" autocomplete="off" placeholder="Yahoo! Client ID" aria-label="Yahoo! Client ID"><button type="button" id="setClient">設定</button></div><p id="clientMsg" class="subtle" role="status"></p></details></footer>
+  <footer class="game-footer"><details id="connect"><summary>検索情報について</summary><div class="settings-line" style="margin-top:10px"><span id="provider" class="provider">公式販売ページの掲載情報</span></div><p class="subtle" style="margin-top:8px">登録やAPIキーは不要。公式ショップの掲載情報から検索します。価格や在庫は確認時点の情報で、リアルタイムではありません。購入前に販売ページをご確認ください。</p></details></footer>
 </main>
 <script src="app.js"></script>
 </body></html>
