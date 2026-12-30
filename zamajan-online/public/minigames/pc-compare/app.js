@@ -154,7 +154,7 @@ function renderResults(){
  const target=$('results'),count=productList().length;target.replaceChildren();$('shownCount').textContent='';$('candidateCount').textContent=count;$('candidateCount').hidden=count===0;$('resultTools').hidden=count===0; if(!list.length){if(productList().length)target.append(node('div','empty','この表示条件に一致する候補がありません。'));return}
  const limit=demoMode?Infinity:Number($('limit').value)||Infinity; $('shownCount').textContent=list.length>limit?`表示 ${limit} / ${list.length}件`:list.length?`表示 ${list.length}件`:''; for(const [i,p] of list.slice(0,limit).entries()){const card=node('article','candidate'+(selected.includes(p.id)?' selected':'')),top=node('div','product-top'),imgUrl=safeUrl(p.image);
  const {checks}=assess(p),yes=checks.filter(x=>x.status==='match').length,no=checks.filter(x=>x.status==='miss').length,unknown=checks.filter(x=>x.status==='unknown').length;
- const lead=node('div','candidate-lead'),badgeText=no?'条件違い '+no+'件':checks.length&&yes===checks.length?'✓ 条件一致':unknown?'要確認 '+unknown+'件':'条件未指定';
+ const lead=node('div','candidate-lead'),badgeText=no?'条件違い '+no+'件':checks.length&&yes===checks.length?'✓ 指定条件に一致':unknown?'要確認 '+unknown+'件':'条件未指定';
  lead.append(node('span','match-badge '+(no?'bad':unknown?'pending':yes?'good':''),badgeText),node('span','card-position',demoMode?'サンプル':'候補 '+(i+1)));card.append(lead);
  if(imgUrl){const img=node('img','product-photo');img.src=imgUrl;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.replaceWith(node('div','product-icon','🖥️'));top.append(img)}else top.append(node('div','product-icon','🖥️'));
  const name=node('div');name.append(node('h3','',p.name),node('div','store',p.store||'販売店未確認'));top.append(name);card.append(top,node('div','price',priceText(p)));
@@ -205,7 +205,7 @@ async function search(){
  providerStatus(!stale,`${stores}店舗・${catalogTotal}台の掲載情報`);
  $('resultMeta').textContent=`${foundCount}件 / 確認 ${checkedAt}`;
  $('catalogInfo').textContent=`掲載情報：${stores}店舗・${catalogTotal}台 / 最終確認 ${checkedAt}${data.fallback?'（保存版）':''}。リアルタイム価格・在庫ではありません。`;
- $('notice').textContent=(stale?'掲載情報が古いぞ。販売ページで確認してくれ！ ':'' )+(exact.length?'条件に合うPCを見つけたぞ！ 好きなPCを比較してみるのじゃ。':'ぴったりの候補はなかったぞ。条件が近いPCを出したので、赤・黄色の条件を確認するのじゃ。');
+ $('notice').textContent=(stale?'掲載情報が古いぞ。販売ページで確認してくれ！ ':'' )+(exact.length?(autoGuide&&!criteria.gpu&&getGuide().gpu&&!exact.some(p=>gameRank(p)>0)?'指定条件に合うPCはあるぞ。ただしGPUの目安に達する候補は確認できておらん。ゲーム性能は要確認じゃ。':'条件に合うPCを見つけたぞ！ 好きなPCを比較してみるのじゃ。'):'ぴったりの候補はなかったぞ。条件が近いPCを出したので、赤・黄色の条件を確認するのじゃ。');
  }catch(e){if(id!==requestId||controller.signal.aborted)return;$('notice').textContent='掲載情報を読み込めなかったぞ。下の販売サイトで直接探せるぞ！';$('resultMeta').textContent='取得できませんでした';providerStatus(false,'掲載情報を取得できませんでした');}
  finally{if(id===requestId){searching=false;$('search').disabled=false;$('search').textContent='🔎 PCを探す';renderResults();renderComparison();save();}}
 }
