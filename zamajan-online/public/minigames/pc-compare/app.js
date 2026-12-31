@@ -9,7 +9,7 @@ const saved=load();let criteria={...defaults,...saved.criteria},logs=Array.isArr
 let autoGuide=saved.autoGuide!==false;
 if(logs[0]?.role==='ai')logs[0].text=initial;
 let manual=Array.isArray(saved.manual)?saved.manual:[],offers=Array.isArray(saved.snapshots)?saved.snapshots.map(p=>({...p,source:'保存した候補（以前の掲載）',stock:'現在の掲載・在庫は未確認'})):[],selected=Array.isArray(saved.selected)?saved.selected.slice(0,5):[],checkedAt='',searching=false,requestId=0,controller=null,catalogTotal=0;
-let currentView='consult',demoMode=false,demoRestore=[],demoItems=[];
+let currentView='consult',demoMode=false,demoRestore=[],demoItems=[],catalogPool=[],makerFilter='';
 const demoCriteria={...defaults,game:'FF14',budget:'250000',gpu:'RTX 5070',ram:'32'};
 const str=x=>String(x??''),n=x=>Number(x)||0,normalize=x=>str(x).normalize('NFKC').toLowerCase().replace(/\s+/g,'');
 // Comparable desktop benchmarks, reviewed 2027-01-01. Tom's Hardware 2026 hierarchies.
@@ -48,7 +48,7 @@ function gpuScore(value,type=''){
  const v=normalize(value);
  if(type==='laptop'||/ノート|laptop|mobile/.test(v))return null;
  const m=modelKey(v),ram=m?v.slice(v.indexOf(m)+m.length).match(/(\d+)gb/)?.[1]:undefined;
- if(m==='rtx3050'&&ram==='6')return null;
+ if(m==='rtx3050'&&(ram==='6'||v.includes('vram未確認')))return null;
  const matches=GPU_RANK.filter(x=>modelKey(x.name)===m&&m);
  if(!matches.length)return null;
  const exact=matches.find(x=>ram&&normalize(x.name).includes(ram+'gb'));
@@ -214,7 +214,7 @@ function performanceButton(p,kind,cls,label){
 let rankKind='gpu',rankChoice=null,allGpu=false,allCpu=false;
 const money=x=>n(x)>0?new Intl.NumberFormat('ja-JP',{style:'currency',currency:'JPY',maximumFractionDigits:0}).format(x):'未確認';
 const capacity=x=>n(x)>0?(n(x)>=1000?n(x)/1000+' TB':n(x)+' GB'):'未確認';
-const save=()=>{try{localStorage.setItem(key,JSON.stringify({criteria,logs,manual,selected:demoMode?demoRestore:selected,autoGuide,snapshots:offers.filter(p=>(demoMode?demoRestore:selected).includes(p.id))}))}catch{}};
+const save=()=>{try{localStorage.setItem(key,JSON.stringify({criteria,logs,manual,selected:demoMode?demoRestore:selected,autoGuide,snapshots:allProducts(false).filter(p=>p.source!=='手動登録'&&(demoMode?demoRestore:selected).includes(p.id))}))}catch{}};
 const node=(tag,cls,txt)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(txt!==undefined)a.textContent=txt;return a};
 const safeUrl=x=>{try{const u=new URL(x);return ['https:','http:'].includes(u.protocol)?u.href:''}catch{return ''}};
 const link=(text,url)=>{const a=node('a','',text);a.href=safeUrl(url)||'#';a.target='_blank';a.rel='noopener noreferrer';return a};
@@ -278,7 +278,7 @@ function queryString(){const g=getGuide();const gaming=!!(criteria.game||criteri
 function refreshConditions(){
  $('guide').textContent=guideText();const pills=summary();const g=getGuide();if(autoGuide&&!criteria.gpu&&g.gpu)pills.push('GPUの目安 '+g.gpu);$('queryArea').replaceChildren(...pills.map(x=>node('span','query-pill',x)));
  const q=queryString();const manualQuery=[q,criteria.ram&&criteria.ram+'GB',criteria.ssd&&capacity(criteria.ssd),criteria.condition==='used'?'中古':criteria.condition==='new'?'新品':'',criteria.budget&&criteria.budget+'円以下'].filter(Boolean).join(' ');
- renderResultConditions();$('links').replaceChildren(link('Yahoo!ショッピング','https://shopping.yahoo.co.jp/search?p='+encodeURIComponent(q)+(criteria.budget?'&price_to='+encodeURIComponent(criteria.budget):'')),link('楽天市場','https://search.rakuten.co.jp/search/mall/'+encodeURIComponent(q)+'/'),link('価格.com / BTO','https://www.google.com/search?q='+encodeURIComponent('価格.com BTO '+manualQuery)),link('BTOメーカー','https://www.google.com/search?q='+encodeURIComponent(manualQuery+' (ドスパラ OR マウスコンピューター OR パソコン工房)')));renderResults();renderComparison();save()
+ renderResultConditions();$('links').replaceChildren(link('Yahoo!ショッピング','https://shopping.yahoo.co.jp/search?p='+encodeURIComponent(q)+(criteria.budget?'&price_to='+encodeURIComponent(criteria.budget):'')),link('楽天市場','https://search.rakuten.co.jp/search/mall/'+encodeURIComponent(q)+'/'),link('価格.com / BTO','https://www.google.com/search?q='+encodeURIComponent('価格.com BTO '+manualQuery)),link('BTOメーカー','https://www.google.com/search?q='+encodeURIComponent(manualQuery+' (GALLERIA OR HP OMEN OR マウスコンピューター OR パソコン工房 OR FRONTIER OR arkhive OR ZEFT OR ASUS OR MSI OR Alienware OR G-GEAR OR G-Master)')));renderResults();renderComparison();save()
 }
 function takeMessage(raw,autoSearch=true){
  readFields();const t=raw.normalize('NFKC').trim(),before=JSON.stringify(criteria);chat('user',raw);
@@ -297,7 +297,7 @@ function takeMessage(raw,autoSearch=true){
  if(/新品/.test(t))criteria.condition='new';if(/中古/.test(t))criteria.condition=/中古でも|新品.*中古|中古も|どちらでも/.test(t)?'':'used';
  if(/4k/i.test(t))criteria.resolution='4K';else if(/wqhd|1440p/i.test(t))criteria.resolution='WQHD';else if(/フルHD|1080p|FHD/i.test(t))criteria.resolution='フルHD';
  const free=t.match(/(?:条件|キーワード|希望)\s*[:：=]\s*(.+)/i);if(free)pushFree(free[1]);
- const extra=[[/静音/,'静音'],[/小型|コンパクト/,'小型'],[/白(?:色|い|ケース)?/,'白'],[/黒(?:色|い|ケース)/,'黒'],[/Windows\s*11/i,'Windows 11'],[/光らない/,'非RGB'],[/配信/,'配信'],[/動画編集/,'動画編集'],[/ドスパラ/,'ドスパラ'],[/マウスコンピューター|G-Tune/i,'マウスコンピューター'],[/パソコン工房/,'パソコン工房'],[/OMEN/i,'OMEN']];
+ const extra=[[/静音/,'静音'],[/小型|コンパクト/,'小型'],[/白(?:色|い|ケース)?/,'白'],[/黒(?:色|い|ケース)/,'黒'],[/Windows\s*11/i,'Windows 11'],[/光らない/,'非RGB'],[/配信/,'配信'],[/動画編集/,'動画編集'],[/ドスパラ|GALLERIA|ガレリア/i,'ドスパラ'],[/マウスコンピューター|G-Tune/i,'マウスコンピューター'],[/パソコン工房|LEVEL∞/i,'パソコン工房'],[/\bHP\b|OMEN|ヒューレット/i,'HP'],[/FRONTIER|フロンティア/i,'FRONTIER'],[/arkhive|アーク/i,'アーク'],[/SEVEN|ZEFT|セブン/i,'SEVEN'],[/サイコム|Sycom|G-Master/i,'サイコム'],[/ASUS|エイスース|ROG|TUF Gaming/i,'ASUS'],[/MSI|エムエスアイ/i,'MSI'],[/Dell|デル|Alienware|エイリアンウェア/i,'Dell'],[/TSUKUMO|ツクモ|G-GEAR/i,'TSUKUMO']];
  for(const [re,word] of extra)if(re.test(t))pushFree(word);
  if(/(?:フリー条件|追加条件|キーワード)(?:を)?(?:クリア|解除|なし)/.test(t))criteria.free='';
  const changed=before!==JSON.stringify(criteria);
@@ -328,7 +328,7 @@ function assess(p){
  eq('GPU',c.gpu,p.gpu);eq('CPU',c.cpu,p.cpu);min('メモリ',c.ram,p.ram);min('SSD',c.ssd,p.ssd);
  if(c.condition)checks.push({label:'商品状態',status:!p.condition||p.condition==='未確認'?'unknown':p.condition===(c.condition==='new'?'新品':'中古')?'match':'miss'});
  if(c.type){const t=normalize(p.name+' '+p.description),type=p.type||(/ノート|laptop|notebook|ラップトップ/.test(t)?'laptop':/デスクトップ|desktop|タワー|ミドルタワー/.test(t)?'desktop':'');checks.push({label:'PC種類',status:!type?'unknown':type===c.type?'match':'miss'})}
- if(c.free)checks.push({label:'フリー条件',status:c.free.split(/[\s、,]+/).filter(Boolean).every(x=>normalize(p.name+' '+p.description+' '+p.store+' '+p.gpu+' '+p.cpu).includes(normalize(x)))?'match':'unknown'});
+ if(c.free)checks.push({label:'フリー条件',status:c.free.split(/[\s、,]+/).filter(Boolean).every(x=>normalize(p.name+' '+p.description+' '+p.store+' '+makerLabel(p)+' '+makerAliases(p)+' '+p.gpu+' '+p.cpu).includes(normalize(x)))?'match':'unknown'});
  return {score:checks.reduce((s,c)=>s+(c.status==='match'?2:c.status==='miss'?-3:0),0),checks};
 }
 function gameRank(p){
@@ -343,19 +343,77 @@ function candidateRank(p){return assess(p).score*20+gameRank(p)}
 function priceText(p){return money(p.price)+(p.priceNote||'')}
 function ageDays(day){const t=Date.parse(str(day).slice(0,10)+'T00:00:00+09:00');return Number.isFinite(t)?Math.max(0,Math.floor((Date.now()-t)/86400000)):Infinity}
 function publishedStock(p){return p.checkedAt&&ageDays(p.checkedAt)>7?'掲載が古い・現在の在庫は要確認':p.stock||'在庫未確認'}
-function productList(){
- const list=demoMode?demoItems:[...offers,...manual];const seen=new Set();return list.filter(p=>p&&p.id&&!seen.has(p.id)&&seen.add(p.id));
+const MAKERS={
+ 'HP':['HP・OMEN','ヒューレットパッカード OMEN オーメン HyperX'],
+ 'ドスパラ':['GALLERIA（ガレリア）','ドスパラ GALLERIA ガレリア'],
+ 'マウスコンピューター':['マウス・G-Tune','マウスコンピューター G-Tune NEXTGEAR マウス'],
+ 'パソコン工房':['パソコン工房・LEVEL∞','パソコン工房 LEVEL∞ レベルインフィニティ'],
+ 'FRONTIER':['FRONTIER','フロンティア'],
+ 'アーク':['アーク・arkhive','ARK arkhive アーク'],
+ 'SEVEN':['SEVEN・ZEFT','セブン ZEFT'],
+ 'サイコム':['サイコム・G-Master','Sycom G-Master'],
+ 'ASUS':['ASUS・TUF / ROG','エイスース TUF ROG'],
+ 'MSI':['MSI','エムエスアイ'],
+ 'Dell':['Dell・Alienware','デル エイリアンウェア Alienware'],
+ 'TSUKUMO':['ツクモ・G-GEAR','TSUKUMO G-GEAR ツクモ']
+};
+const makerLabel=p=>MAKERS[p.store]?.[0]||p.store||'販売店未確認';
+const makerAliases=p=>MAKERS[p.store]?.[1]||'';
+function uniqueProducts(list){const seen=new Set();return list.filter(p=>p&&p.id&&!seen.has(p.id)&&seen.add(p.id))}
+function productList(){return uniqueProducts(demoMode?demoItems:[...offers,...manual])}
+function allProducts(includeDemo=true){return uniqueProducts(demoMode&&includeDemo?demoItems:[...catalogPool,...offers,...manual])}
+const exactMatch=p=>assess(p).checks.every(x=>x.status==='match');
+const byMatch=(a,b)=>candidateRank(b)-candidateRank(a)||(a.price||Infinity)-(b.price||Infinity);
+function balancedSort(list){
+ // Keep actual matches above imperfect matches; alternate makers inside each group.
+ const out=[];
+ for(const group of [list.filter(exactMatch),list.filter(p=>!exactMatch(p))]){
+  const buckets=new Map();
+  for(const p of group.sort(byMatch)){const k=p.store||'その他';if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(p)}
+  while([...buckets.values()].some(q=>q.length))for(const q of [...buckets.values()].filter(q=>q.length).sort((a,b)=>byMatch(a[0],b[0])))out.push(q.shift());
+ }
+ return out;
+}
+function nearMatches(pool,limit=20){
+ const ranked=[...pool].sort(byMatch),best=ranked.length?assess(ranked[0]).score:0;
+ return balancedSort(ranked.filter(p=>assess(p).score>=best-2)).slice(0,limit);
+}
+function renderMakerChoices(){
+ const section=$('makerChoices'),buttons=$('makerButtons'),info=$('makerInfo');
+ section.hidden=demoMode||!catalogPool.length;buttons.replaceChildren();info.hidden=true;info.textContent='';
+ if(section.hidden)return;
+ const counts=new Map();
+ for(const p of catalogPool){const k=p.store;if(!counts.has(k))counts.set(k,{all:0,exact:0});const v=counts.get(k);v.all++;if(exactMatch(p))v.exact++}
+ if(makerFilter&&!counts.has(makerFilter))makerFilter='';
+ const make=(k,label,exact,all)=>{
+  const active=makerFilter===k,b=node('button','maker-chip'+(active?' active':'')+(!exact&&k?' no-exact':''));
+  b.type='button';b.setAttribute('aria-pressed',String(active));b.setAttribute('aria-label',label+'、条件一致 '+exact+'件、掲載 '+all+'件');
+  b.append(node('span','maker-name',label),node('span','maker-count',exact?exact+'件':k?'条件外':'0件'));
+  b.onclick=()=>{makerFilter=k;renderResults()};buttons.append(b);
+ };
+ make('','すべて',catalogPool.filter(exactMatch).length,catalogPool.length);
+ const order=['HP','ドスパラ',...Object.keys(MAKERS).filter(k=>k!=='HP'&&k!=='ドスパラ')];
+ for(const [k,v] of [...counts].sort((a,b)=>(order.indexOf(a[0])<0?99:order.indexOf(a[0]))-(order.indexOf(b[0])<0?99:order.indexOf(b[0]))))make(k,makerLabel({store:k}),v.exact,v.all);
+ if(makerFilter){const v=counts.get(makerFilter);info.hidden=false;info.textContent=makerLabel({store:makerFilter})+'：条件一致 '+v.exact+'件 / 掲載 '+v.all+'件。'+(!v.exact?'条件が近い候補（条件違い・予算超過を含む）を表示します。':'条件に合う候補を表示します。')}
+}
+function visibleProducts(){
+ if(demoMode||!makerFilter)return productList();
+ const group=allProducts().filter(p=>p.store===makerFilter),exact=group.filter(exactMatch);
+ return exact.length?exact:nearMatches(group,20);
 }
 function spec(label,value,score=null,p=null){const d=p?performanceButton(p,label.toLowerCase(),'spec spec-click',label):node('div','spec');d.append(node('small','',label),node('b','',value||'未確認'));if(score!==null)d.append(node('small','spec-rank-score',`${label==='GPU'?'WQHD比':'ゲーム比'} ${score.toFixed(1)} / 100`));if(p)d.append(node('span','spec-open','性能・相場 ↗'));return d}
 function renderResults(){
- const sort=$('sort').value,filter=$('filter').value;const list=productList().filter(p=>{const checks=assess(p).checks;return filter==='verified'?checks.length>0&&checks.every(x=>x.status==='match'):filter==='noMiss'?!checks.some(x=>x.status==='miss'):true}).sort((a,b)=>sort==='price'?(a.price||Infinity)-(b.price||Infinity):sort==='high'?(b.price||0)-(a.price||0):candidateRank(b)-candidateRank(a)||(a.price||Infinity)-(b.price||Infinity));
- const target=$('results'),count=productList().length;target.replaceChildren();$('shownCount').textContent='';$('candidateCount').textContent=count;$('candidateCount').hidden=count===0;$('resultTools').hidden=count===0; if(!list.length){if(productList().length)target.append(node('div','empty','この表示条件に一致する候補がありません。'));return}
+ renderMakerChoices();
+ const sort=$('sort').value,filter=$('filter').value;
+ const filtered=visibleProducts().filter(p=>{const checks=assess(p).checks;return filter==='verified'?checks.length>0&&checks.every(x=>x.status==='match'):filter==='noMiss'?!checks.some(x=>x.status==='miss'):true});
+ const list=sort==='match'?balancedSort(filtered):filtered.sort((a,b)=>sort==='price'?(a.price||Infinity)-(b.price||Infinity):sort==='high'?(b.price||0)-(a.price||0):byMatch(a,b));
+ const target=$('results'),count=productList().length;target.replaceChildren();$('shownCount').textContent='';$('candidateCount').textContent=count;$('candidateCount').hidden=count===0;$('resultTools').hidden=count===0&&!catalogPool.length; if(!list.length){if(count||catalogPool.length)target.append(node('div','empty','この表示条件に一致する候補がありません。'));return}
  const limit=demoMode?Infinity:Number($('limit').value)||Infinity; $('shownCount').textContent=list.length>limit?`表示 ${limit} / ${list.length}件`:list.length?`表示 ${list.length}件`:''; for(const [i,p] of list.slice(0,limit).entries()){const card=node('article','candidate'+(selected.includes(p.id)?' selected':'')),top=node('div','product-top'),imgUrl=safeUrl(p.image);
  const {checks}=assess(p),yes=checks.filter(x=>x.status==='match').length,no=checks.filter(x=>x.status==='miss').length,unknown=checks.filter(x=>x.status==='unknown').length;
  const lead=node('div','candidate-lead'),badgeText=no?'条件違い '+no+'件':checks.length&&yes===checks.length?'✓ 指定条件に一致':unknown?'要確認 '+unknown+'件':'条件未指定';
  lead.append(node('span','match-badge '+(no?'bad':unknown?'pending':yes?'good':''),badgeText),node('span','card-position',demoMode?'サンプル':'候補 '+(i+1)));card.append(lead);
  if(imgUrl){const img=node('img','product-photo');img.src=imgUrl;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.replaceWith(node('div','product-icon','🖥️'));top.append(img)}else top.append(node('div','product-icon','🖥️'));
- const name=node('div');name.append(node('h3','',p.name),node('div','store',p.store||'販売店未確認'));top.append(name);card.append(top,node('div','price',priceText(p)));
+ const name=node('div');name.append(node('h3','',p.name),node('div','store',makerLabel(p)));top.append(name);card.append(top,node('div','price',priceText(p)));
  const specs=node('div','specs');specs.append(spec('GPU',p.gpu,demoMode||p.type!=='desktop'?null:gpuScore(p.gpu,p.type),p),spec('CPU',p.cpu,demoMode||p.type!=='desktop'?null:cpuScore(p.cpu),p),spec('メモリ',p.ram?p.ram+' GB':'未確認'),spec('SSD',capacity(p.ssd)));card.append(specs);
  const matchLine=node('div','match');if(!demoMode&&autoGuide&&!criteria.gpu&&getGuide().gpu){const rank=gameRank(p);matchLine.append(node('span','check-pill '+(rank>0?'matching':'unknown'),rank>0?'GPU目安の範囲（参考）':rank<0?'GPU目安より下（参考）':'GPU目安は要確認'))}for(const check of checks)matchLine.append(node('span','check-pill '+({match:'matching',miss:'missing',unknown:'unknown'}[check.status]),({match:'✓ ',miss:'× ',unknown:'? '}[check.status])+check.label));if(!checks.length)matchLine.append(node('span','check-pill','条件指定なし'));card.append(matchLine);
  card.append(node('div','stock',publishedStock(p)),node('div','source',[p.source,p.condition,p.tax,p.checkedAt&&'確認 '+str(p.checkedAt).slice(0,10)].filter(Boolean).join(' · ')));
@@ -366,12 +424,12 @@ function renderResults(){
 }
 function toggleSelection(p){if(selected.includes(p.id))selected=selected.filter(id=>id!==p.id);else{if(selected.length>=5){$('notice').textContent='比較候補は5件までです。先に選択を解除してください。';return}selected.push(p.id)}renderResults();renderComparison();save()}
 function renderComparison(){
- const list=selected.map(id=>productList().find(p=>p.id===id)).filter(Boolean),wrap=$('comparison');$('selectedCount').textContent=list.length+'/5件';$('navSelected').textContent=list.length;$('dockCount').textContent=list.length;$('compareDock').hidden=list.length===0;wrap.replaceChildren();
+ const list=selected.map(id=>allProducts().find(p=>p.id===id)).filter(Boolean),wrap=$('comparison');$('selectedCount').textContent=list.length+'/5件';$('navSelected').textContent=list.length;$('dockCount').textContent=list.length;$('compareDock').hidden=list.length===0;wrap.replaceChildren();
  if(!list.length){$('compareReply').textContent='まずはPC候補から「＋ 比較」で選んでくれ！';wrap.append(node('div','empty','まだPCが選ばれていません。'));return}
  $('compareReply').textContent=list.length===1?'もう1台選べば違いが見えてくるぞ！':'価格やパーツを見比べるのじゃ。黄色がいちばん安いPCじゃぞ！';
  const table=node('table','compare-table'),head=node('thead'),hr=node('tr');hr.append(node('th','','比較項目'));for(const p of list){const th=node('th','',p.name),b=node('button','plain','外す');b.type='button';b.onclick=()=>toggleSelection(p);th.append(node('br'),b);hr.append(th)}head.append(hr);table.append(head);
  const lowest=Math.min(...list.map(p=>p.price||Infinity));const body=node('tbody');
- const rows=[['価格',p=>priceText(p),p=>p.price&&p.price===lowest],['CPU',p=>p.cpu||'未確認'],['GPU',p=>p.gpu||'未確認'],['メモリ',p=>p.ram?p.ram+' GB':'未確認'],['SSD',p=>capacity(p.ssd)],['販売店',p=>p.store||'未確認'],['状態 / 在庫',p=>[p.condition,publishedStock(p)].filter(Boolean).join(' / ')||'未確認'],['希望条件',p=>assess(p).checks.map(c=>c.label+({match:' ✓',miss:' ×',unknown:' ?'}[c.status])).join(' / ')||'指定なし'],['取得元',p=>p.source||'未確認'],['販売ページ',p=>p.url?'販売ページを確認':'未登録']];
+ const rows=[['価格',p=>priceText(p),p=>p.price&&p.price===lowest],['CPU',p=>p.cpu||'未確認'],['GPU',p=>p.gpu||'未確認'],['メモリ',p=>p.ram?p.ram+' GB':'未確認'],['SSD',p=>capacity(p.ssd)],['メーカー・販売店',p=>makerLabel(p)],['状態 / 在庫',p=>[p.condition,publishedStock(p)].filter(Boolean).join(' / ')||'未確認'],['希望条件',p=>assess(p).checks.map(c=>c.label+({match:' ✓',miss:' ×',unknown:' ?'}[c.status])).join(' / ')||'指定なし'],['取得元',p=>p.source||'未確認'],['販売ページ',p=>p.url?'販売ページを確認':'未登録']];
  for(const [label,fn,best] of rows){const tr=node('tr',label==='価格'?'price-row':'');tr.append(node('th','',label));for(const p of list){const td=node('td',best?.(p)?'best':'');if(label==='販売ページ'&&safeUrl(p.url))td.append(link(p.linkType==='list'?'掲載一覧':'商品を見る',p.url));else if(label==='CPU'||label==='GPU'){const b=performanceButton(p,label.toLowerCase(),'compare-perf',label);b.append(node('b','',fn(p)),node('small','','性能・相場 ↗'));td.append(b)}else td.textContent=fn(p);tr.append(td)}body.append(tr)}table.append(body);wrap.append(table)
 }
 function rankBtn(part,kind){
@@ -430,10 +488,11 @@ function applyRankSelection(){
 }
 function providerStatus(active,txt){$('provider').textContent=txt;$('provider').classList.toggle('ok',active)}
 const catalogUrl='https://raw.githubusercontent.com/kakatomaru-cloud/zamajan-online/pc-compare-test-20261227/zamajan-online/public/minigames/pc-compare/catalog.json';
-const allowedHosts=new Set(['www.frontier-direct.jp','www.dospara.co.jp','www.mouse-jp.co.jp','www.pc-koubou.jp','www.tsukumo.co.jp','shop.tsukumo.co.jp','www.hp.com','jp.ext.hp.com','www.sycom.co.jp','www.pc-seven.co.jp','www.ark-pc.co.jp']);
+const allowedHosts=new Set(['www.frontier-direct.jp','www.dospara.co.jp','www.mouse-jp.co.jp','www.pc-koubou.jp','www.tsukumo.co.jp','shop.tsukumo.co.jp','www.hp.com','jp.ext.hp.com','www.sycom.co.jp','www.pc-seven.co.jp','pc-seven.co.jp','www.ark-pc.co.jp','store.asus.com','www.dell.com','jpstore.msi.com']);
+function allowedListing(url){const u=new URL(url);return u.protocol==='https:'&&(allowedHosts.has(u.hostname)||(u.hostname==='store.shopping.yahoo.co.jp'&&u.pathname.startsWith('/tsukumo-y/')))}
 function validCatalog(data){
  if(data?.schemaVersion!==1||!Array.isArray(data.items)||!/^\d{4}-\d{2}-\d{2}$/.test(data.updatedAt)||data.items.length>1500)throw Error('Invalid catalog');
- const items=data.items.filter(p=>{try{return p&&str(p.id).startsWith('catalog:')&&p.name&&p.store&&p.gpu&&p.cpu&&p.price>0&&p.ram>0&&p.ssd>0&&['desktop','laptop'].includes(p.type)&&['新品','中古'].includes(p.condition)&&!/(売り切れ|販売終了|在庫なし|完売)/.test(str(p.stock))&&/^\d{4}-\d{2}-\d{2}$/.test(str(p.checkedAt))&&new URL(p.url).protocol==='https:'&&allowedHosts.has(new URL(p.url).hostname)}catch{return false}}).map(p=>({...p,source:'公式販売ページ・掲載情報'}));
+ const items=data.items.filter(p=>{try{return p&&str(p.id).startsWith('catalog:')&&p.name&&p.store&&p.gpu&&p.cpu&&p.price>0&&p.ram>0&&p.ssd>0&&['desktop','laptop'].includes(p.type)&&['新品','中古'].includes(p.condition)&&!/(売り切れ|販売終了|在庫なし|完売)/.test(str(p.stock))&&/^\d{4}-\d{2}-\d{2}$/.test(str(p.checkedAt))&&allowedListing(p.url)}catch{return false}}).map(p=>({...p,source:'公式販売ページ・掲載情報'}));
  if(!items.length)throw Error('No verified listings');return {updatedAt:data.updatedAt,items};
 }
 async function fetchCatalogFile(url,signal){const c=new AbortController(),abort=()=>c.abort();if(signal?.aborted)abort();signal?.addEventListener('abort',abort,{once:true});const timeout=setTimeout(abort,5000);try{return await fetch(url,{cache:'no-store',signal:c.signal})}finally{clearTimeout(timeout);signal?.removeEventListener('abort',abort)}}
@@ -445,10 +504,10 @@ async function search(){
  if(demoMode)stopDemo();readFields();showView('results');$('shopArea').hidden=false;if(searching)controller?.abort();const id=++requestId;controller=new AbortController();searching=true;$('search').disabled=true;$('search').textContent='検索中…';$('notice').textContent='販売店の掲載情報から探しておるぞ…';$('resultMeta').textContent='検索中';$('filter').value='all';
  try{
  const data=await loadCatalog(controller.signal);if(id!==requestId)return;checkedAt=data.updatedAt;catalogTotal=data.items.length;
- const previous=offers;const fresh=data.items.filter(p=>ageDays(p.checkedAt)<=7),pool=fresh.length?fresh:data.items;
- const exact=pool.filter(p=>assess(p).checks.every(x=>x.status==='match'));
+ const previous=allProducts().filter(p=>selected.includes(p.id)&&p.source!=='手動登録');const fresh=data.items.filter(p=>ageDays(p.checkedAt)<=7),pool=fresh.length?fresh:data.items;catalogPool=pool;makerFilter='';
+ const exact=pool.filter(exactMatch);
  let matched=exact;
- if(!matched.length){const ranked=[...pool].sort((a,b)=>candidateRank(b)-candidateRank(a)||(a.price||Infinity)-(b.price||Infinity));const top=ranked[0];const best=top?assess(top).score:0;matched=ranked.filter(p=>assess(p).score>=best-2).slice(0,20)}
+ if(!matched.length)matched=nearMatches(pool);
  const foundCount=matched.length;offers=[...matched].sort((a,b)=>candidateRank(b)-candidateRank(a)||a.price-b.price);
  // Keep selected products visible and refresh their facts when present in this catalog.
  for(const old of previous){if(!selected.includes(old.id)||offers.some(p=>p.id===old.id))continue;const next=data.items.find(p=>p.id===old.id);offers.push(next||{...old,source:'保存した候補（以前の掲載）',stock:'現在の掲載・在庫は未確認'})}

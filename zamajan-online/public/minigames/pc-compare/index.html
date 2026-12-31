@@ -170,6 +170,8 @@ a.part-market:hover{text-decoration:underline}
  .part-market{font-size:10px;gap:2px}.market-meta{font-size:8px}
  .perf-marker{font-size:8px}.perf-footer{font-size:9px;padding:0 8px 8px}
 }
+/* Manufacturer chooser */
+.maker-choices{background:#edf7ff;border:2px solid #a7cce7;border-radius:15px;padding:12px 13px 14px;margin:13px 0 14px}.maker-header{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:9px}.maker-header h3{font-size:15px;color:#425d91}.maker-header>span{font-size:11px;color:#65819f}.maker-buttons{display:flex;flex-wrap:wrap;gap:7px}.maker-chip{display:inline-flex;align-items:center;gap:6px;border-radius:9px;padding:7px 10px;font-size:12px;line-height:1.35;min-height:35px;box-shadow:0 2px 0 #b0c9df;white-space:nowrap}.maker-chip .maker-count{font-size:10px;font-weight:900;color:#24794e;background:#e1f5e7;padding:3px 5px;border-radius:6px}.maker-chip.no-exact{background:#f9fbfd;color:#708398;border-color:#c6d6e5}.maker-chip.no-exact .maker-count{color:#8c681c;background:#fff0cf}.maker-chip.active{background:linear-gradient(#fff3b9,#ffd777);border-color:#cd9b43;color:#755022;box-shadow:0 3px 0 #bc8a38}.maker-chip.active .maker-count{background:#fff8df;color:#755022}.maker-info{margin-top:10px;padding:7px 10px;border-radius:9px;background:#fff8df;color:#745522;font-size:12px;font-weight:750;line-height:1.6}.store{display:inline-block;font-size:11px;font-weight:850;color:#486e9d;background:#e9f4ff;border:1px solid #c9e0f3;border-radius:6px;padding:3px 6px;margin-top:4px}.result-tools{flex-wrap:wrap}.result-tools select{max-width:100%}@media(max-width:700px){.maker-choices{padding:9px 8px}.maker-chip{padding:6px 7px;font-size:11px;gap:4px}.maker-header h3{font-size:14px}.maker-buttons{gap:6px}.result-tools select{min-width:0}.maker-chip .maker-count{font-size:9px}}
 </style></head>
 <body>
 <main class="game">
@@ -215,7 +217,8 @@ a.part-market:hover{text-decoration:underline}
     <div class="result-dialogue"><img class="mini-mascot" alt=""><div class="result-speech"><span class="speech-name">PC博士</span><p id="notice" role="status">相談画面で希望を教えてくれ！</p></div></div>
     <div id="demoBanner" class="demo-banner" hidden>🎮 操作サンプル：架空のPCです。実際の商品・価格ではありません。<button id="demoExit" type="button">サンプル終了</button></div>
     <div class="result-condition"><div id="resultConditions" class="query-area"></div><button id="backConsult" class="text-btn" type="button">✎ 条件を変える</button></div>
-    <div class="result-top"><h2>PC候補 <span id="resultMeta"></span></h2><div id="resultTools" class="result-tools" hidden><select id="sort" aria-label="並べ替え"><option value="match">条件に近い順</option><option value="price">安い順</option><option value="high">高い順</option></select><select id="filter" aria-label="候補表示"><option value="all">すべて</option><option value="noMiss">条件違いを除外</option><option value="verified">条件一致のみ</option></select><select id="limit" aria-label="表示する候補数"><option value="10">10台</option><option value="5">5台</option><option value="20">20台</option><option value="0">全台</option></select></div></div><p id="shownCount" class="subtle" aria-live="polite"></p>
+    <section id="makerChoices" class="maker-choices" hidden aria-label="メーカーで絞り込む"><div class="maker-header"><h3>🏷️ メーカーから選ぶ</h3><span>条件に合う件数</span></div><div class="maker-buttons" id="makerButtons"></div><p id="makerInfo" class="maker-info" hidden aria-live="polite"></p></section>
+    <div class="result-top"><h2>PC候補 <span id="resultMeta"></span></h2><div id="resultTools" class="result-tools" hidden><select id="sort" aria-label="並べ替え"><option value="match">おすすめ・メーカー分散</option><option value="strict">条件に近い順</option><option value="price">安い順</option><option value="high">高い順</option></select><select id="filter" aria-label="候補表示"><option value="all">すべて</option><option value="noMiss">条件違いを除外</option><option value="verified">条件一致のみ</option></select><select id="limit" aria-label="表示する候補数"><option value="10">10台</option><option value="5">5台</option><option value="20">20台</option><option value="0">全台</option></select></div></div><p id="shownCount" class="subtle" aria-live="polite"></p>
     <div id="results" class="results"></div><p id="catalogInfo" class="footer-note" aria-live="polite"></p>
     <div id="shopArea" class="shop-area" hidden><h3>販売サイトで探す</h3><div id="links" class="links"></div></div>
     <details id="manual"><summary>見つけたPCを比較に追加</summary>
@@ -286,5 +289,5 @@ a.part-market:hover{text-decoration:underline}
   <div id="performanceColumns" class="performance-columns"></div>
   <footer class="perf-footer">主要モデル＋搭載パーツのみ。GPUとCPUの点数は別の試験で、相互比較はできません。価格は各掲載日・各調査先の参考値（リアルタイムではない）。新品と中古を区別し、単体価格不明は未確認と表示。<br>性能出典：<a href="https://www.tomshardware.com/reviews/gpu-hierarchy,4388.html" target="_blank" rel="noopener noreferrer">GPU</a> ／ <a href="https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html" target="_blank" rel="noopener noreferrer">CPU</a> ／ <a href="https://shi-blogdayo.com/core-ultra-7-270k-plus-rtx5070ti/" target="_blank" rel="noopener noreferrer">別CPU試験</a>。相場の各金額を押すと調査元を確認できます。</footer>
 </dialog>
-<script src="app.js"></script>
+<script src="app.js?v=20270101-makers"></script>
 </body></html>
