@@ -9,14 +9,14 @@
 
 /* Ranking/reference screen: same playful, bright PC博士 visual language. */
 .condition-actions{display:flex;gap:4px;align-items:center}
-.rank-screen{position:relative}
-.rank-intro{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}
-.rank-intro-card{display:flex;gap:10px;align-items:center;background:#fff;border:2px solid #c0d8ef;border-radius:13px;padding:10px 14px;min-width:0}
+.rank-screen{position:relative}.rank-screen .result-dialogue{min-height:62px;padding-top:4px;padding-bottom:4px}.rank-screen .mini-mascot{width:83px;height:58px}.rank-screen .result-speech{padding:6px 10px}.rank-screen .result-speech p{font-size:14px}
+.rank-intro{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
+.rank-intro-card{display:flex;gap:10px;align-items:center;background:#fff;border:2px solid #c0d8ef;border-radius:13px;padding:7px 12px;min-width:0}
 .rank-emoji{flex-shrink:0;font-size:29px;background:#e2f4ff;border-radius:11px;padding:7px;line-height:1}
 .rank-intro-card:nth-child(2) .rank-emoji{background:#fff1cc}
 .rank-intro-card h3{font-size:15px;color:#3f5786}
 .rank-intro-card p{font-size:12px;line-height:1.5;color:#526b89;margin-top:2px}
-.rank-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 18px}
+.rank-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
 .rank-tab{min-height:43px;font-size:16px;background:#eaf5ff;border-color:#aac8e2;box-shadow:0 3px #b3cde6}
 .rank-tab.active{background:linear-gradient(#fff0ad,#ffd36a);color:#744c21;border-color:#d3a044;box-shadow:0 3px #c29751}
 .rank-title{font-size:24px;font-weight:950;color:#344d7b;line-height:1.2}
@@ -35,7 +35,7 @@
 .rank-tier b{font-size:14px;font-weight:950}
 .rank-tier span{font-size:11px;color:#526d8d;font-variant-numeric:tabular-nums}
 .rank-tier.top{background:#fff2be;border-color:#e6c16a;color:#8c611d}
-.rank-stack{display:grid;gap:6px;align-content:start;min-width:0;padding:0}
+.rank-pair-area{grid-column:2 / 4;display:grid;gap:5px;align-content:start;min-width:0}.rank-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch}
 .rank-no-model{border:1px dashed #c9d8e6;border-radius:9px;min-height:44px;color:#778a9d;display:grid;place-items:center;font-size:11px;background:#f5f9fd}
 .rank-part{display:grid;width:100%;text-align:left;gap:5px;min-width:0;background:#fff;border:1.5px solid #c6d8e8;border-radius:9px;box-shadow:0 2px #d6e3ef;padding:7px 9px;position:relative;line-height:1.2}
 .rank-part.nvidia{background:#f1fbf1;border-color:#bddbbc;box-shadow:0 2px #c1dec4}
@@ -64,7 +64,7 @@
 .cpu-rank-row .rank-part{padding:8px 10px}
 .cpu-rank-row .rank-partline .rank-name{font-size:14px}
 .rank-select-dock{position:sticky;bottom:0;z-index:5;margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 13px;background:#e5f3ff;border:2px solid #9dbddd;border-radius:12px;box-shadow:0 3px #b5cae3}
-.rank-select-dock strong{font-size:12px;color:#45658b}
+.rank-select-dock.has-choice{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;max-width:1028px;width:calc(100% - 28px);z-index:20;box-shadow:0 6px 24px #294b7b40}.rank-select-dock strong{font-size:12px;color:#45658b}
 .rank-select-dock p{font-size:13px;font-weight:750;line-height:1.4;overflow-wrap:anywhere}
 .rank-select-dock button{white-space:nowrap;flex-shrink:0;font-size:14px}
 @media(max-width:700px){
@@ -84,7 +84,7 @@
 .rank-tier{padding:5px 4px;gap:3px;align-items:center;text-align:center;border-radius:7px}
 .rank-tier b{font-size:10px}
 .rank-tier span{font-size:9px}
-.rank-stack{gap:4px}
+.rank-pair-area,.rank-pair{gap:4px}
 .rank-part{padding:6px 5px;gap:4px}
 .rank-partline{gap:3px;flex-wrap:wrap}
 .rank-partline .rank-name{font-size:11px;flex:0 1 auto}
@@ -168,7 +168,7 @@
     <button id="backResults" type="button" class="action-button talk">← PC候補に戻る</button>
   </section>
   <section id="rankPanel" class="screen rank-screen" hidden>
-    <div class="result-dialogue"><img class="mini-mascot" alt=""><div class="result-speech"><span class="speech-name">PC博士</span><p>フフン、数字が近いパーツは性能も近いぞ！<br>上から順に、見比べてみるのじゃ。</p></div></div>
+    <div class="result-dialogue"><img class="mini-mascot" alt=""><div class="result-speech"><span class="speech-name">PC博士</span><p>フフン、数字が近いパーツは性能も近いぞ！<br>型番を押して、そのままPCを探せるぞ。</p></div></div>
     <div class="rank-intro">
       <div class="rank-intro-card"><span class="rank-emoji" aria-hidden="true">🎮</span><div><h3>グラボ（GPU）</h3><p>映像を描く担当。画質・解像度・滑らかさに影響。</p></div></div>
       <div class="rank-intro-card"><span class="rank-emoji" aria-hidden="true">⚙️</span><div><h3>CPU</h3><p>ゲームの進行や計算をする司令塔。高FPSや混雑場面に影響。</p></div></div>
@@ -180,7 +180,7 @@
     <div id="gpuRanking">
       <h2 class="rank-title">GeForce RTX vs Radeon RX</h2>
       <div class="rank-subtitle"><strong>RTX 5090 = 100</strong><span>WQHD（2560×1440）・通常描画・高画質の相対性能</span></div>
-      <div class="rank-callout"><b>見方：</b>緑がGeForce、赤がRadeon。数字が近いほど同等の描画性能。RTX 5070 TiとRX 9070 XTのように、同じ性能帯で見比べるのじゃ。</div>
+      <div class="rank-callout"><b>見方：</b>緑がGeForce、赤がRadeon。近い性能同士を横並びにしたぞ。数字が近いほど描画性能も近い。</div>
       <div class="rank-list-tools"><strong id="gpuRankCount">主要モデル</strong><button id="gpuRankAll" type="button" class="text-btn" aria-pressed="false">旧世代も表示 ＋</button></div><div id="gpuRankTable" class="gpu-rank-table"></div>
       <p class="rank-small">※ FPSそのものではなく相対スコア。グループは見やすさのための目安です。ゲーム、VRAM、画質、レイトレーシング、DLSS・FSRやフレーム生成によって順位は変わります。ノートPC版は別性能。</p>
       <details class="rank-extra"><summary>その他のグラボ・見方の注意</summary><p>RTXの末尾のTiやSuper、RadeonのXTやXTXは上位型を示すことが多いですが、世代やVRAM容量で実力は変わります。RTXとRadeonの数字の大小を直接比べることはできません。</p><p>RX 9060（無印）・RX 9050などは、この同一条件の表では未計測のため順位に含めていません。RX 9060は別のフルHD試験でRTX 5060に近い結果ですが、WQHDのスコアには換算しません。RX 9050は試験によって結果が異なります。</p><p>レイトレーシングは光の反射などを再現する機能。DLSS（GeForce）やFSR（Radeon等）は描画負荷を下げる機能で、対応ゲームや設定により効果が異なります。</p><p><a href="https://www.techpowerup.com/339841/amd-radeon-rx-9060-non-xt-smokes-geforce-rtx-5050" target="_blank" rel="noopener noreferrer">RX 9060の別試験</a> · <a href="https://www.4gamer.net/games/869/G086962/20260913010/" target="_blank" rel="noopener noreferrer">RX 9050比較</a></p></details>

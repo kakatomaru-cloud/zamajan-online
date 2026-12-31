@@ -62,3 +62,4 @@
 - 販売用のAPI・追加登録なし。ランキングはHTML/JS内の参照情報。商品自動更新用のcatalog.jsonや本番main、他ミニゲームは変更しない。
 - 出典：https://www.tomshardware.com/reviews/gpu-hierarchy,4388.html ／ https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html ／ https://shi-blogdayo.com/core-ultra-7-270k-plus-rtx5070ti/ （2027-01-01確認）
 - Node模擬DOMで既存検索・比較・サンプル隔離・保存版フォールバック、早見表表示、近いGPUの同列表示、全モデル切替、CPU表示、パーツ選択から検索条件反映を確認。
+- ブラウザでグラボ・CPU両ランキングの実表示を確認後、性能帯の中でも一番スコアが近いGeForceとRadeonを同じ行に整列するよう改善（RTX 5070 TiとRX 9070 XT、RTX 5080とRX 7900 XTX等）。見出し周辺を圧縮して早見表の視認性を向上。
