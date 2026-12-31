@@ -47,7 +47,7 @@ const modelKey=x=>normalize(x).match(/(?:rtx|gtx|rx)\d{4}(?:ti(?:super)?|super|x
 function gpuScore(value,type=''){
  const v=normalize(value);
  if(type==='laptop'||/ノート|laptop|mobile/.test(v))return null;
- const m=modelKey(v),ram=v.match(/(\d+)gb/)?.[1];
+ const m=modelKey(v),ram=m?v.slice(v.indexOf(m)+m.length).match(/(\d+)gb/)?.[1]:undefined;
  if(m==='rtx3050'&&ram==='6')return null;
  const matches=GPU_RANK.filter(x=>modelKey(x.name)===m&&m);
  if(!matches.length)return null;
