@@ -64,6 +64,153 @@ function cpuScore(value){
 }
 const GPU_FEATURED=new Set(['RTX 5090','RTX 4090','RTX 5080','RX 7900 XTX','RTX 4080 Super','RTX 4080','RTX 5070 Ti','RX 9070 XT','RX 7900 XT','RTX 4070 Ti Super','RX 9070','RTX 4070 Ti','RTX 5070','RTX 4070 Super','RX 9070 GRE','RX 7800 XT','RTX 4070','RTX 5060 Ti 16GB','RX 7700 XT','RTX 5060 Ti 8GB','RX 9060 XT 16GB','RX 9060 XT 8GB','RTX 5060','RTX 4060 Ti 16GB','RTX 4060 Ti 8GB','RTX 4060','RX 7600','RTX 5050','RTX 3050']);
 const CPU_FEATURED=new Set(['Ryzen 7 9850X3D','Ryzen 7 9800X3D','Ryzen 9 9950X3D','Ryzen 7 7800X3D','Core i9-14900K','Core Ultra 7 270K Plus','Core i7-14700K','Core i7-13700K','Core Ultra 5 250K Plus','Core i5-14600K','Ryzen 5 9600X','Core Ultra 9 285K','Ryzen 7 7700X','Core Ultra 7 265K','Core Ultra 5 225','Core i5-14400']);
+// Static, researched Japanese single-part prices. These are not live offers or PC prices.
+// Each source has a different observation metric; keep it visible, even for compact rows.
+const MARKET_SOURCES={
+ gpu:{label:'楽天掲載 最安〜中央値',day:'2026-12-31',url:'https://pc.gadelog.com/price/gpu/'},
+ cpu:{label:'楽天掲載 最安〜中央値',day:'2026-12-31',url:'https://pc.gadelog.com/price/cpu/'},
+ akiba:{label:'秋葉原店頭 最安〜平均',day:'2026-12-19',url:'https://akiba-pc.watch.impress.co.jp/docs/price/monthly_repo/2167055.html'},
+ watch:{label:'登録店 掲載最安（参考）',day:'2027-01-01',url:'https://gpupricewatch.jp/gpus'},
+ dospara:{label:'ドスパラ 中古掲載例',day:'2027-01-01',url:'https://www.dospara.co.jp/SBR1522?srule=%E4%BE%A1%E6%A0%BC%E3%81%AE%E9%AB%98%E3%81%84%E9%A0%86'},
+ kakaku7700:{label:'価格.com BOX掲載最安（参考）',day:'2026-12下旬',url:'https://kakaku.com/item/K0001711744/'},
+ priceRank:{label:'プライスランク 中古掲載最安',day:'2026-12-31',url:'https://price-rank.com/p/194599?condition=used'},
+};
+const MARKET=new Map([
+ ...[
+ ['RTX 5050',74800,93125],['RTX 5060',82800,102096],['RTX 5060 Ti 8GB',89800,121256],['RTX 5060 Ti 16GB',149800,173390],
+ ['RTX 5070',153430,199865],['RTX 5070 Ti',242800,305930],['RTX 5080',309800,413092],
+ ['RX 9060 XT 16GB',97800,151495],['RX 9070',153999,209435],['RX 9070 XT',142048,230998],
+ ['RTX 3050',40800,57348,'新品・6/8GB混在'],['RTX 4060',55980,74200,'中古'],['RTX 4070',99980,122078,'中古'],['RTX 3060 12GB',77080,80250,'中古'],['RTX 3070',42800,47980,'中古']
+ ].map(([name,low,high,condition='新品'])=>[normalize(name),{low,high,condition,source:'gpu'}]),
+ ...[
+ ['RTX 5090',716800],['RX 9070 GRE',79800],['RX 9060 XT 8GB',79981]
+ ].map(([name,low])=>[normalize(name),{low,condition:'新品',source:'watch'}]),
+ ...[
+ ['RTX 4090',559900,587900],['RTX 4080',193900,194900],['RX 7900 XT',158900],['RTX 4070 Ti Super',189900]
+ ].map(([name,low,high])=>[normalize(name),{low,high,condition:'中古',source:'dospara'}]),
+ [normalize('RX 7900 XTX'),{low:174878,condition:'中古',source:'priceRank'}],
+ [normalize('RX 7800 XT'),{low:83900,condition:'中古',source:'dospara',url:'https://www.dospara.co.jp/SBR1522/IC698533.html',day:'2026-12下旬'}],
+ ...[
+ ['Ryzen 7 5700X',28980,44922],['Ryzen 7 9700X',45450,81160],['Ryzen 7 7800X3D',49800,75495]
+ ].map(([name,low,high])=>[normalize(name),{low,high,condition:'新品',source:'cpu'}]),
+ ...[
+ ['Core Ultra 7 270K Plus',53780,53780],['Core Ultra 5 250K Plus',35624,37624],['Core Ultra 5 250KF Plus',33780,33796],
+ ['Core Ultra 9 285K',115800,117860],['Core Ultra 7 265K',44780,51460],['Core Ultra 5 245K',29980,32735],['Core Ultra 5 225',30880,31105],
+ ['Core i5-14400',32780,32784],['Core i5-14400F',26480,26580],['Ryzen 9 9950X3D',131580,131986],['Ryzen 9 9900X3D',102480,102480],
+ ['Ryzen 7 9850X3D',76870,78515],['Ryzen 7 9800X3D',74800,74800],['Ryzen 9 9950X',103482,106641],['Ryzen 9 9900X',71000,73486],
+ ['Ryzen 5 9600X',41280,42986],['Ryzen 5 7500F',29280,29280]
+ ].map(([name,low,high])=>[normalize(name),{low,high,condition:'新品',source:'akiba'}]),
+ [normalize('Ryzen 7 7700'),{low:37800,condition:'新品',source:'kakaku7700'}],
+ [normalize('Ryzen 5 4500'),{low:7990,high:9990,condition:'中古',source:'dospara',url:'https://www.dospara.co.jp/SBR1517/IC698721-27.html',day:'2026-12下旬'}]
+]);
+const CPU_BANDS=[[90,101,'最高峰'],[80,90,'超上位'],[70,80,'高性能'],[60,70,'ミドル'],[0,60,'入門']];
+const GPU_COMPACT=new Set(['RTX 5090','RTX 5080','RX 7900 XTX','RTX 4090','RTX 5070 Ti','RX 9070 XT','RX 9070','RTX 4070 Ti Super','RTX 5070','RX 9070 GRE','RX 7800 XT','RTX 4070','RTX 5060 Ti 16GB','RX 9060 XT 16GB','RTX 5060','RX 9060 XT 8GB','RTX 5050','RTX 4060','RTX 3050']);
+const CPU_COMPACT=new Set(['Ryzen 7 9850X3D','Ryzen 7 9800X3D','Ryzen 7 7800X3D','Ryzen 9 9900X3D','Core Ultra 7 270K Plus','Ryzen 5 9600X','Core Ultra 5 245K','Core Ultra 5 225','Core i5-14400']);
+function rankEntry(value,kind,type){
+ if(type!=='desktop')return null;
+ if(kind==='cpu')return CPU_RANK.find(x=>normalize(x.name)===normalize(value).replace(/^amd|^intel/,''))||null;
+ const score=gpuScore(value,type);
+ return score===null?null:GPU_RANK.find(x=>modelKey(x.name)===modelKey(value)&&x.score===score)||null;
+}
+function marketFor(value,kind,type='desktop'){
+ if(type!=='desktop')return null;
+ const raw=normalize(value).replace(/^amd|^intel/,'');
+ if(MARKET.has(raw))return MARKET.get(raw);
+ if(kind==='gpu'){
+  // RTX 3050 prices deliberately combine both memory variants.
+  if(modelKey(value)==='rtx3050'&&!/laptop|mobile|ノート/.test(raw))return MARKET.get(normalize('RTX 3050'));
+  const row=rankEntry(value,kind,type);
+  if(row)return MARKET.get(normalize(row.name))||null;
+ }
+ return null;
+}
+const marketAmount=x=>(Math.round(x/1000)/10).toFixed(1);
+function marketLabel(price){
+ if(!price)return '単体相場 未確認';
+ const lo=marketAmount(price.low),hi=price.high?marketAmount(price.high):lo;
+ return price.condition+' '+(lo===hi?'約'+lo:lo+'〜'+hi)+'万円';
+}
+function marketNode(value,kind,type='desktop',linked=false){
+ const price=marketFor(value,kind,type),s=price&&MARKET_SOURCES[price.source],amount=marketLabel(price);
+ const el=linked&&s?link(amount,price.url||s.url):node('span','',amount);
+ el.className='part-market'+(!price?' no-market':'')+(price?.condition.startsWith('中古')?' used':'');
+ if(s){const exact=money(price.low)+(price.high&&price.high!==price.low?'〜'+money(price.high):'');el.title=s.label+'・'+(price.day||s.day)+'・'+exact;el.append(node('small','market-meta',s.label+' '+(price.day||s.day).replace(/^202[67]-/,'')))}
+ return el;
+}
+function bandFor(entry,bands){return entry&&bands.find(([min,max])=>entry.score>=min&&entry.score<max)}
+function bandRange(min,max){return min===0?max+'未満':min+'〜'+(max===101?'100':(max-1)+'.9')}
+function partClass(name,kind,entry,extra,type){
+ if(type==='laptop')return 'ノート用・別性能';
+ if(type!=='desktop')return 'PC種類未確認';
+ if(entry)return bandFor(entry,kind==='gpu'?GPU_BANDS:CPU_BANDS)?.[2]||'未分類';
+ if(extra){const pos=CPU_EXTRA.findIndex(p=>p.name===extra.name)+1;return '別試験 '+pos+'/'+CPU_EXTRA.length+'位（'+(pos<=4?'上位':pos<=8?'中位':'下位')+'）'}
+ return '未計測・クラス不明';
+}
+function modalPart(part,kind,isSelected=false,displayName=part.name,type='desktop'){
+ const line=node('div','perf-part '+(part.brand||'')+(isSelected?' current-part':''));
+ const main=node('div','perf-part-main'),name=node('b','perf-part-name',displayName);
+ main.append(name);
+ if(part.score!=null)main.append(node('span','perf-score',part.score.toFixed(1)+(part.fps?' fps':'')));
+ if(isSelected)main.append(node('span','perf-marker','▲ 搭載'));
+ line.append(main,marketNode(displayName,kind,type,true));
+ if(isSelected)line.setAttribute('aria-current','true');
+ return line;
+}
+function renderPerformanceColumn(p,kind,focusKind){
+ const gpu=kind==='gpu',name=p[kind]||'未確認',type=p.type||'',entry=rankEntry(name,kind,type);
+ const extra=!gpu&&type==='desktop'&&!entry?CPU_EXTRA.find(x=>normalize(x.name)===normalize(name).replace(/^amd|^intel/,'')):null;
+ const bands=gpu?GPU_BANDS:CPU_BANDS,items=gpu?GPU_RANK:CPU_RANK,compact=gpu?GPU_COMPACT:CPU_COMPACT;
+ const col=node('section','performance-column '+kind+(kind===focusKind?' clicked-column':''));
+ const head=node('div','perf-col-head'),title=node('h3','',gpu?'🎮 GPU（グラボ）':'🧠 CPU（プロセッサ）');
+ head.append(title,node('small','perf-basis',gpu?'WQHD・通常描画 / 5090＝100':'フルHD・17ゲーム / 9850X3D＝100'));
+ const summary=node('div','perf-current');summary.append(node('span','perf-current-label','このPCの搭載パーツ'),node('strong','perf-current-name',name),node('span','perf-class',partClass(name,kind,entry,extra,type)+(entry?'  '+entry.score.toFixed(1)+'点':extra?'  '+extra.score.toFixed(1)+' fps':'')),marketNode(name,kind,type,true));head.append(summary);col.append(head);
+ const table=node('div','perf-scroll');table.setAttribute('aria-label',gpu?'GPU性能順':'CPU性能順');
+ for(const band of bands){
+  const [min,max,label]=band,shown=items.filter(x=>x.score>=min&&x.score<max&&(compact.has(x.name)||x===entry));
+  if(!shown.length)continue;
+  const current=entry&&entry.score>=min&&entry.score<max;
+  const row=node('div','perf-tier'+(current?' current-tier':''));
+  const level=node('div','perf-tier-label');level.append(node('b','',label),node('small','',bandRange(min,max)));
+  if(current)level.append(node('span','here-label','ここ！'));
+  const parts=node('div','perf-tier-parts');
+  shown.forEach(x=>parts.append(modalPart(x,kind,x===entry,x===entry?name:x.name)));
+  row.append(level,parts);table.append(row);
+ }
+ if(!gpu){
+  const block=node('div','perf-extra-block'+(extra?' current-tier':''));
+  block.append(node('h4','','別試験：18ゲーム / RTX 5070 Ti'),node('p','perf-extra-note','上の点数とは別条件。以下は平均FPS。'));
+  const refs=CPU_EXTRA.filter(x=>['Ryzen 7 9700X','Ryzen 7 7700','Ryzen 5 7500F','Ryzen 7 5700X'].includes(x.name)||x===extra);
+  refs.forEach(x=>block.append(modalPart(x,kind,x===extra,x===extra?name:x.name)));
+  table.append(block);
+ }
+ if(!entry&&!extra){
+  const row=node('div','perf-unranked current-tier');row.append(node('strong','',type==='laptop'?'ノートPC（別の性能表が必要）':'順位外・同一条件の計測なし'),modalPart({name,score:null},kind,true,name,type),node('small','','同じ型番でも性能を推測して順位付けしません。'));table.append(row);
+ }
+ col.append(table);return col;
+}
+let performanceTrigger=null;
+function openPerformance(p,focusKind,trigger){
+ performanceTrigger=trigger||null;
+ $('performancePC').textContent=p.name||'選択したPC';
+ $('performancePCPrice').textContent=(demoMode?'サンプル価格 ':'PC本体価格 ')+priceText(p);
+ $('performanceColumns').replaceChildren(renderPerformanceColumn(p,'gpu',focusKind),renderPerformanceColumn(p,'cpu',focusKind));
+ const modal=$('performanceModal');modal.hidden=false;
+ if(typeof modal.showModal==='function'&&!modal.open)modal.showModal();
+ // On smaller screens keep the selected row in each independently scrollable table visible.
+ if(typeof modal.querySelectorAll==='function')for(const pane of modal.querySelectorAll('.perf-scroll')){
+  const active=pane.querySelector('.current-part');if(active&&active.getBoundingClientRect().bottom>pane.getBoundingClientRect().bottom)pane.scrollTop+=active.getBoundingClientRect().bottom-pane.getBoundingClientRect().bottom+8;
+ }
+}
+function closePerformance(){
+ const modal=$('performanceModal');
+ if(modal.open&&typeof modal.close==='function')modal.close();
+ modal.hidden=true;performanceTrigger?.focus?.();performanceTrigger=null;
+}
+function performanceButton(p,kind,cls,label){
+ const b=node('button',cls);b.type='button';b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-label',label+' '+(p[kind]||'未確認')+' のGPU・CPU性能比較を開く');
+ b.onclick=()=>openPerformance(p,kind,b);return b;
+}
+
 let rankKind='gpu',rankChoice=null,allGpu=false,allCpu=false;
 const money=x=>n(x)>0?new Intl.NumberFormat('ja-JP',{style:'currency',currency:'JPY',maximumFractionDigits:0}).format(x):'未確認';
 const capacity=x=>n(x)>0?(n(x)>=1000?n(x)/1000+' TB':n(x)+' GB'):'未確認';
@@ -102,9 +249,9 @@ function startDemo(){
  if(searching){++requestId;controller?.abort();searching=false;$('search').disabled=false;$('search').textContent='🔎 PCを探す'}
  demoRestore=[...selected];selected=[];demoMode=true;
  demoItems=[
-  {id:'demo:a',name:'サンプルA・バランス型PC',price:229800,gpu:'RTX 5070',cpu:'Ryzen 7',ram:32,ssd:1000,condition:'新品'},
-  {id:'demo:b',name:'サンプルB・価格優先PC',price:169800,gpu:'RTX 5060',cpu:'Core i5',ram:16,ssd:1000,condition:'新品'},
-  {id:'demo:c',name:'サンプルC・高性能PC',price:289800,gpu:'RTX 5070 Ti',cpu:'Ryzen 7 9800X3D',ram:32,ssd:2000,condition:'新品'}
+  {id:'demo:a',type:'desktop',name:'サンプルA・バランス型PC',price:229800,gpu:'RTX 5070',cpu:'Ryzen 7',ram:32,ssd:1000,condition:'新品'},
+  {id:'demo:b',type:'desktop',name:'サンプルB・価格優先PC',price:169800,gpu:'RTX 5060',cpu:'Core i5',ram:16,ssd:1000,condition:'新品'},
+  {id:'demo:c',type:'desktop',name:'サンプルC・高性能PC',price:289800,gpu:'RTX 5070 Ti',cpu:'Ryzen 7 9800X3D',ram:32,ssd:2000,condition:'新品'}
  ].map(x=>({...x,source:'操作サンプル（架空）',stock:'実際の販売情報ではありません',store:'サンプル',description:''}));
  setDemoUi(true);$('shopArea').hidden=true;$('sort').value='match';$('filter').value='all';
  $('notice').textContent='フフン、3台を用意したぞ！「＋ 比較」で好きなPCを選んでみてくれ。';$('resultMeta').textContent='3件・サンプル';
@@ -199,7 +346,7 @@ function publishedStock(p){return p.checkedAt&&ageDays(p.checkedAt)>7?'掲載が
 function productList(){
  const list=demoMode?demoItems:[...offers,...manual];const seen=new Set();return list.filter(p=>p&&p.id&&!seen.has(p.id)&&seen.add(p.id));
 }
-function spec(label,value,score=null){const d=node('div','spec');d.append(node('small','',label),node('b','',value||'未確認'));if(score!==null)d.append(node('small','spec-rank-score',`${label==='GPU'?'WQHD比':'ゲーム比'} ${score.toFixed(1)} / 100`));return d}
+function spec(label,value,score=null,p=null){const d=p?performanceButton(p,label.toLowerCase(),'spec spec-click',label):node('div','spec');d.append(node('small','',label),node('b','',value||'未確認'));if(score!==null)d.append(node('small','spec-rank-score',`${label==='GPU'?'WQHD比':'ゲーム比'} ${score.toFixed(1)} / 100`));if(p)d.append(node('span','spec-open','性能・相場 ↗'));return d}
 function renderResults(){
  const sort=$('sort').value,filter=$('filter').value;const list=productList().filter(p=>{const checks=assess(p).checks;return filter==='verified'?checks.length>0&&checks.every(x=>x.status==='match'):filter==='noMiss'?!checks.some(x=>x.status==='miss'):true}).sort((a,b)=>sort==='price'?(a.price||Infinity)-(b.price||Infinity):sort==='high'?(b.price||0)-(a.price||0):candidateRank(b)-candidateRank(a)||(a.price||Infinity)-(b.price||Infinity));
  const target=$('results'),count=productList().length;target.replaceChildren();$('shownCount').textContent='';$('candidateCount').textContent=count;$('candidateCount').hidden=count===0;$('resultTools').hidden=count===0; if(!list.length){if(productList().length)target.append(node('div','empty','この表示条件に一致する候補がありません。'));return}
@@ -209,7 +356,7 @@ function renderResults(){
  lead.append(node('span','match-badge '+(no?'bad':unknown?'pending':yes?'good':''),badgeText),node('span','card-position',demoMode?'サンプル':'候補 '+(i+1)));card.append(lead);
  if(imgUrl){const img=node('img','product-photo');img.src=imgUrl;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.replaceWith(node('div','product-icon','🖥️'));top.append(img)}else top.append(node('div','product-icon','🖥️'));
  const name=node('div');name.append(node('h3','',p.name),node('div','store',p.store||'販売店未確認'));top.append(name);card.append(top,node('div','price',priceText(p)));
- const specs=node('div','specs');specs.append(spec('GPU',p.gpu,demoMode||p.type!=='desktop'?null:gpuScore(p.gpu,p.type)),spec('CPU',p.cpu,demoMode||p.type!=='desktop'?null:cpuScore(p.cpu)),spec('メモリ',p.ram?p.ram+' GB':'未確認'),spec('SSD',capacity(p.ssd)));card.append(specs);
+ const specs=node('div','specs');specs.append(spec('GPU',p.gpu,demoMode||p.type!=='desktop'?null:gpuScore(p.gpu,p.type),p),spec('CPU',p.cpu,demoMode||p.type!=='desktop'?null:cpuScore(p.cpu),p),spec('メモリ',p.ram?p.ram+' GB':'未確認'),spec('SSD',capacity(p.ssd)));card.append(specs);
  const matchLine=node('div','match');if(!demoMode&&autoGuide&&!criteria.gpu&&getGuide().gpu){const rank=gameRank(p);matchLine.append(node('span','check-pill '+(rank>0?'matching':'unknown'),rank>0?'GPU目安の範囲（参考）':rank<0?'GPU目安より下（参考）':'GPU目安は要確認'))}for(const check of checks)matchLine.append(node('span','check-pill '+({match:'matching',miss:'missing',unknown:'unknown'}[check.status]),({match:'✓ ',miss:'× ',unknown:'? '}[check.status])+check.label));if(!checks.length)matchLine.append(node('span','check-pill','条件指定なし'));card.append(matchLine);
  card.append(node('div','stock',publishedStock(p)),node('div','source',[p.source,p.condition,p.tax,p.checkedAt&&'確認 '+str(p.checkedAt).slice(0,10)].filter(Boolean).join(' · ')));
  const actions=node('div','actions'),toggle=node('button','',selected.includes(p.id)?'✓ 比較中':'＋ 比較');toggle.type='button';toggle.setAttribute('aria-pressed',String(selected.includes(p.id)));toggle.onclick=()=>toggleSelection(p);actions.append(toggle);if(safeUrl(p.url))actions.append(link(p.linkType==='list'?'掲載一覧':'販売ページ',p.url));
@@ -225,13 +372,13 @@ function renderComparison(){
  const table=node('table','compare-table'),head=node('thead'),hr=node('tr');hr.append(node('th','','比較項目'));for(const p of list){const th=node('th','',p.name),b=node('button','plain','外す');b.type='button';b.onclick=()=>toggleSelection(p);th.append(node('br'),b);hr.append(th)}head.append(hr);table.append(head);
  const lowest=Math.min(...list.map(p=>p.price||Infinity));const body=node('tbody');
  const rows=[['価格',p=>priceText(p),p=>p.price&&p.price===lowest],['CPU',p=>p.cpu||'未確認'],['GPU',p=>p.gpu||'未確認'],['メモリ',p=>p.ram?p.ram+' GB':'未確認'],['SSD',p=>capacity(p.ssd)],['販売店',p=>p.store||'未確認'],['状態 / 在庫',p=>[p.condition,publishedStock(p)].filter(Boolean).join(' / ')||'未確認'],['希望条件',p=>assess(p).checks.map(c=>c.label+({match:' ✓',miss:' ×',unknown:' ?'}[c.status])).join(' / ')||'指定なし'],['取得元',p=>p.source||'未確認'],['販売ページ',p=>p.url?'販売ページを確認':'未登録']];
- for(const [label,fn,best] of rows){const tr=node('tr',label==='価格'?'price-row':'');tr.append(node('th','',label));for(const p of list){const td=node('td',best?.(p)?'best':'');if(label==='販売ページ'&&safeUrl(p.url))td.append(link(p.linkType==='list'?'掲載一覧':'商品を見る',p.url));else td.textContent=fn(p);tr.append(td)}body.append(tr)}table.append(body);wrap.append(table)
+ for(const [label,fn,best] of rows){const tr=node('tr',label==='価格'?'price-row':'');tr.append(node('th','',label));for(const p of list){const td=node('td',best?.(p)?'best':'');if(label==='販売ページ'&&safeUrl(p.url))td.append(link(p.linkType==='list'?'掲載一覧':'商品を見る',p.url));else if(label==='CPU'||label==='GPU'){const b=performanceButton(p,label.toLowerCase(),'compare-perf',label);b.append(node('b','',fn(p)),node('small','','性能・相場 ↗'));td.append(b)}else td.textContent=fn(p);tr.append(td)}body.append(tr)}table.append(body);wrap.append(table)
 }
 function rankBtn(part,kind){
  const b=node('button','rank-part '+part.brand+(rankChoice?.name===part.name&&rankChoice?.kind===kind?' chosen':''));
  b.type='button';b.setAttribute('aria-pressed',String(rankChoice?.name===part.name&&rankChoice?.kind===kind));
  const line=node('span','rank-partline'),name=node('span','rank-name',part.name),score=node('b','rank-score',part.fps?part.score.toFixed(1)+' fps':part.score.toFixed(1));
- line.append(name,score);const meter=node('span','rank-meter'),fill=node('span','rank-fill');meter.setAttribute('aria-hidden','true');fill.setAttribute('style','width:'+Math.min(100,part.fps?part.score/CPU_EXTRA[0].score*100:part.score)+'%');meter.append(fill);b.append(line,meter);
+ line.append(name,score);const meter=node('span','rank-meter'),fill=node('span','rank-fill');meter.setAttribute('aria-hidden','true');fill.setAttribute('style','width:'+Math.min(100,part.fps?part.score/CPU_EXTRA[0].score*100:part.score)+'%');meter.append(fill);b.append(line,meter,marketNode(part.name,kind));
  b.setAttribute('aria-label',part.name+'、'+(part.fps?part.score.toFixed(1)+' FPS':part.score.toFixed(1)+'点')+'、検索条件に選択');
  b.onclick=()=>{rankChoice={name:part.name,kind};renderRankTables()};return b;
 }
@@ -314,6 +461,7 @@ async function search(){
  }catch(e){if(id!==requestId||controller.signal.aborted)return;$('notice').textContent='掲載情報を読み込めなかったぞ。下の販売サイトで直接探せるぞ！';$('resultMeta').textContent='取得できませんでした';providerStatus(false,'掲載情報を取得できませんでした');}
  finally{if(id===requestId){searching=false;$('search').disabled=false;$('search').textContent='🔎 PCを探す';renderResults();renderComparison();save();}}
 }
+$('performanceClose').onclick=closePerformance;$('performanceModal').addEventListener('cancel',e=>{e.preventDefault();closePerformance()});$('performanceModal').addEventListener('click',e=>{if(e.target===$('performanceModal')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePerformance()}});
 $('navConsult').onclick=()=>showView('consult');$('navResults').onclick=()=>showView('results');$('navCompare').onclick=()=>showView('compare');$('navRank').onclick=()=>showView('rank');$('quickRank').onclick=()=>showView('rank');$('rankGpuTab').onclick=()=>{rankKind='gpu';renderRankTables()};$('rankCpuTab').onclick=()=>{rankKind='cpu';renderRankTables()};$('rankApply').onclick=applyRankSelection;$('gpuRankAll').onclick=()=>{allGpu=!allGpu;renderRankTables()};$('cpuRankAll').onclick=()=>{allCpu=!allCpu;renderRankTables()};
  $('backConsult').onclick=()=>showView('consult');$('backResults').onclick=()=>showView('results');$('openCompare').onclick=()=>showView('compare');
  $('editConditions').onclick=()=>{$('advanced').open=!$('advanced').open};

@@ -99,6 +99,77 @@
 .condition-actions .text-btn{font-size:11px;padding:4px}
 }
 
+
+/* Quick part comparison: a compact, two-column modal, without changing search conditions. */
+.spec.spec-click{appearance:none;text-align:left;cursor:pointer;width:100%;color:inherit;min-width:0;border:1.5px solid #87b7e3;background:linear-gradient(#fff,#e8f5ff);border-radius:10px;box-shadow:0 2px #bed6ec;display:flex;flex-direction:column;justify-content:flex-start;gap:3px;position:relative}
+.spec.spec-click:hover,.compare-perf:hover{background:#fff0bf;border-color:#e4b44e}
+.spec-open{font-size:11px;font-weight:900;color:#236c9b;line-height:1.2}
+.compare-perf{border:1px solid #9fc5e7;background:#e8f5ff;padding:6px;border-radius:8px;width:100%;text-align:left;color:#284e75;display:grid;gap:3px;cursor:pointer}
+.compare-perf small{font-size:10px;color:#236c9b}
+.performance-modal{width:min(1100px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);margin:auto;padding:0;border:3px solid #85b8e7;border-radius:20px;color:#263652;background:#f3faff;box-shadow:0 14px 60px #203b6e66;overflow:auto}
+.performance-modal[hidden]{display:none}
+.performance-modal::backdrop{background:#1f355a88;backdrop-filter:blur(3px)}
+.perf-header{padding:12px 16px 10px;background:linear-gradient(120deg,#e1f5ff,#fff2cb);display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-bottom:1px solid #c3d8e9}
+.perf-header-content{min-width:0}
+.perf-header h2{font-size:22px;color:#385c94;margin:0 0 4px;line-height:1.2}
+.perf-pc-name{font-size:13px;font-weight:800;overflow-wrap:anywhere;line-height:1.35}
+.perf-pc-price{font-size:17px;font-weight:950;color:#ac6722;margin-top:3px}
+.perf-close{width:38px;height:38px;flex:none;display:grid;place-items:center;font-size:22px;background:white;color:#395b8c;border:2px solid #aac9e7;border-radius:12px;box-shadow:0 2px #bfd5e8;cursor:pointer}
+.perf-legend{padding:8px 16px 0;font-size:11px;color:#45658b;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.perf-legend strong{padding:4px 8px;background:#ffe7a1;color:#86591c;border:1px solid #e6b149;border-radius:6px}
+.performance-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:10px 12px}
+.performance-column{min-width:0;display:flex;flex-direction:column;background:white;border:2px solid #bfdbed;border-radius:13px;overflow:hidden}
+.performance-column.clicked-column{border-color:#5da5e1}
+.perf-col-head{padding:8px;background:#f4faff;border-bottom:1px solid #c8dce9}
+.perf-col-head h3{font-size:17px;font-weight:950;color:#355b8e;margin:0}
+.perf-basis{font-size:10px;color:#607994;display:block;margin:3px 0 6px;line-height:1.3}
+.perf-current{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 6px;border:2px solid #e8ad32;background:#fff5cc;padding:7px 9px;border-radius:9px}
+.perf-current-label{grid-column:1/-1;font-size:10px;color:#8d6b29;font-weight:800}
+.perf-current-name{grid-column:1/-1;font-size:17px;line-height:1.2;color:#34496a;overflow-wrap:anywhere}
+.perf-class{grid-column:1/-1;font-size:12px;color:#95621c;font-weight:950;line-height:1.3}
+.perf-current>.part-market{grid-column:1/-1}
+.perf-scroll{padding:5px;max-height:min(54dvh,580px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column;gap:4px}
+.perf-tier{display:grid;grid-template-columns:77px minmax(0,1fr);gap:4px;border:1px solid #d5e4ef;border-radius:8px;overflow:hidden;flex:none}
+.perf-tier-label{background:#e8f2fc;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:5px;color:#42638b;line-height:1.15}
+.perf-tier-label b{font-size:11px}.perf-tier-label small{font-size:10px;white-space:nowrap}
+.perf-tier-parts{display:grid;gap:2px}
+.perf-part{padding:4px 6px;min-width:0;border-left:3px solid #b8d4ec;background:#f7f9fc;line-height:1.15;display:grid;gap:2px}
+.perf-part.nvidia{border-color:#70b47c;background:#f1faf3}
+.perf-part.radeon{border-color:#df8484;background:#fff3f1}
+.perf-part.amd{border-color:#e0a476;background:#fff6ed}
+.perf-part.intel{border-color:#75a9db;background:#eef7ff}
+.perf-part-main{display:flex;gap:4px;align-items:baseline;flex-wrap:wrap;min-width:0}
+.perf-part-name{font-size:12px;color:#2c4767;overflow-wrap:anywhere}
+.perf-score{font-size:11px;font-weight:900;color:#49678e;margin-left:auto;white-space:nowrap}
+.part-market{font-size:11px;font-weight:850;color:#986020;line-height:1.25;display:flex;align-items:baseline;gap:3px 5px;flex-wrap:wrap;text-decoration:none}
+a.part-market:hover{text-decoration:underline}
+.part-market.used{color:#8661a5}.part-market.no-market{font-weight:600;color:#798899}
+.market-meta{font-size:9px;font-weight:550;color:#71819a}
+.perf-marker{color:#8d5a12;background:#ffdb72;border-radius:4px;padding:2px 4px;font-size:10px;font-weight:950;white-space:nowrap}
+.perf-tier.current-tier,.perf-extra-block.current-tier,.perf-unranked.current-tier{border:2px solid #e7a925}
+.perf-tier.current-tier .perf-tier-label{background:#ffe9a3;color:#895d17}
+.perf-part.current-part{background:#fff0ab;border:2px solid #e5af37;border-radius:5px;padding:4px 5px}
+.here-label{font-weight:950;font-size:10px;color:#91601e}
+.perf-extra-block,.perf-unranked{border:1px dashed #a8bed4;border-radius:8px;padding:5px;display:grid;gap:3px;flex:none}
+.perf-extra-block h4,.perf-unranked>strong{font-size:11px;color:#3d628a;margin:0}
+.perf-extra-note,.perf-unranked>small{font-size:10px;color:#617a95;line-height:1.35;margin:0}
+.perf-footer{padding:0 15px 12px;font-size:10px;line-height:1.45;color:#62758e}
+.perf-footer a{color:#2d669b;font-weight:750}
+@media(max-width:700px){
+ .performance-modal{width:calc(100% - 10px);max-height:calc(100dvh - 10px);border-radius:14px;border-width:2px}
+ .perf-header{padding:9px 10px}.perf-header h2{font-size:18px}.perf-pc-name{font-size:11px}.perf-pc-price{font-size:14px}
+ .perf-close{width:32px;height:32px;font-size:19px}.perf-legend{padding:5px 8px 0;font-size:10px}
+ .performance-columns{padding:6px 4px;gap:4px}.performance-column{border-radius:9px;border-width:1px}
+ .perf-col-head{padding:5px}.perf-col-head h3{font-size:13px}.perf-basis{font-size:9px}
+ .perf-current{padding:5px;gap:3px}.perf-current-name{font-size:13px}.perf-class{font-size:10px}
+ .perf-scroll{max-height:50dvh;padding:3px;gap:3px}
+ .perf-tier{grid-template-columns:minmax(0,1fr);gap:1px;border-radius:6px}
+ .perf-tier-label{flex-direction:row;justify-content:flex-start;align-items:center;gap:4px;padding:3px 4px}
+ .perf-tier-label b,.perf-tier-label small{font-size:9px}
+ .perf-part{padding:4px;gap:2px}.perf-part-name{font-size:10px}.perf-score{font-size:9px}
+ .part-market{font-size:10px;gap:2px}.market-meta{font-size:8px}
+ .perf-marker{font-size:8px}.perf-footer{font-size:9px;padding:0 8px 8px}
+}
 </style></head>
 <body>
 <main class="game">
@@ -205,5 +276,15 @@
   </section>
   <footer class="game-footer"><details id="connect"><summary>検索情報について</summary><div class="settings-line" style="margin-top:10px"><span id="provider" class="provider">公式販売ページの掲載情報</span></div><p class="subtle" style="margin-top:8px">登録やAPIキーは不要。公式ショップの掲載情報から検索します。価格や在庫は確認時点の情報で、リアルタイムではありません。購入前に販売ページをご確認ください。</p></details></footer>
 </main>
+
+<dialog id="performanceModal" class="performance-modal" aria-labelledby="performanceTitle" hidden>
+  <header class="perf-header">
+    <div class="perf-header-content"><h2 id="performanceTitle">⚡ 性能・相場チェック</h2><p id="performancePC" class="perf-pc-name"></p><p id="performancePCPrice" class="perf-pc-price"></p></div>
+    <button id="performanceClose" class="perf-close" type="button" aria-label="性能比較を閉じる" autofocus>×</button>
+  </header>
+  <div class="perf-legend"><strong>▲ 黄色＝このPC</strong><span>上ほど高性能。パーツ単体の参考価格（万円）</span></div>
+  <div id="performanceColumns" class="performance-columns"></div>
+  <footer class="perf-footer">主要モデル＋搭載パーツのみ。GPUとCPUの点数は別の試験で、相互比較はできません。価格は各掲載日・各調査先の参考値（リアルタイムではない）。新品と中古を区別し、単体価格不明は未確認と表示。<br>性能出典：<a href="https://www.tomshardware.com/reviews/gpu-hierarchy,4388.html" target="_blank" rel="noopener noreferrer">GPU</a> ／ <a href="https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html" target="_blank" rel="noopener noreferrer">CPU</a> ／ <a href="https://shi-blogdayo.com/core-ultra-7-270k-plus-rtx5070ti/" target="_blank" rel="noopener noreferrer">別CPU試験</a>。相場の各金額を押すと調査元を確認できます。</footer>
+</dialog>
 <script src="app.js"></script>
 </body></html>
