@@ -172,12 +172,43 @@ a.part-market:hover{text-decoration:underline}
 }
 /* Manufacturer chooser */
 .maker-choices{background:#edf7ff;border:2px solid #a7cce7;border-radius:15px;padding:12px 13px 14px;margin:13px 0 14px}.maker-header{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:9px}.maker-header h3{font-size:15px;color:#425d91}.maker-header>span{font-size:11px;color:#65819f}.maker-buttons{display:flex;flex-wrap:wrap;gap:7px}.maker-chip{display:inline-flex;align-items:center;gap:6px;border-radius:9px;padding:7px 10px;font-size:12px;line-height:1.35;min-height:35px;box-shadow:0 2px 0 #b0c9df;white-space:nowrap}.maker-chip .maker-count{font-size:10px;font-weight:900;color:#24794e;background:#e1f5e7;padding:3px 5px;border-radius:6px}.maker-chip.no-exact{background:#f9fbfd;color:#708398;border-color:#c6d6e5}.maker-chip.no-exact .maker-count{color:#8c681c;background:#fff0cf}.maker-chip.active{background:linear-gradient(#fff3b9,#ffd777);border-color:#cd9b43;color:#755022;box-shadow:0 3px 0 #bc8a38}.maker-chip.active .maker-count{background:#fff8df;color:#755022}.maker-info{margin-top:10px;padding:7px 10px;border-radius:9px;background:#fff8df;color:#745522;font-size:12px;font-weight:750;line-height:1.6}.store{display:inline-block;font-size:11px;font-weight:850;color:#486e9d;background:#e9f4ff;border:1px solid #c9e0f3;border-radius:6px;padding:3px 6px;margin-top:4px}.result-tools{flex-wrap:wrap}.result-tools select{max-width:100%}@media(max-width:700px){.maker-choices{padding:9px 8px}.maker-chip{padding:6px 7px;font-size:11px;gap:4px}.maker-header h3{font-size:14px}.maker-buttons{gap:6px}.result-tools select{min-width:0}.maker-chip .maker-count{font-size:9px}}
+/* Three-step quick consultation */
+.chat-form{display:flex;flex-direction:column;gap:12px}
+.chat-form textarea{min-height:77px}
+.quick-selectors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.quick-select{min-width:0;min-height:79px;display:flex;align-items:center;gap:10px;text-align:left;padding:11px 12px;border-width:2px;border-radius:14px}
+.quick-select.game-select{background:linear-gradient(#edf8ff,#d7efff);border-color:#90bce4;box-shadow:0 4px 0 #a2bedc;color:#355a8a}
+.quick-select.quality-select{background:linear-gradient(#f5ebff,#e9dbff);border-color:#bda4e7;box-shadow:0 4px 0 #bba9d9;color:#6a4f91}
+.quick-select.budget-select{background:linear-gradient(#fff9d9,#ffe9ab);border-color:#e6bb69;box-shadow:0 4px 0 #d9b776;color:#866025}
+.quick-select-icon{font-size:28px;line-height:1;flex:none}
+.quick-select-copy{min-width:0;flex:1;display:grid;gap:4px}
+.quick-select-label{font-size:12px;font-weight:800;line-height:1.2}
+.quick-select-copy strong{font-size:17px;line-height:1.3;overflow-wrap:anywhere}
+.quick-select .quick-chevron{font-size:15px;flex:none;opacity:.8}
+.quick-select[aria-pressed=true]{outline:2px solid #557caa;outline-offset:1px}
+.consult-submit.action-button{width:100%;min-height:56px;border-radius:15px;font-size:23px;letter-spacing:.03em;margin:2px 0 8px}
+.choice-modal{position:fixed;max-height:calc(100dvh - 24px);overflow:auto;width:min(560px,calc(100% - 24px));padding:0 18px 20px;border:3px solid #6b8fbd;border-radius:21px;background:#f9fcff;color:var(--ink);box-shadow:0 7px 0 #446b91,0 20px 60px #213c6266}
+.choice-modal::backdrop{background:#203d677a;backdrop-filter:blur(3px)}
+.choice-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 9px;border-bottom:2px solid #dce9f7}
+.choice-header h2{font-size:22px;color:#425d91}
+.choice-close{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;padding:0;font-size:24px;line-height:1}
+.choice-hint{color:#62758e;font-size:12px;line-height:1.55;padding:10px 0}
+.choice-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.choice-option{position:relative;text-align:left;display:flex;align-items:center;gap:9px;min-height:75px;border:2px solid #a6c4e6;background:#fff;padding:12px;color:#3f5a82;border-radius:13px;box-shadow:0 3px 0 #aec8e2}
+.choice-option:nth-child(3n+2){background:#f5efff;border-color:#c6b5e7;box-shadow:0 3px 0 #cbbbe5}
+.choice-option:nth-child(3n){background:#fff9e6;border-color:#efca86;box-shadow:0 3px 0 #e4c588}
+.choice-option.selected{background:#fff0ad;border-color:#d79e42;box-shadow:0 3px 0 #c89b4d;color:#75511f;outline:2px solid #dfaf56}
+.choice-option-icon{font-size:25px;flex:none}
+.choice-option-copy{display:grid;gap:3px;min-width:0}.choice-option-copy b{font-size:17px;line-height:1.2}.choice-option-copy small{font-size:11px;line-height:1.4;color:#667b96;font-weight:700}
+.choice-options.quality-options{grid-template-columns:1fr}.choice-options.budget-options .choice-option{min-height:57px}
+.other-game-form{display:grid;gap:9px;padding:13px;margin-top:12px;background:#eaf4ff;border:1px solid #bfd6ec;border-radius:12px}.other-game-form label{font-size:13px;font-weight:850;color:#425d91}.other-game-form .primary{min-height:40px}
+@media(max-width:700px){.chat-form{gap:9px}.quick-selectors{gap:6px}.quick-select{position:relative;min-height:96px;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:4px;padding:8px 7px}.quick-select-icon{font-size:22px}.quick-select-copy{flex:0;gap:4px}.quick-select-label{font-size:10px}.quick-select-copy strong{font-size:13px}.quick-select .quick-chevron{position:absolute;top:7px;right:7px;font-size:12px}.consult-submit.action-button{min-height:49px;font-size:20px}.choice-modal{padding:0 12px 15px}.choice-header h2{font-size:20px}.choice-options{gap:8px}.choice-option{padding:9px;min-height:65px}.choice-option-copy b{font-size:15px}.choice-option-copy small{font-size:10px}.choice-option-icon{font-size:21px}}
 </style></head>
 <body>
 <main class="game">
   <header class="game-top">
     <div class="brand"><span class="brand-icon" aria-hidden="true">🖥️</span><h1><b>PC</b>比較くん</h1></div>
-    <div class="top-actions"><button id="reset" class="small-btn" type="button" title="相談をリセット">↻ <span>リセット</span></button><a class="small-btn" href="../../online.html">× <span>終了</span></a></div>
+    <div class="top-actions"><button id="restart" class="small-btn restart-btn" type="button" title="最初から相談しなおす">↻ <span>やりなおし</span></button><a class="small-btn" href="../../online.html">× <span>終了</span></a></div>
   </header>
   <nav class="game-nav" aria-label="画面切替">
     <button id="navConsult" type="button" class="nav-btn active" aria-current="page"><span class="nav-icon">💬</span><span>博士に相談</span></button>
@@ -193,10 +224,14 @@ a.part-market:hover{text-decoration:underline}
     <div class="command-board">
       <div class="command-label"><strong>何がしたい？</strong><span>ゲーム・予算・パーツなど自由に入力</span></div>
       <form id="chatForm" class="chat-form">
-        <textarea id="message" maxlength="500" rows="2" aria-label="相談内容" placeholder="例：スト6とFF14が快適に遊べるPC、25万円まで"></textarea>
-        <div class="chat-actions"><button type="submit" class="action-button talk"><span aria-hidden="true">💬</span> 相談する</button><button type="button" id="search" class="action-button primary"><span aria-hidden="true">🔎</span> PCを探す</button></div>
+        <textarea id="message" maxlength="500" rows="2" aria-label="相談内容" placeholder="例：白いケースがいい、配信もしたい（自由入力・任意）"></textarea>
+        <div class="quick-selectors" aria-label="希望条件を選ぶ">
+          <button type="button" id="chooseGame" class="quick-select game-select" aria-haspopup="dialog"><span class="quick-select-icon">🎮</span><span class="quick-select-copy"><span class="quick-select-label">やりたいゲーム</span><strong id="gameChoiceValue">選ぶ</strong></span><span class="quick-chevron" aria-hidden="true">▾</span></button>
+          <button type="button" id="chooseQuality" class="quick-select quality-select" aria-haspopup="dialog"><span class="quick-select-icon">✨</span><span class="quick-select-copy"><span class="quick-select-label">クオリティ</span><strong id="qualityChoiceValue">選ぶ</strong></span><span class="quick-chevron" aria-hidden="true">▾</span></button>
+          <button type="button" id="chooseBudget" class="quick-select budget-select" aria-haspopup="dialog"><span class="quick-select-icon">💰</span><span class="quick-select-copy"><span class="quick-select-label">予算</span><strong id="budgetChoiceValue">選ぶ</strong></span><span class="quick-chevron" aria-hidden="true">▾</span></button>
+        </div>
+        <button type="submit" id="consultSubmit" class="action-button primary consult-submit">💬 相談する</button>
       </form>
-      <div class="quick-actions"><button type="button" data-chat="スト6を快適に遊びたい"><span>🥊</span>スト6</button><button type="button" data-chat="FF14を快適に遊びたい"><span>⚔️</span>FF14</button><button type="button" data-chat="モンハンワイルズを遊びたい"><span>🐉</span>モンハン</button><button type="button" data-chat="20万円以内"><span>💰</span>20万円</button></div>
       <div class="conditions"><div class="condition-head"><strong>希望条件</strong><div class="condition-actions"><button id="quickRank" type="button" class="text-btn">🏆 パーツ早見表</button><button id="editConditions" type="button" class="text-btn">✎ 変更</button></div></div><div id="queryArea" class="query-area"></div></div>
       <details id="advanced"><summary>詳しい条件</summary>
     <form id="criteria" class="fields">
@@ -218,7 +253,7 @@ a.part-market:hover{text-decoration:underline}
     <div id="demoBanner" class="demo-banner" hidden>🎮 操作サンプル：架空のPCです。実際の商品・価格ではありません。<button id="demoExit" type="button">サンプル終了</button></div>
     <div class="result-condition"><div id="resultConditions" class="query-area"></div><button id="backConsult" class="text-btn" type="button">✎ 条件を変える</button></div>
     <section id="makerChoices" class="maker-choices" hidden aria-label="メーカーで絞り込む"><div class="maker-header"><h3>🏷️ メーカーから選ぶ</h3><span>条件に合う件数</span></div><div class="maker-buttons" id="makerButtons"></div><p id="makerInfo" class="maker-info" hidden aria-live="polite"></p></section>
-    <div class="result-top"><h2>PC候補 <span id="resultMeta"></span></h2><div id="resultTools" class="result-tools" hidden><select id="sort" aria-label="並べ替え"><option value="match">おすすめ・メーカー分散</option><option value="strict">条件に近い順</option><option value="price">安い順</option><option value="high">高い順</option></select><select id="filter" aria-label="候補表示"><option value="all">すべて</option><option value="noMiss">条件違いを除外</option><option value="verified">条件一致のみ</option></select><select id="limit" aria-label="表示する候補数"><option value="10">10台</option><option value="5">5台</option><option value="20">20台</option><option value="0">全台</option></select></div></div><p id="shownCount" class="subtle" aria-live="polite"></p>
+    <div class="result-top"><h2>PC候補 <span id="resultMeta"></span></h2><div id="resultTools" class="result-tools" hidden><select id="sort" aria-label="並べ替え"><option value="price" selected>安い順</option><option value="match">おすすめ・メーカー分散</option><option value="strict">条件に近い順</option><option value="high">高い順</option></select><select id="filter" aria-label="候補表示"><option value="all">すべて</option><option value="noMiss">条件違いを除外</option><option value="verified">条件一致のみ</option></select><select id="limit" aria-label="表示する候補数"><option value="10">10台</option><option value="5">5台</option><option value="20">20台</option><option value="0">全台</option></select></div></div><p id="shownCount" class="subtle" aria-live="polite"></p>
     <div id="results" class="results"></div><p id="catalogInfo" class="footer-note" aria-live="polite"></p>
     <div id="shopArea" class="shop-area" hidden><h3>販売サイトで探す</h3><div id="links" class="links"></div></div>
     <details id="manual"><summary>見つけたPCを比較に追加</summary>
@@ -280,6 +315,12 @@ a.part-market:hover{text-decoration:underline}
   <footer class="game-footer"><details id="connect"><summary>検索情報について</summary><div class="settings-line" style="margin-top:10px"><span id="provider" class="provider">公式販売ページの掲載情報</span></div><p class="subtle" style="margin-top:8px">登録やAPIキーは不要。公式ショップの掲載情報から検索します。価格や在庫は確認時点の情報で、リアルタイムではありません。購入前に販売ページをご確認ください。</p></details></footer>
 </main>
 
+<dialog id="choiceModal" class="choice-modal" aria-labelledby="choiceTitle" hidden>
+  <div class="choice-header"><h2 id="choiceTitle">条件を選ぶ</h2><button type="button" id="choiceClose" class="choice-close" aria-label="閉じる">×</button></div>
+  <p id="choiceHint" class="choice-hint"></p>
+  <div id="choiceOptions" class="choice-options"></div>
+  <form id="otherGameForm" class="other-game-form" hidden><label for="otherGame">ゲーム名を入力</label><input id="otherGame" maxlength="100" placeholder="例：ELDEN RING" autocomplete="off" required><button type="submit" class="primary">このゲームを選ぶ</button></form>
+</dialog>
 <dialog id="performanceModal" class="performance-modal" aria-labelledby="performanceTitle" hidden>
   <header class="perf-header">
     <div class="perf-header-content"><h2 id="performanceTitle">⚡ 性能・相場チェック</h2><p id="performancePC" class="perf-pc-name"></p><p id="performancePCPrice" class="perf-pc-price"></p></div>
@@ -289,5 +330,5 @@ a.part-market:hover{text-decoration:underline}
   <div id="performanceColumns" class="performance-columns"></div>
   <footer class="perf-footer">主要モデル＋搭載パーツのみ。GPUとCPUの点数は別の試験で、相互比較はできません。価格は各掲載日・各調査先の参考値（リアルタイムではない）。新品と中古を区別し、単体価格不明は未確認と表示。<br>性能出典：<a href="https://www.tomshardware.com/reviews/gpu-hierarchy,4388.html" target="_blank" rel="noopener noreferrer">GPU</a> ／ <a href="https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html" target="_blank" rel="noopener noreferrer">CPU</a> ／ <a href="https://shi-blogdayo.com/core-ultra-7-270k-plus-rtx5070ti/" target="_blank" rel="noopener noreferrer">別CPU試験</a>。相場の各金額を押すと調査元を確認できます。</footer>
 </dialog>
-<script src="app.js?v=20270101-makers2"></script>
+<script src="app.js?v=20270101-quick-consult"></script>
 </body></html>
