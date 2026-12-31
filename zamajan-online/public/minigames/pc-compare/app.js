@@ -339,7 +339,11 @@ function gameRank(p){
  const ratio=actual/target;
  return ratio>=0.95?6-Math.min(Math.max(0,ratio-1)*3,4):-Math.min((1-ratio)*12,4);
 }
-function candidateRank(p){return assess(p).score*20+gameRank(p)}
+function candidateRank(p){
+ // A missing comparable gaming score is not better than a measured, lower score.
+ const unknown= !demoMode&&autoGuide&&!criteria.gpu&&gpuScore(getGuide().gpu)!==null&&gpuScore(p.gpu,p.type)===null;
+ return assess(p).score*20+(unknown?-5:gameRank(p));
+}
 function priceText(p){return money(p.price)+(p.priceNote||'')}
 function ageDays(day){const t=Date.parse(str(day).slice(0,10)+'T00:00:00+09:00');return Number.isFinite(t)?Math.max(0,Math.floor((Date.now()-t)/86400000)):Infinity}
 function publishedStock(p){return p.checkedAt&&ageDays(p.checkedAt)>7?'掲載が古い・現在の在庫は要確認':p.stock||'在庫未確認'}
