@@ -478,7 +478,7 @@ function renderLiveStatus(){
  $('liveLabel').textContent=searching?'🔄 販売店に確認中…':live?(confirmed?'🟢 在庫・価格確認済み '+confirmed+'台':'🟠 確認できる在庫なし'):'🟠 保存版・在庫未確認';
  $('liveLabel').className='live-label '+(!searching&&live&&confirmed?'live-ok':'live-warn');
  $('liveDetail').textContent=searching?'販売ページを順番にチェックしています。しばらくお待ちください。':live?('確認 '+jstTime(liveSummary.checkedAt)+' ｜ 未確認 '+(catalogPool.length-confirmed)+'台 ｜ 販売終了等 '+(stats.excluded||0)+'台除外'+(stats.discovered?' ｜ 新着 '+stats.discovered+'台':'')+' ｜ ページ確認 '+(stats.pages||0)+'件'):'このテスト版は販売店への直接確認ができません。以前の掲載価格・構成のみ表示しています。';
- $('liveRefresh').disabled=searching;$('liveUnknown').hidden=!live;$('liveUnknown').textContent=showUnverified?'確認済みだけ表示':'未確認の候補も見る';$('liveUnknown').setAttribute('aria-pressed',String(showUnverified));
+ $('liveRefresh').disabled=searching;$('liveRefresh').textContent=live?'↻ 最新に更新':'↻ 再確認';$('liveUnknown').hidden=!live;$('liveUnknown').textContent=showUnverified?'確認済みだけ表示':'未確認の候補も見る';$('liveUnknown').setAttribute('aria-pressed',String(showUnverified));
 }
 function scheduleLiveRefresh(){
  if(refreshTimer)clearTimeout(refreshTimer);refreshTimer=null;
@@ -586,7 +586,7 @@ function renderCandidateRank(list,rankings){
    wrap.append(section);
   }
   if(rankings.unknown[kind].length){
-   const section=node('div','candidate-rank-group');section.append(node('small','candidate-rank-basis','順位外・同条件の実測なし'));
+   const section=node('details','candidate-rank-group candidate-rank-unmeasured');section.append(node('summary','candidate-rank-basis','順位外 '+rankings.unknown[kind].length+'型番（展開）'));
    for(const r of rankings.unknown[kind]){const row=node('div','candidate-rank-row'),label=node('div','candidate-rank-label');label.append(node('strong','',r.name),node('small','candidate-rank-count',r.count+'台'));if(r.reference)label.append(node('small','candidate-rank-ref',r.reference));row.append(rankBadge(null,kind),label);section.append(row)}wrap.append(section);
   }
  }
@@ -611,7 +611,7 @@ function renderResults(){
  const lead=node('div','candidate-lead'),badgeText=no?'条件違い '+no+'件':checks.length&&yes===checks.length?(p.liveState==='unknown'?'参考：指定条件に一致':'✓ 指定条件に一致'):unknown?'要確認 '+unknown+'件':'条件未指定';
  lead.append(node('span','match-badge '+(no?'bad':unknown?'pending':yes?'good':''),badgeText),node('span','card-position',demoMode?'サンプル':'候補 '+(i+1)));card.append(lead);
  if(imgUrl){const img=node('img','product-photo');img.src=imgUrl;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.replaceWith(node('div','product-icon','🖥️'));top.append(img)}else top.append(node('div','product-icon','🖥️'));
- const name=node('div');name.append(node('h3','',p.name),node('div','store',makerLabel(p)));top.append(name);card.append(top,node('div','price',priceText(p)));
+ const name=node('div');name.append(node('h3','',p.name),node('div','store',makerLabel(p)));top.append(name);const priceEl=node('div','price',money(p.price));const priceNote=p.priceNote||(['in_stock','orderable'].includes(p.liveState)&&!freshLive(p)?'（以前の確認価格）':'');if(priceNote)priceEl.append(node('small','price-note',priceNote));card.append(top,priceEl);
  const specs=node('div','specs');specs.append(spec('GPU',p.gpu,demoMode||p.type!=='desktop'?null:gpuScore(p.gpu,p.type),p,rankings.maps.gpu.get(p.id)),spec('CPU',p.cpu,demoMode||p.type!=='desktop'?null:cpuScore(p.cpu),p,rankings.maps.cpu.get(p.id)),spec('メモリ',p.ram?p.ram+' GB':'未確認'),spec('SSD',capacity(p.ssd)));card.append(specs);
  const matchLine=node('div','match');if(!demoMode&&!criteria.quality&&autoGuide&&!criteria.gpu&&getGuide().gpu){const rank=gameRank(p);matchLine.append(node('span','check-pill '+(rank>0?'matching':'unknown'),rank>0?'GPU目安の範囲（参考）':rank<0?'GPU目安より下（参考）':'GPU目安は要確認'))}for(const check of checks)matchLine.append(node('span','check-pill '+({match:'matching',miss:'missing',unknown:'unknown'}[check.status]),({match:'✓ ',miss:'× ',unknown:'? '}[check.status])+check.label));if(!checks.length)matchLine.append(node('span','check-pill','条件指定なし'));card.append(matchLine);
  const stockEl=node('div','stock '+(freshLive(p)?'stock-live':p.liveState?'stock-unverified':''),publishedStock(p));if(freshLive(p)&&safeUrl(p.liveSourceUrl))stockEl.append(link('確認元 ↗',p.liveSourceUrl));card.append(stockEl,node('div','source',[p.source,p.condition,p.tax,p.liveCheckedAt?'確認 '+jstTime(p.liveCheckedAt):p.checkedAt&&'掲載記録 '+str(p.checkedAt).slice(0,10),freshLive(p)&&!p.specsVerified?'構成は以前の掲載記録（要確認）':''].filter(Boolean).join(' · ')));
