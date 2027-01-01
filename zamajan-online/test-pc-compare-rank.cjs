@@ -4,7 +4,7 @@ const dir=__dirname+'/public/minigames/pc-compare/',cat=JSON.parse(fs.readFileSy
 class El{constructor(tag='div'){this.tag=tag;this.children=[];this.value='';this.textContent='';this.checked=false;this.attrs={};this.events={};this.classList={toggle(){}};this.dataset={};}append(...els){this.children.push(...els)}replaceChildren(...els){this.children=els;this.textContent=''}addEventListener(k,fn){this.events[k]=fn}setAttribute(k,v){this.attrs[k]=v}reset(){}get innerText(){return this.textContent+' '+this.children.map(x=>x.innerText||x).join(' ')}}
 const ids=Object.fromEntries([...fs.readFileSync(dir+'index.html','utf8').matchAll(/\bid="([^"]+)"/g)].map(x=>[x[1],new El()]));
 ids.sort.value='balance';ids.filter.value='all';ids.limit.value='10';ids.condition.value='new';
-let local={},requests=[],remoteFail=false,livePayload=null;const context={document:{getElementById:id=>ids[id],querySelectorAll:()=>[],createElement:tag=>new El(tag)},localStorage:{getItem:k=>local[k]||null,setItem:(k,v)=>local[k]=v},fetch:async url=>{requests.push(url);if(url==='/pc-compare/live-stock')return livePayload?{ok:true,json:async()=>livePayload}:{ok:false};if(remoteFail&&url.startsWith('https:'))throw Error('offline refresh');return {ok:true,json:async()=>cat}},URL,URLSearchParams,AbortController,Intl,Date,Math,console,confirm:()=>true,setTimeout,clearTimeout};vm.createContext(context);vm.runInContext(fs.readFileSync(dir+'app.js','utf8').replace(/\}\)\(\);\s*$/, 'globalThis.__cpuTest={cpuDetail,rankEntry,CPU_DETAILS,renderPerformanceColumn,candidateRankings,cpuMark,CPU_MARK_ROWS,performanceBalance};})();'),context);
+let local={},requests=[],remoteFail=false,livePayload=null;const context={document:{getElementById:id=>ids[id],querySelectorAll:()=>[],createElement:tag=>new El(tag)},localStorage:{getItem:k=>local[k]||null,setItem:(k,v)=>local[k]=v},fetch:async url=>{requests.push(url);if(url==='/pc-compare/live-stock')return livePayload?{ok:true,json:async()=>livePayload}:{ok:false};if(remoteFail&&url.startsWith('https:'))throw Error('offline refresh');return {ok:true,json:async()=>cat}},URL,URLSearchParams,AbortController,Intl,Date,Math,console,confirm:()=>true,setTimeout,clearTimeout};vm.createContext(context);vm.runInContext(fs.readFileSync(dir+'app.js','utf8').replace(/\}\)\(\);\s*$/, 'globalThis.__cpuTest={cpuDetail,rankEntry,CPU_DETAILS,renderPerformanceColumn,candidateRankings,cpuMark,CPU_MARK_ROWS,performanceBalance,candidatePlan};})();'),context);
 const tick=()=>new Promise(r=>setImmediate(r)),ev={preventDefault(){},target:{reset(){}}};const wait=async()=>{for(let i=0;i<5;i++)await tick()};const compare=card=>card.children.at(-1).children[0].onclick();
 (async()=>{
  assert.equal(cat.items.length,93);assert.equal(new Set(cat.items.map(x=>x.store)).size,12);assert.equal(new Set(cat.items.map(x=>x.id)).size,93);
@@ -86,10 +86,9 @@ const tick=()=>new Promise(r=>setImmediate(r)),ev={preventDefault(){},target:{re
  const hp=ids.makerButtons.children.find(x=>x.innerText.includes('HP・OMEN'));hp.onclick();
  assert(ids.results.children.every(x=>x.innerText.includes('HP・OMEN')));assert(ids.results.children.some(x=>x.innerText.includes('OMEN 16L')));
  const dell=ids.makerButtons.children.find(x=>x.innerText.includes('Dell・Alienware'));assert.match(dell.innerText,/条件外/);dell.onclick();
- assert.match(ids.makerInfo.textContent,/条件一致 0件/);assert.match(ids.results.children[0].innerText,/条件違い/);assert.match(ids.results.children[0].innerText,/Alienware/);
- compare(ids.results.children[0]);assert.match(ids.comparison.innerText,/Alienware/);assert(JSON.parse(Object.values(local)[0]).snapshots.some(x=>x.store==='Dell'));
+ assert.match(ids.makerInfo.textContent,/条件一致 0件/);assert.match(ids.results.children[0].innerText,/予算内で.*一致する候補がありません/);assert(!ids.results.children.some(x=>x.innerText.includes('Alienware')));
  ids.filter.value='verified';ids.filter.onchange();assert.match(ids.results.children[0].innerText,/一致する候補がありません/);ids.filter.value='all';ids.makerButtons.children[0].onclick();
- assert(ids.results.children.some(x=>x.innerText.includes('HP・OMEN')));assert.match(ids.comparison.innerText,/Alienware/);
+ assert(ids.results.children.some(x=>x.innerText.includes('HP・OMEN')));compare(ids.results.children.find(x=>x.innerText.includes('HP・OMEN')));assert.match(ids.comparison.innerText,/HP・OMEN/);assert(JSON.parse(Object.values(local)[0]).snapshots.some(x=>x.store==='HP'));
  ids.navConsult.onclick();ids.demoStart.onclick();assert.equal(ids.makerChoices.hidden,true);ids.navConsult.onclick();
  ids.clearSelected.onclick();ids.message.value='ガレリア、予算25万円、GPU指定なし';ids.chatForm.events.submit(ev);await wait();assert.match(ids.free.value,/ドスパラ/);
  assert(ids.results.children.every(x=>x.innerText.includes('GALLERIA')||!x.innerText.includes('指定条件に一致')));
@@ -121,8 +120,23 @@ const tick=()=>new Promise(r=>setImmediate(r)),ev={preventDefault(){},target:{re
  assert.equal(ids.sort.value,'balance');assert.match(ids.resultConditions.innerText,/RTX 5080相当以上/);assert.match(ids.guide.textContent,/固有の動作要件は未確認/);assert(isBalanceSorted());assert(actualCards().some(x=>x.innerText.includes('RTX 5080')||x.innerText.includes('RTX 5090')));
  const savedPreset=JSON.parse(Object.values(local)[0]).criteria;assert.equal(savedPreset.quality,'max');assert.equal(savedPreset.budgetMode,'cheap');
  ids.navConsult.onclick();ids.chooseQuality.onclick();ids.choiceModal.events.cancel(ev);assert.equal(ids.choiceModal.hidden,true);assert.equal(ids.qualityChoiceValue.textContent,'最強');
- ids.restart.onclick();choose('chooseGame','モンハン');choose('chooseQuality','とりあえず動けば');choose('chooseBudget','〜15万');ids.chatForm.events.submit(ev);await wait();assert.match(ids.notice.textContent,/ぴったり/);assert(actualCards().some(x=>x.innerText.includes('条件違い')));assert(isBalanceSorted());
+ ids.restart.onclick();choose('chooseGame','モンハン');choose('chooseQuality','とりあえず動けば');choose('chooseBudget','〜15万');ids.chatForm.events.submit(ev);await wait();assert.match(ids.notice.textContent,/予算内のPCが見つからなかった/);assert.equal(actualCards().length,0);assert.match(ids.pricePolicy.textContent,/150,000/);
  ids.restart.onclick();ids.message.value='FF14、〜30万円、通常品質';ids.chatForm.events.submit(ev);await wait();assert.equal(ids.gameChoiceValue.textContent,'FF14');assert.equal(ids.qualityChoiceValue.textContent,'通常品質');assert.equal(ids.budgetChoiceValue.textContent,'〜30万');assert.equal(ids.resultPanel.hidden,false);assert(isBalanceSorted());verifySums();
+ // Regression for screenshot: unknown game, minimum quality, cheapest mode.
+ ids.clearSelected.onclick();ids.restart.onclick();choose('chooseGame','その他');ids.otherGame.value='めっちゃかめれおん';ids.otherGameForm.events.submit(ev);choose('chooseQuality','とりあえず動けば');choose('chooseBudget','できるだけ安く');ids.chatForm.events.submit(ev);await wait();
+ assert.equal(ids.sort.value,'balance');assert.equal(ids.budgetChoiceValue.textContent,'できるだけ安く');assert.match(ids.resultConditions.innerText,/ゲーム固有の動作要件未確認/);
+ const cheapPlan=context.__cpuTest.candidatePlan(cat.items);assert.equal(cheapPlan.band.min,174700);assert.equal(cheapPlan.band.max,200905);assert.equal(cheapPlan.exact.length,4);
+ assert.deepEqual(prices().sort((a,b)=>a-b),[174700,179900,199800,199800]);assert(isBalanceSorted());verifySums();
+ assert.match(ids.pricePolicy.textContent,/174,700/);assert.match(ids.pricePolicy.textContent,/200,905/);assert(actualCards().some(c=>c.innerText.includes('条件内 最安')));
+ ids.sort.value='high';ids.sort.onchange();assert(prices().every(p=>p<=cheapPlan.band.max));ids.sort.value='balance';ids.sort.onchange();
+ const expensiveMaker=ids.makerButtons.children.find(x=>x.innerText.includes('Dell・Alienware'));expensiveMaker.onclick();assert.equal(actualCards().length,0);assert.match(ids.results.innerText,/最安付近の価格帯/);
+ ids.makerButtons.children[0].onclick();assert.deepEqual(prices().sort((a,b)=>a-b),[174700,179900,199800,199800]);assert(isBalanceSorted());
+ ids.limit.value='0';ids.limit.onchange();assert(prices().every(p=>p<=cheapPlan.band.max));ids.limit.value='10';ids.limit.onchange();
+ // Explicit budget remains a hard cap even with contradictory phrases and no exact configuration.
+ ids.restart.onclick();ids.message.value='めっちゃかめれおん、通常品質、できるだけ安く、15万円';ids.chatForm.events.submit(ev);await wait();assert.equal(ids.budget.value,'150000');assert.equal(ids.budgetChoiceValue.textContent,'〜15万');assert.equal(actualCards().length,0);
+ // Restore normal FF14 frame for candidate ranking regressions below.
+ ids.restart.onclick();ids.message.value='FF14、〜30万円、通常品質';ids.chatForm.events.submit(ev);await wait();assert(isBalanceSorted());verifySums();
+ console.log('PASS: reported cheap/minimum/unknown game case, dynamic price band, cheapest card, maker and sort constraints, explicit hard cap and no out-of-budget fallback');
  console.log('PASS: game, quality and eight budget modal choices; custom game form; balance order and selectable price order; quality filtering; cheap mode; condition mismatch; cancellation; saved selection; one-click restart; free text submission');
  // Candidate ranks are based only on rendered cards, not globally ranked models.
  const {candidateRankings}=context.__cpuTest;
@@ -175,6 +189,16 @@ const tick=()=>new Promise(r=>setImmediate(r)),ev={preventDefault(){},target:{re
  ids.liveUnknown.onclick();assert.equal(actualCards().length,2);
  compare(actualCards().find(c=>c.innerText.includes(first.name)));livePayload={...livePayload,items:[confirmed(old,200000)],unavailable:[{id:first.id,checkedAt:date,stock:'販売終了'}],stats:{verified:1,unknown:0,excluded:1,pages:2}};
  ids.liveRefresh.onclick();await wait();assert.equal(actualCards().length,1);assert(!actualCards().some(c=>c.innerText.includes(first.name)));assert.match(ids.comparison.innerText,/販売終了・在庫なし/);
+ // Live price/stock changes must not resurrect expensive candidates in cheap mode.
+ ids.clearSelected.onclick();ids.restart.onclick();ids.message.value='めっちゃかめれおん、とりあえず動けば、できるだけ安く';
+ const low=cat.items.find(p=>p.gpu==='RTX 5060'&&p.type==='desktop'&&p.ram>=16),high=cat.items.find(p=>p.gpu==='RTX 5080'&&p.type==='desktop'&&p.ram>=16);
+ livePayload={...livePayload,items:[confirmed(low,175000),confirmed(high,650000)],unavailable:[],stats:{verified:2,unknown:0,excluded:0,pages:2}};
+ ids.chatForm.events.submit(ev);await wait();assert.deepEqual(prices(),[175000]);assert.match(ids.pricePolicy.textContent,/175,000/);
+ livePayload={...livePayload,items:[confirmed(low,185000),confirmed(high,650000)],unavailable:[],stats:{verified:2,unknown:0,excluded:0,pages:2}};
+ ids.liveRefresh.onclick();await wait();assert.deepEqual(prices(),[185000]);assert.match(ids.pricePolicy.textContent,/185,000/);assert.equal(ids.sort.value,'balance');
+ // If only an expensive PC actually satisfies the conditions, the true minimum is shown, not a fake cheap price.
+ livePayload={...livePayload,items:[confirmed(high,650000)],unavailable:[{id:low.id,checkedAt:date,stock:'販売終了'}],stats:{verified:1,unknown:0,excluded:1,pages:1}};
+ ids.liveRefresh.onclick();await wait();assert.deepEqual(prices(),[650000]);assert.match(ids.pricePolicy.textContent,/650,000/);
  ids.navConsult.onclick();ids.demoStart.onclick();assert.equal(actualCards().length,3);assert.equal(ids.liveStatus.hidden,true);ids.navConsult.onclick();
  console.log('PASS: candidate-specific GPU rankings and unified PassMark CPU ranks for all 93 PCs/24 distinct CPUs, ties, mobile, marked proxy and provisional unknown, card badges, page-size recalculation; live stock only, refresh, sold-out removal, unknown toggle, demo isolation');
  console.log('PASS: 93 listings 12 stores; exact GPU, budget, SSD, RAM, type; price sort and limit; comparison; sample isolation; near-match; offline catalog fallback; manual; no seller API requests');
