@@ -845,7 +845,7 @@ function validateLive(data){
 async function loadCatalog(signal){
  // Site's own same-origin endpoint; no vendor API or credentials. Static previews cannot execute the server.
  try{const r=await fetchCatalogFile('/pc-compare/live-stock',signal,48000);if(!r.ok)throw Error();return validateLive(await r.json())}catch(e){if(signal?.aborted)throw e}
- try{const r=await fetchCatalogFile(catalogUrl+'?t='+Date.now(),signal);if(!r.ok)throw Error();return {...validCatalog(await r.json()),fallback:false,live:false}}catch(e){if(signal?.aborted)throw e;const r=await fetchCatalogFile('catalog.json',signal);if(!r.ok)throw Error();return {...validCatalog(await r.json()),fallback:true,live:false}}
+ try{const r=await fetchCatalogFile(catalogUrl+'?t='+Date.now(),signal);if(!r.ok)throw Error();const data=await r.json();if(!data?.items?.some(p=>str(p.os).trim()))throw Error('Catalog before OS update');return {...validCatalog(data),fallback:false,live:false}}catch(e){if(signal?.aborted)throw e;const r=await fetchCatalogFile('catalog.json',signal);if(!r.ok)throw Error();return {...validCatalog(await r.json()),fallback:true,live:false}}
 }
 async function search({refresh=false}={}){
  if(demoMode)stopDemo();readFields();showView('results');$('shopArea').hidden=false;if(searching)controller?.abort();const id=++requestId;controller=new AbortController();searching=true;$('consultSubmit').disabled=true;$('consultSubmit').textContent='検索中…';$('notice').textContent='公式販売ページで最新の価格と在庫を確認中じゃ…';$('resultMeta').textContent='確認中';if(!refresh){$('filter').value='all';$('sort').value='balance';makerFilter='';showUnverified=false}matchedIds=new Set();liveSummary={checkedAt:null,stats:{}};renderResults();
