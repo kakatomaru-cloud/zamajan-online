@@ -19,7 +19,8 @@
       "stock": "受注生産（確認時）",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 グランブルーファンタジー推奨"
+      "description": "ゲーミング デスクトップ Windows 11 グランブルーファンタジー推奨",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:frontier:FRGHLB550C/WS1202",
@@ -38,7 +39,8 @@
       "stock": "受注生産（確認時）",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:frontier:FRGHLMB650/WS1211/TCG",
@@ -57,7 +59,8 @@
       "stock": "受注生産（確認時）",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:frontier:FRGHLMB650/WS1228/NTK",
@@ -76,7 +79,8 @@
       "stock": "受注生産（確認時）",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:frontier:FRGHLMB650/WS0101/NTK",
@@ -95,7 +99,8 @@
       "stock": "受注生産（確認時）",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:frontier:FRGHLMB650/WS1231/NTK",
@@ -114,7 +119,8 @@
       "stock": "受注生産（確認時）",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:frontier:FRGHLMB650/WS1216/TCG",
@@ -133,7 +139,8 @@
       "stock": "受注生産（確認時）",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:frontier:FRGHLMB650/WS1117",
@@ -152,7 +159,8 @@
       "stock": "受注生産（確認時）",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:frontier:FRGKB550/WS1225/NTK",
@@ -171,7 +179,10 @@
       "stock": "受注生産（確認時）",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11 Home",
+      "osSourceUrl": "https://www.frontier-direct.jp/direct/g/g124921-Dec4/",
+      "osCheckedAt": "2027-01-01"
     },
     {
       "id": "catalog:frontier:FRGAMH670/WS1210",
@@ -190,7 +201,10 @@
       "stock": "受注生産（確認時）",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11 Home",
+      "osSourceUrl": "https://www.frontier-direct.jp/direct/g/g124807-Dec4/",
+      "osCheckedAt": "2027-01-01"
     },
     {
       "id": "catalog:frontier:FRMFGB550C/WS1124",
@@ -209,7 +223,8 @@
       "stock": "受注生産（確認時）",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:frontier:FRGHLMB650/WS12023/TCG",
@@ -228,7 +243,8 @@
       "stock": "受注生産（確認時）",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:frontier:FRGHLMB650/WS1225",
@@ -247,7 +263,8 @@
       "stock": "受注生産（確認時）",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:frontier:FRGHLB860/WS1219",
@@ -266,7 +283,8 @@
       "stock": "受注生産（確認時）",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:frontier:FRGHLB860K/WS1217",
@@ -285,7 +303,8 @@
       "stock": "受注生産（確認時）",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:frontier:FRGHLMB650/WS1229",
@@ -304,7 +323,8 @@
       "stock": "受注生産（確認時）",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:frontier:FRGHLB860K/WS1218",
@@ -323,7 +343,8 @@
       "stock": "受注生産（確認時）",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:frontier:FRGHLMB650/WS1230",
@@ -342,7 +363,8 @@
       "stock": "受注生産（確認時）",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:frontier:FRGKA620/WS1225/NTK",
@@ -361,7 +383,8 @@
       "stock": "受注生産（確認時）",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:frontier:FRMFGB650/WS1223",
@@ -380,7 +403,8 @@
       "stock": "受注生産（確認時）",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:frontier:FRGHLMB650/WS1226/TCG",
@@ -399,7 +423,8 @@
       "stock": "受注生産（確認時）",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:frontier:FRGHLMB650/WS1225/TCG",
@@ -418,7 +443,8 @@
       "stock": "受注生産（確認時）",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:frontier:FRGHLB860/04/TCG/Q",
@@ -437,7 +463,8 @@
       "stock": "即納品掲載・在庫再確認",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:dospara:XA7R-R57T-W",
@@ -456,7 +483,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11"
+      "description": "ゲーミング デスクトップ Windows 11",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:dospara:RL7C-R56-C5N",
@@ -475,7 +503,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング ノート Windows 11"
+      "description": "ゲーミング ノート Windows 11",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:dospara:XA7C-R57T-W",
@@ -494,7 +523,10 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11"
+      "description": "ゲーミング デスクトップ Windows 11",
+      "os": "Windows 11 Home",
+      "osSourceUrl": "https://www.dospara.co.jp/gamepc",
+      "osCheckedAt": "2027-01-01"
     },
     {
       "id": "catalog:dospara:XPR7A-R57-GD",
@@ -513,7 +545,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11"
+      "description": "ゲーミング デスクトップ Windows 11",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:dospara:FGR7M-R56T8G-B",
@@ -532,7 +565,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11"
+      "description": "ゲーミング デスクトップ Windows 11",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:dospara:XDR7A-R58-GD",
@@ -551,7 +585,10 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11"
+      "description": "ゲーミング デスクトップ Windows 11",
+      "os": "Windows 11 Home",
+      "osSourceUrl": "https://www.dospara.co.jp/gamepc",
+      "osCheckedAt": "2027-01-01"
     },
     {
       "id": "catalog:dospara:ZL7C-R57-6A",
@@ -570,7 +607,10 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング ノート Windows 11"
+      "description": "ゲーミング ノート Windows 11",
+      "os": "Windows 11 Home",
+      "osSourceUrl": "https://www.dospara.co.jp/gamepc",
+      "osCheckedAt": "2027-01-01"
     },
     {
       "id": "catalog:dospara:XGR7M-R56-GD",
@@ -589,7 +629,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11"
+      "description": "ゲーミング デスクトップ Windows 11",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:dospara:XGR7M-R56T8G-GD",
@@ -608,7 +649,10 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11"
+      "description": "ゲーミング デスクトップ Windows 11",
+      "os": "Windows 11 Home",
+      "osSourceUrl": "https://www.dospara.co.jp/gamepc",
+      "osCheckedAt": "2027-01-01"
     },
     {
       "id": "catalog:dospara:XGR7M-R35-GD",
@@ -627,7 +671,10 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11"
+      "description": "ゲーミング デスクトップ Windows 11",
+      "os": "Windows 11 Home",
+      "osSourceUrl": "https://www.dospara.co.jp/TC30/MC20233-SN4996.html",
+      "osCheckedAt": "2027-01-01"
     },
     {
       "id": "catalog:dospara:XDR7A-R57T-GD",
@@ -646,7 +693,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11"
+      "description": "ゲーミング デスクトップ Windows 11",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:dospara:XGR7M-R56-WL",
@@ -665,7 +713,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11"
+      "description": "ゲーミング デスクトップ Windows 11",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:mouse:DG-A5G60 DGA5G60B5BADW101DECFF14",
@@ -684,7 +733,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 FF14推奨"
+      "description": "ゲーミング デスクトップ Windows 11 FF14推奨",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:mouse:DG-A7G6A DGA7G6AB6BDDW101DEC",
@@ -703,7 +753,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:mouse:DG-A7G6A DGA7G6AB5BBDW101DEC",
@@ -722,7 +773,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:mouse:DG-A5A6X DGA5A6XB6BDDW101DECFF14",
@@ -741,7 +793,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 FF14推奨"
+      "description": "ゲーミング デスクトップ Windows 11 FF14推奨",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:mouse:DG-A7G60 DGA7G60B6BFDW101DEC",
@@ -760,7 +813,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:mouse:DG-A5G50 DGA5G50B5BADW101DEC",
@@ -779,7 +833,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:mouse:DG-A7A7X DGA7A7XB6BFDW105DEC",
@@ -798,7 +853,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:mouse:DG-I5G60 DGI5G60B8BFDW103DECRISE",
@@ -817,7 +873,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:mouse:DG-A5A7X DGA5A7XB6BDDW101DEC",
@@ -836,7 +893,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:mouse:DG-A7A6X DGA7A6XB5BBDW102DEC",
@@ -855,7 +913,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:mouse:DG-A7G6A DGA7G6AB6BFDW102DEC",
@@ -874,7 +933,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:mouse:DG-A7G60 DGA7G60B6BFDW102DEC",
@@ -893,7 +953,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:mouse:DG-A7A60 DGA7A60B5BBDW101DECEFTP",
@@ -912,7 +973,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:mouse:DG-A5A50 DGA5A50B5BADW101DEC",
@@ -931,7 +993,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:mouse:DG-A5G50 DGA5G50W5BADW101DEC",
@@ -950,7 +1013,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 白"
+      "description": "ゲーミング デスクトップ Windows 11 白",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:mouse:DG-A5A60 DGA5A60B5BADW101DEC",
@@ -969,7 +1033,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:mouse:DG-A5G6A DGA5G6AB6BDDW101DEC",
@@ -988,7 +1053,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 "
+      "description": "ゲーミング デスクトップ Windows 11 ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:koubou:1285804",
@@ -1008,7 +1074,10 @@
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
       "description": "ゲーミング デスクトップ Windows 11",
-      "priceNote": "～"
+      "priceNote": "～",
+      "os": "Windows 11 Home",
+      "osSourceUrl": "https://www.pc-koubou.jp/products/detail.php?product_id=1285804",
+      "osCheckedAt": "2027-01-01"
     },
     {
       "id": "catalog:koubou:1277475",
@@ -1028,7 +1097,10 @@
       "checkedAt": "2026-12-30",
       "tax": "税込・送料別途確認",
       "description": "ゲーミング デスクトップ Windows 11 出張設定パック",
-      "priceNote": "～"
+      "priceNote": "～",
+      "os": "Windows 11 Home",
+      "osSourceUrl": "https://www.pc-koubou.jp/products/detail.php?pre=dmn_rck_sel&product_id=1277475",
+      "osCheckedAt": "2027-01-01"
     },
     {
       "id": "catalog:hp:16l-rx9060xt",
@@ -1048,7 +1120,10 @@
       "checkedAt": "2027-01-01",
       "tax": "税込・送料無料（掲載時）",
       "description": "ゲーミング デスクトップ Windows 11 HP",
-      "priceNote": "〜"
+      "priceNote": "〜",
+      "os": "Windows 11 Home",
+      "osSourceUrl": "https://jp.ext.hp.com/gaming/personal/omen_16l_intel/",
+      "osCheckedAt": "2027-01-01"
     },
     {
       "id": "catalog:hp:16l-5050",
@@ -1068,7 +1143,10 @@
       "checkedAt": "2027-01-01",
       "tax": "税込・送料無料（掲載時）",
       "description": "ゲーミング デスクトップ Windows 11 HP",
-      "priceNote": "〜"
+      "priceNote": "〜",
+      "os": "Windows 11 Home",
+      "osSourceUrl": "https://jp.ext.hp.com/gaming/personal/omen_16l_intel/",
+      "osCheckedAt": "2027-01-01"
     },
     {
       "id": "catalog:hp:16l-5060ti",
@@ -1088,7 +1166,10 @@
       "checkedAt": "2027-01-01",
       "tax": "税込・送料無料（掲載時）",
       "description": "ゲーミング デスクトップ Windows 11 HP",
-      "priceNote": "〜"
+      "priceNote": "〜",
+      "os": "Windows 11 Home",
+      "osSourceUrl": "https://jp.ext.hp.com/gaming/personal/omen_16l_intel/",
+      "osCheckedAt": "2027-01-01"
     },
     {
       "id": "catalog:hp:16l-5060ti16",
@@ -1108,7 +1189,10 @@
       "checkedAt": "2027-01-01",
       "tax": "税込・送料無料（掲載時）",
       "description": "ゲーミング デスクトップ Windows 11 HP",
-      "priceNote": "〜"
+      "priceNote": "〜",
+      "os": "Windows 11 Home",
+      "osSourceUrl": "https://jp.ext.hp.com/gaming/personal/omen_16l_intel/",
+      "osCheckedAt": "2027-01-01"
     },
     {
       "id": "catalog:hp:35l-rx9070xt",
@@ -1128,7 +1212,10 @@
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
       "description": "ゲーミング デスクトップ Windows 11 HP",
-      "priceNote": "〜"
+      "priceNote": "〜",
+      "os": "Windows 11 Home",
+      "osSourceUrl": "https://jp.ext.hp.com/gaming/personal/hyperx_omen_35l/",
+      "osCheckedAt": "2027-01-01"
     },
     {
       "id": "catalog:hp:35l-5070",
@@ -1148,7 +1235,10 @@
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
       "description": "ゲーミング デスクトップ Windows 11 HP",
-      "priceNote": "〜"
+      "priceNote": "〜",
+      "os": "Windows 11 Home",
+      "osSourceUrl": "https://jp.ext.hp.com/gaming/personal/hyperx_omen_35l/",
+      "osCheckedAt": "2027-01-01"
     },
     {
       "id": "catalog:hp:35l-5070x3d",
@@ -1168,7 +1258,10 @@
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
       "description": "ゲーミング デスクトップ Windows 11 HP",
-      "priceNote": "〜"
+      "priceNote": "〜",
+      "os": "Windows 11 Home",
+      "osSourceUrl": "https://jp.ext.hp.com/gaming/personal/hyperx_omen_35l/",
+      "osCheckedAt": "2027-01-01"
     },
     {
       "id": "catalog:hp:35l-5080",
@@ -1188,7 +1281,10 @@
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
       "description": "ゲーミング デスクトップ Windows 11 HP",
-      "priceNote": "〜"
+      "priceNote": "〜",
+      "os": "Windows 11 Home",
+      "osSourceUrl": "https://jp.ext.hp.com/gaming/personal/hyperx_omen_35l/",
+      "osCheckedAt": "2027-01-01"
     },
     {
       "id": "catalog:hp:35l-5070ti",
@@ -1208,7 +1304,10 @@
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
       "description": "ゲーミング デスクトップ Windows 11 HP",
-      "priceNote": "〜"
+      "priceNote": "〜",
+      "os": "Windows 11 Home",
+      "osSourceUrl": "https://jp.ext.hp.com/gaming/personal/hyperx_omen_35l/",
+      "osCheckedAt": "2027-01-01"
     },
     {
       "id": "catalog:hp:15ga-5050",
@@ -1228,7 +1327,10 @@
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
       "description": "ゲーミング ノートPC Windows 11 HP",
-      "priceNote": "〜"
+      "priceNote": "〜",
+      "os": "Windows 11 Home",
+      "osSourceUrl": "https://jp.ext.hp.com/gaming/personal/omen_15_ga/",
+      "osCheckedAt": "2027-01-01"
     },
     {
       "id": "catalog:hp:15gb-5060",
@@ -1248,7 +1350,10 @@
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
       "description": "ゲーミング ノートPC Windows 11 HP",
-      "priceNote": "〜"
+      "priceNote": "〜",
+      "os": "Windows 11 Home",
+      "osSourceUrl": "https://jp.ext.hp.com/gaming/personal/omen_15_gb/",
+      "osCheckedAt": "2027-01-01"
     },
     {
       "id": "catalog:hp:15gb-5060-1tb",
@@ -1268,7 +1373,10 @@
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
       "description": "ゲーミング ノートPC Windows 11 HP",
-      "priceNote": "〜"
+      "priceNote": "〜",
+      "os": "Windows 11 Home",
+      "osSourceUrl": "https://jp.ext.hp.com/gaming/personal/omen_15_gb/",
+      "osCheckedAt": "2027-01-01"
     },
     {
       "id": "catalog:dospara:MC19899",
@@ -1287,7 +1395,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 ドスパラ"
+      "description": "ゲーミング デスクトップ Windows 11 ドスパラ",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:dospara:MC25166",
@@ -1306,7 +1415,10 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング ノートPC Windows 11 ドスパラ"
+      "description": "ゲーミング ノートPC Windows 11 ドスパラ",
+      "os": "Windows 11 Home",
+      "osSourceUrl": "https://www.dospara.co.jp/TC143/MC25166-SN3597.html",
+      "osCheckedAt": "2027-01-01"
     },
     {
       "id": "catalog:dospara:MC25919",
@@ -1325,7 +1437,10 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング ノートPC Windows 11 ドスパラ"
+      "description": "ゲーミング ノートPC Windows 11 ドスパラ",
+      "os": "Windows 11 Home",
+      "osSourceUrl": "https://www.dospara.co.jp/TC143/MC25919-SN3583.html",
+      "osCheckedAt": "2027-01-01"
     },
     {
       "id": "catalog:ark:AG-AR8B5GB55MGA5-SFHL",
@@ -1344,7 +1459,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 アーク"
+      "description": "ゲーミング デスクトップ Windows 11 アーク",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:ark:AG-AR6B55MGB6-TS1",
@@ -1363,7 +1479,10 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 アーク"
+      "description": "ゲーミング デスクトップ Windows 11 アーク",
+      "os": "Windows 11 Home",
+      "osSourceUrl": "https://www.ark-pc.co.jp/i/72003271/",
+      "osCheckedAt": "2027-01-01"
     },
     {
       "id": "catalog:ark:AG-AR6B1TA62MRD6-ZT3",
@@ -1382,7 +1501,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 アーク"
+      "description": "ゲーミング デスクトップ Windows 11 アーク",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:ark:AG-AR6B1TB55MRD6X-TS1",
@@ -1401,7 +1521,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 アーク"
+      "description": "ゲーミング デスクトップ Windows 11 アーク",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:ark:AG-AR8C1TB55MRD6X-H3F",
@@ -1420,7 +1541,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 アーク"
+      "description": "ゲーミング デスクトップ Windows 11 アーク",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:ark:AG-AR8B55MGB6I-SFH",
@@ -1439,7 +1561,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 アーク"
+      "description": "ゲーミング デスクトップ Windows 11 アーク",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:ark:AG-AR8B1TB55MRD6X-SFHO",
@@ -1458,7 +1581,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 アーク"
+      "description": "ゲーミング デスクトップ Windows 11 アーク",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:seven:31331",
@@ -1477,7 +1601,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 SEVEN"
+      "description": "ゲーミング デスクトップ Windows 11 SEVEN",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:seven:31273",
@@ -1496,7 +1621,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 SEVEN"
+      "description": "ゲーミング デスクトップ Windows 11 SEVEN",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:seven:31274",
@@ -1515,7 +1641,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 SEVEN"
+      "description": "ゲーミング デスクトップ Windows 11 SEVEN",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:seven:31285",
@@ -1534,7 +1661,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 SEVEN"
+      "description": "ゲーミング デスクトップ Windows 11 SEVEN",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:seven:29032",
@@ -1553,7 +1681,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 SEVEN"
+      "description": "ゲーミング デスクトップ Windows 11 SEVEN",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:sycom:velox-iii",
@@ -1573,7 +1702,8 @@
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
       "description": "ゲーミング デスクトップ Windows 11 サイコム",
-      "priceNote": "〜"
+      "priceNote": "〜",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:sycom:spear2-z890i",
@@ -1593,7 +1723,8 @@
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
       "description": "ゲーミング デスクトップ Windows 11 サイコム",
-      "priceNote": "〜"
+      "priceNote": "〜",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:asus:TM500MH-R516G1TB3050",
@@ -1612,7 +1743,10 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 ASUS"
+      "description": "ゲーミング デスクトップ Windows 11 ASUS",
+      "os": "Windows 11 Home",
+      "osSourceUrl": "https://store.asus.com/jp/asus-tuf-gaming-tm500mh-r516g1tb3050-gaming-desktop.html",
+      "osCheckedAt": "2027-01-01"
     },
     {
       "id": "catalog:asus:TM500MH-R516G5125050",
@@ -1631,7 +1765,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 ASUS"
+      "description": "ゲーミング デスクトップ Windows 11 ASUS",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:asus:T700MF-05225F089W",
@@ -1650,7 +1785,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 ASUS"
+      "description": "ゲーミング デスクトップ Windows 11 ASUS",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:asus:T700MF-05225F086W",
@@ -1669,7 +1805,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 ASUS"
+      "description": "ゲーミング デスクトップ Windows 11 ASUS",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:asus:TM700TZ-R8700F045W",
@@ -1688,7 +1825,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 ASUS"
+      "description": "ゲーミング デスクトップ Windows 11 ASUS",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:msi:2NVM5-032JP",
@@ -1707,7 +1845,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 MSI"
+      "description": "ゲーミング デスクトップ Windows 11 MSI",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:dell:act1250-ltd-30",
@@ -1726,7 +1865,8 @@
       "stock": "販売ページ掲載・在庫再確認",
       "checkedAt": "2027-01-01",
       "tax": "税込・配送料込",
-      "description": "ゲーミング デスクトップ Windows 11 Dell"
+      "description": "ゲーミング デスクトップ Windows 11 Dell",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:tsukumo:GE7A-B262B/CP1",
@@ -1745,7 +1885,8 @@
       "stock": "公式Yahoo!店 在庫あり表示（確認時）",
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 TSUKUMO"
+      "description": "ゲーミング デスクトップ Windows 11 TSUKUMO",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:tsukumo:GE7A-D264B/C/CP7",
@@ -1764,7 +1905,8 @@
       "stock": "公式Yahoo!店 在庫あり表示（確認時）",
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 TSUKUMO"
+      "description": "ゲーミング デスクトップ Windows 11 TSUKUMO",
+      "os": "Windows 11"
     },
     {
       "id": "catalog:tsukumo:GE7A-L261BH/CP7",
@@ -1783,7 +1925,8 @@
       "stock": "公式Yahoo!店 在庫あり表示（確認時）",
       "checkedAt": "2027-01-01",
       "tax": "税込・送料別途確認",
-      "description": "ゲーミング デスクトップ Windows 11 TSUKUMO"
+      "description": "ゲーミング デスクトップ Windows 11 TSUKUMO",
+      "os": "Windows 11"
     }
   ]
 }

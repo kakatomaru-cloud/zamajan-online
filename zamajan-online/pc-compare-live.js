@@ -110,6 +110,20 @@ function scopedCards(tree,known,url){
  }
  return {observations,discovered,links:all.filter(n=>n.tag==='a'&&n.a.href).map(n=>productUrl(n.a.href,url)).filter(Boolean)};
 }
+// OS is independently observed in the exact product scope, even if other specs are incomplete.
+function parseOS(value){
+ const t=clean(value).replace(/[®™]/g,'');
+ const matches=[...t.matchAll(/(?:Windows|Win)\s*(11|10)\s*(Home|Pro(?:\s+for\s+Workstations)?|Enterprise|Education)?(?![a-z])/gi)].filter(m=>!/^(?:\s*(?:をおすすめ|をお勧め|を推奨|にアップグレード)|\s*recommended)/i.test(t.slice(m.index+m[0].length)));
+ const versions=[...new Set(matches.map(m=>m[1]))],editions=[...new Set(matches.map(m=>(m[2]||'').toLowerCase()).filter(Boolean))];
+ const none=/OS\s*(?:なし|無し|非搭載|未搭載)|(?:No OS|FreeDOS)/i.test(t);
+ if(versions.length>1||versions.length&&none)return '未確認';
+ if(versions.length===1){
+  const names={home:'Home',pro:'Pro',enterprise:'Enterprise',education:'Education','pro for workstations':'Pro for Workstations'};
+  return 'Windows '+versions[0]+(editions.length===1&&names[editions[0]]?' '+names[editions[0]]:'');
+ }
+ if(none)return 'OSなし';
+ return null;
+}
 // New listings require a single explicit configuration, not guessed specs from product family or model numbers.
 function parseConfig(s){
  const t=clean(s),unique=a=>[...new Set(a.map(x=>x.trim()))];
@@ -158,13 +172,14 @@ function createScanner({fetcher=global.fetch,clock=Date.now,deadlineMs=DEADLINE,
    if(robots.has(host)&&robots.get(host).until>clock())return robots.get(host).value;
    try{const t=await request(origin+'/robots.txt',300000,true);const value=t===null?robotsPolicy(''):robotsPolicy(t);robots.set(host,{until:clock()+3600000,value});return value}catch{robots.set(host,{until:clock()+300000,value:null});return null}
   }
-  function add(p,obs,sourceUrl,config=null){
+  function add(p,obs,sourceUrl,config=null,os=null){
    if(!obs||obs.state==='conflict'){if(obs)observed.set(p.id,{state:'conflict'});return}
    const at=new Date(clock()).toISOString(),prev=observed.get(p.id);
    // Conflicts between listing and detail are not treated as in stock.
    if(prev&&(prev.state!==obs.state||prev.price!==obs.price)&&prev.state!=='conflict'){observed.set(p.id,{state:'conflict'});return}
    if(prev?.state==='conflict')return;
-   observed.set(p.id,{...obs,at,sourceUrl,config});
+   const combinedOS=prev?.os&&os?prev.os==='未確認'||os==='未確認'?'未確認':parseOS(prev.os+' '+os):os||prev?.os||null;
+   observed.set(p.id,{...obs,at,sourceUrl,config:config||prev?.config||null,os:combinedOS,osSourceUrl:os?sourceUrl:prev?.osSourceUrl,osCheckedAt:os?at:prev?.osCheckedAt});
   }
   async function hostScan([host,ps]){
    const first=new URL(ps[0].sourceUrl||ps[0].url),pol=await policy(first.origin,host);if(!pol||blocked.get(host)>clock())return;
@@ -183,21 +198,22 @@ function createScanner({fetcher=global.fetch,clock=Date.now,deadlineMs=DEADLINE,
      const obs=observeOffer(product);if(!obs)continue;
      let productHref='';try{if(typeof product.url==='string')productHref=urlKey(new URL(product.url,url).href)}catch{}
      const matches=pageKnown.filter(p=>productIdentity(product,p)&&(!product.url||productHref===urlKey(p.url)||p.linkType==='list'));
-     if(matches.length===1){add(matches[0],obs,url,parseConfig([product.name,product.description].join(' ')));continue}
+     const configText=[product.name,product.description,JSON.stringify(product.additionalProperty||[])].join(' ');
+     if(matches.length===1){add(matches[0],obs,url,parseConfig(configText),parseOS(configText));continue}
      if(matches.length>1||obs.state!=='in_stock')continue;
      // For new products use a specific product URL, verified complete specs and clear condition.
      const target=productUrl(productHref||(!isListing?url:''),url);
-     const cfg=parseConfig([product.name,product.description,JSON.stringify(product.additionalProperty||[])].join(' ')),condition=productCondition(product);
+     const cfg=parseConfig(configText),condition=productCondition(product);
      if(target&&cfg&&condition&&product.name&&!ps.some(p=>urlKey(p.url)===target||productIdentity(product,p))){
       const id='catalog:live:'+crypto.createHash('sha256').update(target+norm(product.name)).digest('hex').slice(0,24);
-      const p={id,name:clean(product.name).slice(0,180),store:ps[0].store,url:target,sourceUrl:url,linkType:'product',condition,tax:'掲載価格・税込/送料要確認',description:'公式掲載の新規構成',...cfg};added.set(id,p);add(p,obs,url,cfg)
+      const p={id,name:clean(product.name).slice(0,180),store:ps[0].store,url:target,sourceUrl:url,linkType:'product',condition,tax:'掲載価格・税込/送料要確認',description:'公式掲載の新規構成',...cfg};added.set(id,p);add(p,obs,url,cfg,parseOS(configText))
      }
     }
     const cards=scopedCards(htmlTree(html),pageKnown,url);
-    for(const p of pageKnown){const o=cards.observations.get(p.id);if(o)add(p,o,url,parseConfig(o.text||''))}
+    for(const p of pageKnown){const o=cards.observations.get(p.id);if(o)add(p,o,url,parseConfig(o.text||''),parseOS(o.text||''))}
     if(isListing)for(const href of cards.links)if(!direct.includes(href)&&!initial.includes(href)&&discoveries.size<3)discoveries.add(href);
     // New listing cards can be used only if price, stock and all specs are present in the same scope.
-    for(const d of cards.discovered){if(!isListing||direct.includes(d.url)||initial.includes(d.url)||ps.some(p=>nameMatches(d.name,p.name))||/中古|整備済/i.test(d.text))continue;const cfg=parseConfig(d.text);if(!cfg||!/新品/.test(d.text))continue;const id='catalog:live:'+crypto.createHash('sha256').update(d.url+norm(d.name)).digest('hex').slice(0,24);if(added.size>=100)break;const p={id,name:clean(d.name).slice(0,180),store:ps[0].store,url:d.url,sourceUrl:url,linkType:'product',condition:'新品',tax:'税込・送料別途確認',description:'公式掲載の新規構成',...cfg};added.set(id,p);add(p,d.obs,url,cfg)}
+    for(const d of cards.discovered){if(!isListing||direct.includes(d.url)||initial.includes(d.url)||ps.some(p=>nameMatches(d.name,p.name))||/中古|整備済/i.test(d.text))continue;const cfg=parseConfig(d.text);if(!cfg||!/新品/.test(d.text))continue;const id='catalog:live:'+crypto.createHash('sha256').update(d.url+norm(d.name)).digest('hex').slice(0,24);if(added.size>=100)break;const p={id,name:clean(d.name).slice(0,180),store:ps[0].store,url:d.url,sourceUrl:url,linkType:'product',condition:'新品',tax:'税込・送料別途確認',description:'公式掲載の新規構成',...cfg};added.set(id,p);add(p,d.obs,url,cfg,parseOS(d.text))}
    }
    for(const url of initial)await visit(url,true);
    for(const url of discoveries)await visit(url,false);
@@ -210,7 +226,7 @@ function createScanner({fetcher=global.fetch,clock=Date.now,deadlineMs=DEADLINE,
    const o=observed.get(p.id);
    if(o?.state==='unavailable'){unavailable.push({id:p.id,checkedAt:o.at,stock:'販売終了・在庫なし等（販売ページ確認）'});continue}
    if(o&&['in_stock','orderable'].includes(o.state)&&o.price){
-    items.push({...p,...(o.config||{}),price:o.price,tax:o.evidence?.includes('税込')?'税込・送料別途確認':'掲載価格・税込/送料要確認',checkedAt:day(Date.parse(o.at)),liveCheckedAt:o.at,liveState:o.state,stock:o.state==='in_stock'?'在庫あり（販売ページ表示）':'注文受付中（受注生産・納期要確認）',priceNote:'',liveSourceUrl:o.sourceUrl,liveEvidence:o.evidence,specsVerified:!!o.config});
+    items.push({...p,...(o.config||{}),...(o.os?{os:o.os,osSourceUrl:o.osSourceUrl,osCheckedAt:o.osCheckedAt}:{}),osVerified:!!o.os&&o.os!=='未確認',price:o.price,tax:o.evidence?.includes('税込')?'税込・送料別途確認':'掲載価格・税込/送料要確認',checkedAt:day(Date.parse(o.at)),liveCheckedAt:o.at,liveState:o.state,stock:o.state==='in_stock'?'在庫あり（販売ページ表示）':'注文受付中（受注生産・納期要確認）',priceNote:'',liveSourceUrl:o.sourceUrl,liveEvidence:o.evidence,specsVerified:!!o.config});
    }else if(!added.has(p.id)){items.push({...p,liveState:'unknown',stock:'現在の在庫・価格未確認',priceNote:'（以前の掲載価格）'})}
   }
   const verified=items.filter(p=>p.liveState==='in_stock'||p.liveState==='orderable').length;
@@ -224,4 +240,4 @@ function registerLiveStock(app,{scanner=createScanner(),catalogPath=CATALOG}={})
   try{const seed=JSON.parse(fs.readFileSync(catalogPath,'utf8'));res.json(await scanner.get(seed))}catch(e){console.error('PC stock check:',e.message);res.status(503).json({kind:'live-stock-error',message:'販売情報の取得に失敗しました'})}
  });
 }
-module.exports={registerLiveStock,createScanner,robotsPolicy,ldProducts,observeOffer,scopedCards,htmlTree,parseConfig,cardObservation,productUrl};
+module.exports={registerLiveStock,createScanner,robotsPolicy,ldProducts,observeOffer,scopedCards,htmlTree,parseConfig,parseOS,cardObservation,productUrl};

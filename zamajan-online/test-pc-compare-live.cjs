@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs');
-const {createScanner,robotsPolicy,ldProducts,observeOffer,cardObservation,parseConfig,productUrl,htmlTree,scopedCards,registerLiveStock}=require('./pc-compare-live');
+const {createScanner,robotsPolicy,ldProducts,observeOffer,cardObservation,parseConfig,parseOS,productUrl,htmlTree,scopedCards,registerLiveStock}=require('./pc-compare-live');
 const now=Date.now(),base='https://www.frontier-direct.jp',list=base+'/direct/e/ej-sale',product=id=>base+'/direct/g/g'+id;
 const make=(id,name)=>({id:'catalog:test:'+id,store:'FRONTIER',name,gpu:'RTX 5060',cpu:'Ryzen 7 5700X',ram:16,ssd:500,type:'desktop',condition:'新品',price:150000,stock:'掲載',url:product(id),sourceUrl:list,linkType:'product',checkedAt:'2026-12-30'});
 const seed={schemaVersion:1,updatedAt:'2026-12-30',items:[make('123','FM-TEST-123'),make('124','FM-TEST-124'),make('125','FM-TEST-125'),make('126','FM-TEST-126')]};
@@ -9,7 +9,7 @@ const tag=x=>'<script type="application/ld+json">'+JSON.stringify(x)+'</script>'
 const html=t=>new Response(t,{headers:{'content-type':'text/html; charset=utf-8'}});
 let calls=[],time=now,iteration=0;
 const fetcher=async url=>{calls.push(url);time+=800;if(url.endsWith('/robots.txt'))return new Response('User-agent: *\nDisallow: /direct/g/g126\nAllow: /direct/',{headers:{'content-type':'text/plain'}});
- if(url===list)return html(tag([ld('FM-TEST-123',product('123'),iteration?'OutOfStock':'InStock',189800),ld('FM-TEST-124',product('124'),'OutOfStock',179800),ld('NEW-TEST-MODEL',product('200'),'InStock',209800,'ゲーミングデスクトップ Ryzen 7 5700X RTX 5060 メモリ 32GB SSD 1TB')])+'<a href="'+product('125')+'">FM-TEST-125</a><a href="'+product('126')+'">FM-TEST-126</a><a href="https://example.com/x">外部</a>');
+ if(url===list)return html(tag([ld('FM-TEST-123',product('123'),iteration?'OutOfStock':'InStock',189800,'OS Windows 11 Pro 64bit'),ld('FM-TEST-124',product('124'),'OutOfStock',179800),ld('NEW-TEST-MODEL',product('200'),'InStock',209800,'ゲーミングデスクトップ Ryzen 7 5700X RTX 5060 メモリ 32GB SSD 1TB Windows 11 Home')])+'<a href="'+product('125')+'">FM-TEST-125</a><a href="'+product('126')+'">FM-TEST-126</a><a href="https://example.com/x">外部</a>');
  if(url===product('125'))return html('<h1>FM-TEST-125</h1><p>価格 150,000円</p>');
  return new Response('not found',{status:404,headers:{'content-type':'text/plain'}});
 };
@@ -26,6 +26,14 @@ const fetcher=async url=>{calls.push(url);time+=800;if(url.endsWith('/robots.txt
  assert.equal(cardObservation('注文受付中 129,800円（税込）').state,'orderable');
  assert.equal(cardObservation('完売 129,800円（税込）').state,'unavailable');
  assert.equal(parseConfig('ゲーミングデスクトップ Ryzen 7 5700X RTX 5060 メモリ 32GB SSD 1TB').ssd,1000);
+ assert.equal(parseOS('OS: Windows® 11 Home 64bit'),'Windows 11 Home');
+ assert.equal(parseOS('Win11Pro'),'Windows 11 Pro');assert.equal(parseOS('Windows 11'),'Windows 11');
+ assert.equal(parseOS('Windows 11 Home / Windows 11 Pro'),'Windows 11');
+ assert.equal(parseOS('Windows 11 Home Windows 11 Pro をおすすめ'),'Windows 11 Home');
+ assert.equal(parseOS('Windows 11 Pro をおすすめ'),null);
+ assert.equal(parseOS('OSなし'),'OSなし');assert.equal(parseOS('OSなし Windows 11 Home'),'未確認');
+ assert.equal(parseOS('メモリ32GB'),null);
+
  assert.equal(parseConfig('デスクトップ Ryzen 7 5700X RTX 5060 RTX 5070 メモリ 32GB SSD 1TB'),null);
  const c=scopedCards(htmlTree('<article><h2>FM-TEST-123</h2><div>在庫あり 159,800円（税込）</div></article><article><h2>FM-TEST-124</h2><div>完売 139,800円（税込）</div></article>'),seed.items,list);
  assert.equal(c.observations.get(seed.items[0].id).price,159800);
@@ -34,9 +42,10 @@ const fetcher=async url=>{calls.push(url);time+=800;if(url.endsWith('/robots.txt
  const [a,b]=await Promise.all([scanner.get(seed),scanner.get(seed)]);assert.equal(a,b);
  assert.equal(a.stats.verified,2);assert.equal(a.stats.discovered,1);assert.equal(a.stats.unknown,2);assert.equal(a.stats.excluded,1);
  assert.equal(a.items.find(p=>p.id===seed.items[0].id).price,189800);
+ assert.equal(a.items.find(p=>p.id===seed.items[0].id).os,'Windows 11 Pro');assert.equal(a.items.find(p=>p.id===seed.items[0].id).osVerified,true);assert.equal(a.items.find(p=>p.id===seed.items[0].id).osSourceUrl,list);
  assert.equal(a.items.find(p=>p.id===seed.items[2].id).liveState,'unknown');
  assert(!a.items.some(x=>x.id===seed.items[1].id));assert(!calls.includes(product('126')));assert(!calls.some(x=>x.includes('example.com')));
- assert(a.items.some(p=>p.id.startsWith('catalog:live:')&&p.ssd===1000));
+ assert(a.items.some(p=>p.id.startsWith('catalog:live:')&&p.ssd===1000&&p.os==='Windows 11 Home'));
  const previous=calls.length;assert.equal(await scanner.get(seed),a);assert.equal(calls.length,previous);
  iteration=1;time+=100000;const next=await scanner.get(seed);assert(!next.items.some(p=>p.id===seed.items[0].id));assert(next.unavailable.some(p=>p.id===seed.items[0].id));
  const blocked=[];const deny=createScanner({clock:()=>time,fetcher:async u=>{blocked.push(u);time+=800;return u.endsWith('robots.txt')?new Response('User-agent: *',{headers:{'content-type':'text/plain'}}):html('Hello WaitingRoom')}});
