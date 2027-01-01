@@ -4,7 +4,7 @@ const dir=__dirname+'/public/minigames/pc-compare/',cat=JSON.parse(fs.readFileSy
 class El{constructor(tag='div'){this.tag=tag;this.children=[];this.value='';this.textContent='';this.checked=false;this.attrs={};this.events={};this.classList={toggle(){}};this.dataset={};}append(...els){this.children.push(...els)}replaceChildren(...els){this.children=els;this.textContent=''}addEventListener(k,fn){this.events[k]=fn}setAttribute(k,v){this.attrs[k]=v}reset(){}get innerText(){return this.textContent+' '+this.children.map(x=>x.innerText||x).join(' ')}}
 const ids=Object.fromEntries([...fs.readFileSync(dir+'index.html','utf8').matchAll(/\bid="([^"]+)"/g)].map(x=>[x[1],new El()]));
 ids.sort.value='price';ids.filter.value='all';ids.limit.value='10';ids.condition.value='new';
-let local={},requests=[],remoteFail=false,livePayload=null;const context={document:{getElementById:id=>ids[id],querySelectorAll:()=>[],createElement:tag=>new El(tag)},localStorage:{getItem:k=>local[k]||null,setItem:(k,v)=>local[k]=v},fetch:async url=>{requests.push(url);if(url==='/pc-compare/live-stock')return livePayload?{ok:true,json:async()=>livePayload}:{ok:false};if(remoteFail&&url.startsWith('https:'))throw Error('offline refresh');return {ok:true,json:async()=>cat}},URL,URLSearchParams,AbortController,Intl,Date,Math,console,confirm:()=>true,setTimeout,clearTimeout};vm.createContext(context);vm.runInContext(fs.readFileSync(dir+'app.js','utf8').replace(/\}\)\(\);\s*$/, 'globalThis.__cpuTest={cpuDetail,rankEntry,CPU_DETAILS,renderPerformanceColumn,candidateRankings};})();'),context);
+let local={},requests=[],remoteFail=false,livePayload=null;const context={document:{getElementById:id=>ids[id],querySelectorAll:()=>[],createElement:tag=>new El(tag)},localStorage:{getItem:k=>local[k]||null,setItem:(k,v)=>local[k]=v},fetch:async url=>{requests.push(url);if(url==='/pc-compare/live-stock')return livePayload?{ok:true,json:async()=>livePayload}:{ok:false};if(remoteFail&&url.startsWith('https:'))throw Error('offline refresh');return {ok:true,json:async()=>cat}},URL,URLSearchParams,AbortController,Intl,Date,Math,console,confirm:()=>true,setTimeout,clearTimeout};vm.createContext(context);vm.runInContext(fs.readFileSync(dir+'app.js','utf8').replace(/\}\)\(\);\s*$/, 'globalThis.__cpuTest={cpuDetail,rankEntry,CPU_DETAILS,renderPerformanceColumn,candidateRankings,cpuMark,CPU_MARK_ROWS};})();'),context);
 const tick=()=>new Promise(r=>setImmediate(r)),ev={preventDefault(){},target:{reset(){}}};const wait=async()=>{for(let i=0;i<5;i++)await tick()};const compare=card=>card.children.at(-1).children[0].onclick();
 (async()=>{
  assert.equal(cat.items.length,93);assert.equal(new Set(cat.items.map(x=>x.store)).size,12);assert.equal(new Set(cat.items.map(x=>x.id)).size,93);
@@ -73,7 +73,7 @@ const tick=()=>new Promise(r=>setImmediate(r)),ev={preventDefault(){},target:{re
  const gpuRows=ids.gpuRankTable.children;assert.match(gpuRows[1].innerText,/RTX 5090/);const pair=gpuRows.find(r=>r.innerText.includes('RTX 5070 Ti')&&r.innerText.includes('RX 9070 XT'));assert(pair);assert.match(pair.innerText,/69.8/);assert.match(pair.innerText,/69.7/);
  const nearest=pair.children[1].children.find(r=>r.innerText.includes('RTX 5070 Ti')&&r.innerText.includes('RX 9070 XT'));assert(nearest,'closest 5070 Ti / 9070 XT aligned in one visual row');const part=nearest.children[1];part.onclick();assert.equal(ids.rankApply.disabled,false);assert.match(ids.rankSelected.textContent,/RX 9070 XT/);ids.rankApply.onclick();assert.equal(ids.gpu.value,'RX 9070 XT');assert.equal(ids.type.value,'desktop');assert.equal(ids.consultPanel.hidden,false);
  ids.navRank.onclick();const count=ids.gpuRankCount.textContent;ids.gpuRankAll.onclick();assert.notEqual(count,ids.gpuRankCount.textContent);assert.match(ids.gpuRankTable.innerText,/RX 6600/);ids.gpuRankAll.onclick();
- ids.rankCpuTab.onclick();assert.equal(ids.cpuRanking.hidden,false);assert.equal(ids.gpuRanking.hidden,true);assert.match(ids.cpuRankTable.children[0].innerText,/Ryzen 7 9850X3D/);assert.match(ids.cpuRankTable.innerText,/Core i7-13700K/);assert.match(ids.cpuExtraTable.innerText,/Ryzen 7 5700X/);assert.equal(ids.cpuReferenceList.children.length,18);assert.match(ids.cpuReferenceList.innerText,/Core i3-12100より低い/);ids.cpuRankAll.onclick();assert.match(ids.cpuRankTable.innerText,/Ryzen 9 7900X/);
+ ids.rankCpuTab.onclick();assert.equal(ids.cpuRanking.hidden,false);assert.equal(ids.gpuRanking.hidden,true);assert.equal(ids.cpuMarkTable.children.length,24);assert.match(ids.cpuMarkTable.children[0].innerText,/Ryzen 9 9950X3D/);assert.match(ids.cpuMarkTable.innerText,/Core i7-14650HX/);assert.match(ids.cpuRankTable.children[0].innerText,/Ryzen 7 9850X3D/);assert.match(ids.cpuRankTable.innerText,/Core i7-13700K/);assert.match(ids.cpuExtraTable.innerText,/Ryzen 7 5700X/);assert.equal(ids.cpuReferenceList.children.length,18);assert.match(ids.cpuReferenceList.innerText,/Core i3-12100より低い/);ids.cpuRankAll.onclick();assert.match(ids.cpuRankTable.innerText,/Ryzen 9 7900X/);
  ids.cpuRankTable.children[0].children[1].onclick();ids.rankApply.onclick();assert.equal(ids.cpu.value,'Ryzen 7 9850X3D');assert.equal(ids.gpu.value,'RX 9070 XT');assert.equal(ids.rankPanel.hidden,true);
  console.log('PASS: rank screen, GPU bands, 5070 Ti and 9070 XT equivalence, old models expansion, CPU rank + separate reference, GPU/CPU selection to existing search');
  // Multi-maker catalogue: universal results alternate makers, HP/GALLERIA must be visible, no near candidates masquerading as exact.
@@ -128,12 +128,25 @@ const tick=()=>new Promise(r=>setImmediate(r)),ev={preventDefault(){},target:{re
  const localRanks=candidateRankings(testModels);
  assert.equal(localRanks.maps.gpu.get('a').rank,1);assert.equal(localRanks.maps.gpu.get('b').rank,2);
  assert.equal(localRanks.maps.gpu.get('c').rank,3);assert.equal(localRanks.maps.gpu.get('d').rank,3);
- assert.equal(localRanks.maps.gpu.get('e').rank,null);assert.equal(localRanks.maps.cpu.get('b').rank,2);
- assert.equal(localRanks.maps.cpu.get('c').rank,2);assert.equal(localRanks.maps.cpu.get('d').rank,null);
+ assert.equal(localRanks.maps.gpu.get('e').rank,null);
+ const expected={a:1,e:2,d:3,b:4,c:4};for(const [id,rank] of Object.entries(expected))assert.equal(localRanks.maps.cpu.get(id).rank,rank,id);
+ assert.equal(localRanks.groups.cpu.length,1);assert.equal(localRanks.unknown.cpu.length,0);assert.equal(localRanks.maps.cpu.get('b').score,26536);
+ const every=candidateRankings(cat.items),{cpuMark}=context.__cpuTest;
+ assert.equal(every.groups.cpu.length,1);assert.equal(every.groups.cpu[0].rows.length,24);assert.equal(every.unknown.cpu.length,0);
+ for(const p of cat.items){const r=every.maps.cpu.get(p.id);assert(r.rank>=1&&r.score>0&&!r.estimated&&!r.provisional,p.cpu);assert.equal(r.score,cpuMark(p.cpu).score);assert(cpuMark(p.cpu).source.includes('cpubenchmark.net'));}
+ assert(every.groups.cpu[0].rows.every((r,i,a)=>!i||a[i-1].score>=r.score));
+ assert.equal(cpuMark('AMD Ryzen™ 7 5700X Processor').score,26536);
+ assert.equal(cpuMark('Intel® Core™ i7-14650HX').score,33228);
+ const edge=candidateRankings([{id:'known',cpu:'Core i7-12700K',type:'desktop'},{id:'proxy',cpu:'Core i7-12700KF',type:'desktop'},{id:'new',cpu:'Ryzen 9 9999X',type:'desktop'},{id:'missing',cpu:'',type:'desktop'}]);
+ assert.equal(edge.maps.cpu.get('proxy').estimated,true);assert.equal(edge.maps.cpu.get('proxy').score,34213);assert.equal(edge.maps.cpu.get('proxy').rank,1);
+ assert.equal(edge.maps.cpu.get('new').rank,2);assert.equal(edge.maps.cpu.get('missing').rank,2);assert.equal(edge.maps.cpu.get('new').provisional,true);assert.equal(edge.maps.cpu.get('new').score,null);assert.equal(edge.unknown.cpu.length,0);
+ assert.match(renderPerformanceColumn({cpu:'Core i7-14650HX',type:'laptop'},'cpu','cpu').innerText,/33,228点/);
+ assert.match(renderPerformanceColumn({cpu:'Ryzen 9 9999X',type:'desktop'},'cpu','cpu').innerText,/暫定/);
+ assert.equal(flatten(renderPerformanceColumn({cpu:'Ryzen 9 9999X',type:'desktop'},'cpu','cpu')).filter(x=>x.attrs['aria-current']==='true').length,1);
  const separate=candidateRankings([{id:'u',cpu:'Ryzen 7 5700X',gpu:'RTX 5060',type:'desktop'},{id:'v',cpu:'Core i5-14400',gpu:'RTX 5060',type:'desktop'}]);
- assert.equal(separate.groups.cpu.length,2);assert.equal(separate.maps.cpu.get('u').secondary,true);assert.equal(separate.maps.cpu.get('u').rank,1);
+ assert.equal(separate.groups.cpu.length,1);assert.equal(separate.maps.cpu.get('u').secondary,false);assert.equal(separate.maps.cpu.get('u').rank,1);assert.equal(separate.maps.cpu.get('v').rank,2);
  assert.equal(ids.candidateRanking.hidden,false);assert.match(ids.candidateRankCount.textContent,/表示中/);
- assert.match(ids.candidateGpuRanks.innerText,/1位/);assert(actualCards().some(c=>flatten(c).some(x=>x.className?.includes('candidate-rank-badge'))));
+ assert.match(ids.candidateGpuRanks.innerText,/1位/);assert.match(ids.candidateCpuRanks.innerText,/PassMark CPU Mark/);assert.match(ids.candidateCpuRanks.innerText,/1位/);assert.doesNotMatch(ids.candidateCpuRanks.innerText,/順位外/);assert(actualCards().every(c=>flatten(c).some(x=>x.className?.includes('rank-cpu')&&x.innerText.includes('位'))));assert(actualCards().some(c=>flatten(c).some(x=>x.className?.includes('candidate-rank-badge'))));
  ids.limit.value='5';ids.limit.onchange();assert.equal(ids.candidateRankCount.textContent,'表示中 '+actualCards().length+'台の比較');
  // Fresh stock endpoint: only confirmed items are shown by default, sold stashed for comparison, unknown separate.
  ids.clearSelected.onclick();ids.restart.onclick();remoteFail=false;
@@ -148,6 +161,6 @@ const tick=()=>new Promise(r=>setImmediate(r)),ev={preventDefault(){},target:{re
  compare(actualCards()[0]);livePayload={...livePayload,items:[confirmed(old,200000)],unavailable:[{id:first.id,checkedAt:date,stock:'販売終了'}],stats:{verified:1,unknown:0,excluded:1,pages:2}};
  ids.liveRefresh.onclick();await wait();assert.equal(actualCards().length,1);assert(!actualCards().some(c=>c.innerText.includes(first.name)));assert.match(ids.comparison.innerText,/販売終了・在庫なし/);
  ids.navConsult.onclick();ids.demoStart.onclick();assert.equal(actualCards().length,3);assert.equal(ids.liveStatus.hidden,true);ids.navConsult.onclick();
- console.log('PASS: candidate-specific GPU/CPU rankings, ties, independent benchmarks, laptop/unknown, card badges, page-size recalculation; live stock only, refresh, sold-out removal, unknown toggle, demo isolation');
+ console.log('PASS: candidate-specific GPU rankings and unified PassMark CPU ranks for all 93 PCs/24 distinct CPUs, ties, mobile, marked proxy and provisional unknown, card badges, page-size recalculation; live stock only, refresh, sold-out removal, unknown toggle, demo isolation');
  console.log('PASS: 93 listings 12 stores; exact GPU, budget, SSD, RAM, type; price sort and limit; comparison; sample isolation; near-match; offline catalog fallback; manual; no seller API requests');
 })().catch(e=>{console.error(e);process.exitCode=1});
