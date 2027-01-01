@@ -112,6 +112,65 @@ function rankEntry(value,kind,type){
  const score=gpuScore(value,type);
  return score===null?null:GPU_RANK.find(x=>modelKey(x.name)===modelKey(value)&&x.score===score)||null;
 }
+// Supplementary CPU descriptions: no synthetic ranking scores. Comparisons remain in their original test context.
+const CPU_OLD_TEST='https://www.tomshardware.com/reviews/amd-ryzen-4-4500-ryzen-3-4100-cpu-review/3';
+const CPU_EXTRA_TEST='https://shi-blogdayo.com/core-ultra-7-270k-plus-rtx5070ti/';
+const AMD_2022='https://www.amd.com/en/newsroom/press-releases/2022-3-15-amd-launches-the-ultimate-gaming-processor-brings.html';
+const INTEL_HX='https://www.intel.com/content/www/us/en/products/compare.html?productIds=235996,235997,235998,235999';
+const cpuInfo=(name,feature,source,compare=null,mobile=false)=>({name,feature,source,compare,mobile});
+const cpuNear=(name,label,note,source)=>({name,label,note,source});
+const CPU_DETAILS=[
+ cpuInfo('Ryzen 7 5700X','8コア16スレッド・Zen 3／AM4',AMD_2022,cpuNear('Core i5-12400','に近い','2022年のフルHDゲーム試験：76.7 対 77.1（5800X3D＝100）。現在の順位とは別条件。','https://www.tomshardware.com/reviews/amd-ryzen-7-5700x-cpu-review/3')),
+ cpuInfo('Ryzen 5 5600','6コア12スレッド・Zen 3／AM4',AMD_2022,cpuNear('Core i5-12400','に近い','2022年のフルHDゲーム試験：97.4 対 100（i5-12400＝100）。現在の順位とは別条件。',CPU_OLD_TEST)),
+ cpuInfo('Ryzen 5 4500','6コア12スレッド・Zen 2／AM4',AMD_2022,cpuNear('Core i3-12100','より低い','2022年のフルHDゲーム試験：67.1 対 88.4（i5-12400＝100）。同等ではありません。',CPU_OLD_TEST)),
+ cpuInfo('Ryzen 7 9700X','8コア16スレッド・Zen 5／AM5','https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9700X.html',cpuNear('Core Ultra 5 250K Plus','に近い','別の18ゲーム試験（RTX 5070 Ti）：128.7 対 127.4 fps。GPUやゲームが違えば差も変わります。',CPU_EXTRA_TEST)),
+ cpuInfo('Ryzen 7 7700','8コア16スレッド・Zen 4／AM5','https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-7-7700.html',cpuNear('Core Ultra 7 265K','に近い','別の18ゲーム試験（RTX 5070 Ti）：125.5 対 127.1 fps。GPUやゲームが違えば差も変わります。',CPU_EXTRA_TEST)),
+ cpuInfo('Ryzen 5 7500F','6コア12スレッド・Zen 4／AM5','https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-5-7500f.html',cpuNear('Core Ultra 7 265K','に近い','別の18ゲーム試験（RTX 5070 Ti）：121.7 対 127.1 fps。GPUやゲームが違えば差も変わります。',CPU_EXTRA_TEST)),
+ cpuInfo('Ryzen 5 220','6コア12スレッド・Zen 4/4c。省電力型（標準28W）','https://www.amd.com/en/products/processors/laptop/ryzen/200-series/amd-ryzen-5-220.html',null,true),
+ cpuInfo('Ryzen 7 8745HX','8コア16スレッド・Zen 4。高性能HX系（標準55W）','https://www.amd.com/en/products/processors/laptop/ryzen/8000-series/amd-ryzen-7-8745hx.html',null,true),
+ cpuInfo('Ryzen 7 8700F','8コア16スレッド・Zen 4／AM5・L3 16MB','https://www.amd.com/en/products/processors/desktops/ryzen/8000-series/amd-ryzen-7-8700f.html'),
+ cpuInfo('Core Ultra 5 225F','10コア10スレッド（6P＋4E）・内蔵GPUなし','https://www.intel.com/content/www/us/en/products/sku/241069/intel-core-ultra-5-processor-225f-20m-cache-up-to-4-90-ghz/specifications.html',cpuNear('Core Ultra 5 225','（同仕様の参考）','コア数、最大クロック、キャッシュが同じ。Fは内蔵GPUなし。ゲーム実測の同等性は未確認。','https://www.intel.com/content/www/us/en/products/sku/241070/intel-core-ultra-5-processor-225-20m-cache-up-to-4-90-ghz/specifications.html')),
+ cpuInfo('Core Ultra 5 250KF Plus','18コア18スレッド（6P＋12E）・内蔵GPUなし','https://www.intel.com/content/www/us/en/products/sku/245689/intel-core-ultra-5-processor-250kf-plus-30m-cache-up-to-5-30-ghz/specifications.html',cpuNear('Core Ultra 5 250K Plus','（同仕様の参考）','コア数、最大クロック、キャッシュが同じ。KFは内蔵GPUなし。ゲーム実測の同等性は未確認。','https://www.intel.com/content/www/us/en/products/sku/245694/intel-core-ultra-5-processor-250k-plus-30m-cache-up-to-5-30-ghz/specifications.html')),
+ cpuInfo('Core Ultra 7 265F','20コア20スレッド（8P＋12E）・内蔵GPUなし','https://www.intel.com/content/www/us/en/products/sku/241064/intel-core-ultra-7-processor-265f-30m-cache-up-to-5-30-ghz/specifications.html',cpuNear('Core Ultra 7 265K','（同系列の参考）','同じコア構成ですが、Kはクロック・電力設定が異なります。同等とは限りません。','https://www.intel.com/content/www/us/en/support/articles/000099656/processors.html')),
+ cpuInfo('Core i7-14650HX','第14世代・16コア24スレッド（8P＋8E）・HX系',INTEL_HX,null,true),
+ cpuInfo('Core i7-14700HX','第14世代・20コア28スレッド（8P＋12E）・HX系',INTEL_HX,null,true),
+ cpuInfo('Core i5-14500HX','第14世代・14コア20スレッド（6P＋8E）・HX系',INTEL_HX,null,true),
+ cpuInfo('Core i5-14450HX','第14世代・10コア16スレッド（6P＋4E）・HX系',INTEL_HX,null,true),
+ cpuInfo('Core i5-13420H','第13世代・8コア12スレッド（4P＋4E）・H系','https://www.intel.com/content/www/us/en/products/sku/232173/intel-core-i513420h-processor-12m-cache-up-to-4-60-ghz/specifications.html?wapkw=13420',null,true),
+ cpuInfo('Core Ultra 7 255HX','20コア20スレッド（8P＋12E）・HX系','https://www.intel.com/content/www/us/en/products/sku/242292/intel-core-ultra-7-processor-255hx-30m-cache-up-to-5-20-ghz/specifications.html',null,true)
+];
+const cpuDetailMap=new Map(CPU_DETAILS.map(d=>[normalize(d.name),d]));
+function cpuDetail(value,type){
+ if(rankEntry(value,'cpu',type))return null;
+ const model=normalize(value).replace(/^(amd|intel)/,'');
+ const found=cpuDetailMap.get(model);
+ if(found)return {...found,compare:type==='desktop'&&!found.mobile?found.compare:null};
+ // Unknown models: explain only unambiguous naming information; never guess a numeric score or equivalent model.
+ const intel=/^core(?:i[3579]-?\d{4,5}|ultra[3579]\d{3})/.test(model);
+ const ryzen=/^ryzen[3579]\d{3,4}/.test(model);
+ const mobile=(intel||ryzen)&&/(?:hx|hs|h|u|v)$/.test(model);
+ const features=[];
+ if(mobile)features.push('モバイル向け型番');
+ if(intel&&model.endsWith('f'))features.push('内蔵GPUなしのF系');
+ if(intel&&/k(?:f)?(?:plus)?$/.test(model))features.push('倍率ロック解除のK系');
+ if(ryzen&&model.endsWith('x3d'))features.push('大容量キャッシュのX3D系');
+ if(!features.length)features.push(intel||ryzen?'個別型番の性能・仕様は未確認':'CPUの詳細型番・仕様を確認してください');
+ return {name:value,feature:features.join('・'),source:null,compare:null,mobile};
+}
+function cpuBrief(detail){
+ return detail?.compare?'Intel目安：'+detail.compare.name+detail.compare.label:detail?'特徴：'+detail.feature:'';
+}
+function cpuContext(detail,includeName=false){
+ const block=node('div','cpu-context');
+ if(includeName)block.append(node('strong','cpu-context-name',detail.name));
+ block.append(node('span','cpu-context-label',detail.compare?'Intelの目安':'CPUの特徴'));
+ if(detail.compare)block.append(node('b','cpu-context-main',detail.compare.name+detail.compare.label));
+ block.append(node('p','cpu-context-feature',detail.feature));
+ const note=detail.compare?detail.compare.note:detail.mobile?'電力設定・冷却が異なると性能も変わります。デスクトップの順位は当てはめません。':'同条件のゲーム実測がないため、Intel同等品・順位は未確認。';
+ block.append(node('small','cpu-context-note',note));
+ if(detail.compare||detail.source){const refs=node('div','cpu-context-links');if(detail.compare)refs.append(link('比較元',detail.compare.source));if(detail.source)refs.append(link('メーカー仕様',detail.source));block.append(refs)}
+ return block;
+}
 function marketFor(value,kind,type='desktop'){
  if(type!=='desktop')return null;
  const raw=normalize(value).replace(/^amd|^intel/,'');
@@ -144,7 +203,7 @@ function partClass(name,kind,entry,extra,type){
  if(type!=='desktop')return 'PC種類未確認';
  if(entry)return bandFor(entry,kind==='gpu'?GPU_BANDS:CPU_BANDS)?.[2]||'未分類';
  if(extra){const pos=CPU_EXTRA.findIndex(p=>p.name===extra.name)+1;return '別試験 '+pos+'/'+CPU_EXTRA.length+'位（'+(pos<=4?'上位':pos<=8?'中位':'下位')+'）'}
- return '未計測・クラス不明';
+ return kind==='cpu'?'一覧外・参考情報':'未計測・クラス不明';
 }
 function modalPart(part,kind,isSelected=false,displayName=part.name,type='desktop'){
  const line=node('div','perf-part '+(part.brand||'')+(isSelected?' current-part':''));
@@ -159,11 +218,12 @@ function modalPart(part,kind,isSelected=false,displayName=part.name,type='deskto
 function renderPerformanceColumn(p,kind,focusKind){
  const gpu=kind==='gpu',name=p[kind]||'未確認',type=p.type||'',entry=rankEntry(name,kind,type);
  const extra=!gpu&&type==='desktop'&&!entry?CPU_EXTRA.find(x=>normalize(x.name)===normalize(name).replace(/^amd|^intel/,'')):null;
+ const detail=!gpu&&!entry?cpuDetail(name,type):null;
  const bands=gpu?GPU_BANDS:CPU_BANDS,items=gpu?GPU_RANK:CPU_RANK,compact=gpu?GPU_COMPACT:CPU_COMPACT;
  const col=node('section','performance-column '+kind+(kind===focusKind?' clicked-column':''));
  const head=node('div','perf-col-head'),title=node('h3','',gpu?'🎮 GPU（グラボ）':'🧠 CPU（プロセッサ）');
  head.append(title,node('small','perf-basis',gpu?'WQHD・通常描画 / 5090＝100':'フルHD・17ゲーム / 9850X3D＝100'));
- const summary=node('div','perf-current');summary.append(node('span','perf-current-label','このPCの搭載パーツ'),node('strong','perf-current-name',name),node('span','perf-class',partClass(name,kind,entry,extra,type)+(entry?'  '+entry.score.toFixed(1)+'点':extra?'  '+extra.score.toFixed(1)+' fps':'')),marketNode(name,kind,type,true));head.append(summary);col.append(head);
+ const summary=node('div','perf-current');summary.append(node('span','perf-current-label','このPCの搭載パーツ'),node('strong','perf-current-name',name),node('span','perf-class',partClass(name,kind,entry,extra,type)+(entry?'  '+entry.score.toFixed(1)+'点':extra?'  '+extra.score.toFixed(1)+' fps':'')),marketNode(name,kind,type,true));if(detail)summary.append(cpuContext(detail));head.append(summary);col.append(head);
  const table=node('div','perf-scroll');table.setAttribute('aria-label',gpu?'GPU性能順':'CPU性能順');
  for(const band of bands){
   const [min,max,label]=band,shown=items.filter(x=>x.score>=min&&x.score<max&&(compact.has(x.name)||x===entry));
@@ -464,7 +524,7 @@ function visibleProducts(){
  const group=allProducts().filter(p=>p.store===makerFilter),exact=group.filter(exactMatch);
  return exact.length?exact:nearMatches(group,20);
 }
-function spec(label,value,score=null,p=null){const d=p?performanceButton(p,label.toLowerCase(),'spec spec-click',label):node('div','spec');d.append(node('small','',label),node('b','',value||'未確認'));if(score!==null)d.append(node('small','spec-rank-score',`${label==='GPU'?'WQHD比':'ゲーム比'} ${score.toFixed(1)} / 100`));if(p)d.append(node('span','spec-open','性能・相場 ↗'));return d}
+function spec(label,value,score=null,p=null){const d=p?performanceButton(p,label.toLowerCase(),'spec spec-click',label):node('div','spec');d.append(node('small','',label),node('b','',value||'未確認'));if(score!==null)d.append(node('small','spec-rank-score',`${label==='GPU'?'WQHD比':'ゲーム比'} ${score.toFixed(1)} / 100`));if(p&&label==='CPU'&&score===null&&!demoMode){const detail=cpuDetail(value,p.type);if(detail)d.append(node('small','cpu-card-reference',cpuBrief(detail)))}if(p)d.append(node('span','spec-open','性能・相場 ↗'));return d}
 function renderResults(){
  renderMakerChoices();
  const sort=$('sort').value,filter=$('filter').value;
@@ -493,7 +553,7 @@ function renderComparison(){
  const table=node('table','compare-table'),head=node('thead'),hr=node('tr');hr.append(node('th','','比較項目'));for(const p of list){const th=node('th','',p.name),b=node('button','plain','外す');b.type='button';b.onclick=()=>toggleSelection(p);th.append(node('br'),b);hr.append(th)}head.append(hr);table.append(head);
  const lowest=Math.min(...list.map(p=>p.price||Infinity));const body=node('tbody');
  const rows=[['価格',p=>priceText(p),p=>p.price&&p.price===lowest],['CPU',p=>p.cpu||'未確認'],['GPU',p=>p.gpu||'未確認'],['メモリ',p=>p.ram?p.ram+' GB':'未確認'],['SSD',p=>capacity(p.ssd)],['メーカー・販売店',p=>makerLabel(p)],['状態 / 在庫',p=>[p.condition,publishedStock(p)].filter(Boolean).join(' / ')||'未確認'],['希望条件',p=>assess(p).checks.map(c=>c.label+({match:' ✓',miss:' ×',unknown:' ?'}[c.status])).join(' / ')||'指定なし'],['取得元',p=>p.source||'未確認'],['販売ページ',p=>p.url?'販売ページを確認':'未登録']];
- for(const [label,fn,best] of rows){const tr=node('tr',label==='価格'?'price-row':'');tr.append(node('th','',label));for(const p of list){const td=node('td',best?.(p)?'best':'');if(label==='販売ページ'&&safeUrl(p.url))td.append(link(p.linkType==='list'?'掲載一覧':'商品を見る',p.url));else if(label==='CPU'||label==='GPU'){const b=performanceButton(p,label.toLowerCase(),'compare-perf',label);b.append(node('b','',fn(p)),node('small','','性能・相場 ↗'));td.append(b)}else td.textContent=fn(p);tr.append(td)}body.append(tr)}table.append(body);wrap.append(table)
+ for(const [label,fn,best] of rows){const tr=node('tr',label==='価格'?'price-row':'');tr.append(node('th','',label));for(const p of list){const td=node('td',best?.(p)?'best':'');if(label==='販売ページ'&&safeUrl(p.url))td.append(link(p.linkType==='list'?'掲載一覧':'商品を見る',p.url));else if(label==='CPU'||label==='GPU'){const b=performanceButton(p,label.toLowerCase(),'compare-perf',label);b.append(node('b','',fn(p)));if(label==='CPU'&&!demoMode){const detail=cpuDetail(p.cpu,p.type);if(detail)b.append(node('small','cpu-card-reference',cpuBrief(detail)))}b.append(node('small','','性能・相場 ↗'));td.append(b)}else td.textContent=fn(p);tr.append(td)}body.append(tr)}table.append(body);wrap.append(table)
 }
 function rankBtn(part,kind){
  const b=node('button','rank-part '+part.brand+(rankChoice?.name===part.name&&rankChoice?.kind===kind?' chosen':''));
@@ -539,6 +599,7 @@ function renderRankTables(){
   $('cpuRankCount').textContent=(allCpu?'全掲載':'主要')+' '+active.length+'モデル';
   $('cpuRankAll').textContent=allCpu?'主要モデルに戻す −':'全モデル表示 ＋';$('cpuRankAll').setAttribute('aria-pressed',String(allCpu));
   renderCpu(active,'cpuRankTable');renderCpu(CPU_EXTRA,'cpuExtraTable');
+  $('cpuReferenceList').replaceChildren(...CPU_DETAILS.map(d=>cpuContext(d,true)));
  }
  $('rankSelected').textContent=rankChoice?(rankChoice.kind==='gpu'?'グラボ：':'CPU：')+rankChoice.name+'（デスクトップ用）':'型番を押すと検索条件に追加できます。';
  $('rankApply').disabled=!rankChoice;$('rankSelectDock').classList.toggle('has-choice',!!rankChoice);

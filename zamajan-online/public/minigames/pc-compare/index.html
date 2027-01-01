@@ -128,6 +128,16 @@
 .perf-current-name{grid-column:1/-1;font-size:17px;line-height:1.2;color:#34496a;overflow-wrap:anywhere}
 .perf-class{grid-column:1/-1;font-size:12px;color:#95621c;font-weight:950;line-height:1.3}
 .perf-current>.part-market{grid-column:1/-1}
+.cpu-context{grid-column:1/-1;display:grid;gap:4px;padding:8px;color:#304b6f;background:#f5fbff;border:1px solid #a7c9e7;border-radius:8px;line-height:1.4;overflow-wrap:anywhere}
+.cpu-context-name{font-size:14px;color:#34496a}
+.cpu-context-label{font-size:10px;font-weight:900;color:#406c9a}
+.cpu-context-main{font-size:14px;color:#285a91;line-height:1.35}
+.cpu-context-feature{font-size:12px;margin:0;font-weight:700;color:#435c75}
+.cpu-context-note{font-size:10px;color:#536e86;line-height:1.45}
+.cpu-context-links{display:flex;gap:12px;flex-wrap:wrap;font-size:10px}.cpu-context-links a{color:#286da5;font-weight:800;text-decoration:underline}
+.spec .cpu-card-reference,.compare-perf .cpu-card-reference{display:block;color:#245f99;font-size:11px;font-weight:850;line-height:1.4;overflow-wrap:anywhere}
+#cpuReferenceList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:8px;margin-top:9px}
+@media(max-width:700px){.cpu-context{padding:5px;gap:3px}.cpu-context-main{font-size:12px}.cpu-context-feature{font-size:10px}.cpu-context-note{font-size:9px}.cpu-context-label,.cpu-context-links{font-size:9px}}
 .perf-scroll{padding:5px;max-height:min(54dvh,580px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column;gap:4px}
 .perf-tier{display:grid;grid-template-columns:77px minmax(0,1fr);gap:4px;border:1px solid #d5e4ef;border-radius:8px;overflow:hidden;flex:none}
 .perf-tier-label{background:#e8f2fc;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:5px;color:#42638b;line-height:1.15}
@@ -304,7 +314,7 @@ a.part-market:hover{text-decoration:underline}
       <details class="rank-extra"><summary>CPUの型番の読み方</summary><p>Ryzen 5・7・9やCore i5・i7・i9（Core Ultra 5・7・9）は製品クラスです。世代が違うと下のクラスが逆転することもあります。X3Dはゲームで効果の出やすい大容量キャッシュ搭載モデル。IntelのKは倍率ロック解除、Fは内蔵GPUなしを示します。</p></details><h3 class="rank-secondary-title">販売PCでよく見るCPUの補足</h3>
       <p class="rank-small">別の18ゲーム試験（RTX 5070 Ti搭載、フルHD）での平均FPS。上の表とは測定条件が違うため混ぜて順位付けしません。</p>
       <div id="cpuExtraTable" class="cpu-rank-table"></div>
-      <p class="rank-small">Ryzen 5 4500など、同一試験に掲載されていない機種は未計測です。</p>
+      <details class="rank-extra"><summary>一覧外CPUのIntel目安・特徴（18モデル）</summary><p>別試験で比較できる場合は近いIntel型番を表示。比較できない機種はメーカー仕様を解説します。性能点へは換算しません。</p><div id="cpuReferenceList"></div></details>
       <p class="rank-source">出典：<a href="https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html" target="_blank" rel="noopener noreferrer">Tom's Hardware・CPU Benchmarks Hierarchy 2026</a> ／ <a href="https://shi-blogdayo.com/core-ultra-7-270k-plus-rtx5070ti/" target="_blank" rel="noopener noreferrer">RTX 5070 Ti搭載PCの別試験</a>（2027-01-01確認）</p>
     </div>
     <div id="rankSelectDock" class="rank-select-dock">
@@ -330,5 +340,5 @@ a.part-market:hover{text-decoration:underline}
   <div id="performanceColumns" class="performance-columns"></div>
   <footer class="perf-footer">主要モデル＋搭載パーツのみ。GPUとCPUの点数は別の試験で、相互比較はできません。価格は各掲載日・各調査先の参考値（リアルタイムではない）。新品と中古を区別し、単体価格不明は未確認と表示。<br>性能出典：<a href="https://www.tomshardware.com/reviews/gpu-hierarchy,4388.html" target="_blank" rel="noopener noreferrer">GPU</a> ／ <a href="https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html" target="_blank" rel="noopener noreferrer">CPU</a> ／ <a href="https://shi-blogdayo.com/core-ultra-7-270k-plus-rtx5070ti/" target="_blank" rel="noopener noreferrer">別CPU試験</a>。相場の各金額を押すと調査元を確認できます。</footer>
 </dialog>
-<script src="app.js?v=20270101-quick-consult"></script>
+<script src="app.js?v=20270101-cpu-reference"></script>
 </body></html>
